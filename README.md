@@ -96,6 +96,12 @@ changes the read, commit **Watch** or **Pass**, and call whether price will test
 the wall in 30 minutes. Compare two saved sessions side by side, including two ES or two NQ
 captures. Reveal each outcome after its own commitment and save both decisions in one reproducible receipt. [Decision brief walkthrough](docs/wind-tunnel.md#saved-es-or-nq-decision-brief)
 
+The **ES Watch/Pass scorecard** gives you a fixed watch budget across saved
+sessions. Lock every call, compare the wall tests you caught with the same number
+of closest walls, and inspect a tested level you passed. [Scorecard walkthrough](docs/wind-tunnel.md#saved-es-watchpass-scorecard)
+To measure what changed your picks, lock a distance-only read before revealing
+contract drivers and score each swap. [Two-pass ES scorecard](docs/wind-tunnel.md#two-pass-es-scorecard)
+
 In **Blind Replay Review**, commit your read before revealing the modeled sign
 at 30 minutes and the observed futures price path. Review two distinct captures
 side by side, including two ES sessions, two NQ sessions, or one of each. Each
@@ -253,9 +259,10 @@ advanced traders who want an inspectable local workflow. See
 ## Current Status
 
 Version **0.6.0 — Market Wind Tunnel** is a research alpha. The current source
-includes saved-flip investigations, Blind Replay Review and Blind Replay Study.
-The [unreleased changelog](CHANGELOG.md#unreleased--es-and-nq-blind-replay-studies)
-records the study and comparison workflows.
+supports saved ES and NQ flip investigations, blind reviews, studies and decision
+briefs. On saved ES sessions, the Watch/Pass scorecards measure which 30-minute
+wall tests you caught and what changed after you saw the GEX evidence.
+[Unreleased changes](CHANGELOG.md#unreleased--es-watchpass-scorecard).
 The repository and its reviewed Git tags are the release record.
 
 Bundled demo/replay is `offline-certified`. Databento is `live-uncertified`;
@@ -281,6 +288,8 @@ canonical guide:
 | Investigate a saved net-GEX flip | Wind Tunnel → **Find net-GEX flips** | [Saved Flip Investigations](docs/wind-tunnel.md#investigate-saved-session-flips) |
 | Commit a read and reveal later evidence | `gex-terminal wind-tunnel serve --blind-review` with the capture flags | [Blind Replay Review](docs/wind-tunnel.md#review-a-saved-flip-blind) |
 | Score a set of blind calls or compare two studies | `gex-terminal wind-tunnel serve --blind-study` | [Blind Replay Study](docs/wind-tunnel.md#blind-replay-study) · [Compare two saved studies](docs/wind-tunnel.md#compare-two-saved-studies) |
+| Allocate a fixed watch budget across saved ES sessions | `gex-terminal wind-tunnel serve --watch-scorecard` with one `--saved-es-capture` per file | [Watch/Pass scorecard](docs/wind-tunnel.md#saved-es-watchpass-scorecard) |
+| Measure what changed after seeing GEX | `gex-terminal wind-tunnel serve --two-pass-scorecard` with the same capture flags | [Two-pass ES scorecard](docs/wind-tunnel.md#two-pass-es-scorecard) |
 | Inspect a local captured session | `gex-terminal wind-tunnel` → **Open local session** | [Guided Intake](docs/wind-tunnel.md#bring-a-local-captured-session) |
 | Stress market structure offline | `gex-terminal wind-tunnel` | [Market Wind Tunnel](docs/wind-tunnel.md) |
 | Diagnose a local installation | `gex-terminal doctor` | [Offline Doctor](docs/doctor.md) |

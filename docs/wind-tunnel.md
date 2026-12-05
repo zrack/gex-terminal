@@ -11,6 +11,9 @@ Use [Investigate The Synthetic ES Flip](#investigate-the-synthetic-es-flip) to
 compare two replay checkpoints and test the effect of one option-volume update.
 [Blind Replay Study](#blind-replay-study) keeps later outcomes hidden while you
 make a call for each flip, then scores the calls against **Always holds**.
+For a price-level decision, the [saved ES scorecard](#saved-es-watchpass-scorecard)
+asks which walls deserve a Watch. The [two-pass scorecard](#two-pass-es-scorecard)
+measures what you gained or lost by changing those selections after seeing GEX.
 
 The pricing notice above the charts identifies the formula and exercise-style
 qualification. **Source & assumptions** explains early exercise, the configured
@@ -426,6 +429,95 @@ gex-terminal wind-tunnel verify ./comparison.json \
   --saved-es-capture ./es.gex-session.jsonl \
   --saved-nq-capture ./nq.gex-session.jsonl
 ```
+
+## Saved ES Watch/Pass scorecard
+
+Use this study to compare how you allocate attention with a simple distance rule.
+Register 2 to 12 distinct saved ES capture files at launch. In the browser choose
+which captures to include. Reserve at least one Watch and leave at least one Pass.
+
+```bash
+gex-terminal wind-tunnel serve --watch-scorecard \
+  --saved-es-capture ./monday/es.gex-session.jsonl \
+  --saved-es-capture ./tuesday/es.gex-session.jsonl \
+  --saved-es-capture ./wednesday/es.gex-session.jsonl
+```
+
+1. Choose **Freeze cases and budget**. Each selected capture contributes its first
+   reproducible flip. If a capture has no usable flip, setup identifies it so you
+   can revise the selection. Each case shows the frozen wall, distance from spot,
+   signed contract contributions, and the effect of removing the driving update.
+2. For every case choose **Watch** or **Pass** and separately **Tests** or
+   **No test**. Use exactly the chosen number of Watches. **Commit all calls
+   and reveal** locks the complete set before evaluating any later price.
+3. Compare **Your selections** with **Closest walls**. The latter watches the
+   same number of cases, ranked by absolute distance between spot and wall at
+   each cutoff. Equal distances use ascending capture SHA-256. Both scorecards
+   count observed tests caught and passed. Each keeps its original selections
+   when coverage is insufficient. Forecast accuracy uses only scored cases.
+4. Choose **Passed, picked by closest wall, and tested** to open the cases
+   where the simple selection caught a test you passed. Inspect the original
+   brief beside the 30-minute observed prices and first test. The wall-test and
+   coverage rules are the same as in the [decision brief](#saved-es-or-nq-decision-brief).
+
+![One-pass scores showing one test caught against zero for the closest wall and one unscored case](../assets/wind-tunnel-watch-scorecard.png)
+
+*With one Watch in these three synthetic sessions, the selected 5,025 wall
+tested. The closest wall at 5,000 did not. Both price forecasts with sufficient
+coverage were correct. The third capture ended too early to score.*
+
+**Save receipt** stores the whole study in `./wind_tunnel_scorecards` by default.
+Use `--workspace PATH` at launch to choose where to save and reopen receipts.
+**Download receipt** exports one JSON file. Open the original captures in a
+fresh scorecard window and choose **Reopen and verify** to restore the committed
+selections, baseline, outcomes and price paths. To verify the exported file
+independently, pass exactly the captures selected for the study, in any order:
+
+```bash
+gex-terminal wind-tunnel verify scorecard.json \
+  --saved-es-capture ./wednesday/es.gex-session.jsonl \
+  --saved-es-capture ./monday/es.gex-session.jsonl \
+  --saved-es-capture ./tuesday/es.gex-session.jsonl
+```
+
+The counts describe these captures. Overlapping extracts can contain the same
+market activity. Choose separate sessions when comparing independent decisions.
+
+### Two-pass ES scorecard
+
+Use this mode to see whether the GEX evidence changed which levels you watched.
+Open two to twelve saved ES captures:
+
+```bash
+gex-terminal wind-tunnel serve --two-pass-scorecard \
+  --saved-es-capture ./monday/es.gex-session.jsonl \
+  --saved-es-capture ./tuesday/es.gex-session.jsonl
+```
+
+1. Freeze your captures and watch budget. On **Read 1 · Wall distance**, use spot,
+   the frozen wall, and their distance in ticks to choose Watch/Pass and Tests/No
+   test for each case. **Lock first read and show GEX** records all those calls.
+2. On **Read 2 · GEX evidence**, inspect the signed contract changes and what
+   happens when the driving update is removed. The first choices are visible
+   and initialize the second read. Keep or edit either call under the same budget.
+   If you swap several Watches, pair each added level with the level it replaces.
+   A single swap pairs automatically.
+3. **Lock second read and reveal outcomes** scores both reads against the same
+   30-minute price observations. A swap gains one test when only the added
+   level tests, loses one when only the dropped level tests, and scores zero
+   when both have the same observed outcome. Either outcome missing leaves that
+   swap and the overall change unscored. Individual scorable swaps still show
+   their results. Select an added or dropped level to inspect its price path.
+4. **Save receipt** preserves both sets of calls, commitment times, swap pairs,
+   cutoffs and outcomes. Use **Reopen and verify** in a fresh two-pass window
+   with the original captures, or use the scorecard verification command above
+   with the exported JSON. The file order can change.
+
+![Two-pass scores showing the swap from 5,000 to 5,025 gained one observed test](../assets/wind-tunnel-two-pass-scorecard.png)
+
+*On the same synthetic captures, the distance-only read watched 5,000. The
+second read swapped it for 5,025 and caught one additional test. Select either
+level to see the observations behind that result.*
 
 ## Review A Saved Flip Blind
 

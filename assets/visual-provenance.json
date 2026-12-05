@@ -183,6 +183,28 @@
       "width": 1440
     },
     {
+      "bytes": 53529,
+      "capture_batch": "watch-scorecards-2026-12-04",
+      "format": "png",
+      "height": 555,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-watch-scorecard.png",
+      "settings": "Three synthetic ES captures and one Watch. The selection caught one test, the closest-wall rule caught zero, and one case had insufficient coverage.",
+      "sha256": "1835c5b693d8743fd03371f81554c440ff855dec02baafd0cde35b0018dabf97",
+      "width": 1120
+    },
+    {
+      "bytes": 82895,
+      "capture_batch": "watch-scorecards-2026-12-04",
+      "format": "png",
+      "height": 710,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-two-pass-scorecard.png",
+      "settings": "Same captures and Watch budget. The committed second read swapped 5,000 for 5,025 and caught one additional test.",
+      "sha256": "451a2cd668bdf48aaa0670d83a95c74d42790fcdf3c56b3322ccd603bb65ca53",
+      "width": 1120
+    },
+    {
       "bytes": 7448,
       "format": "svg",
       "height": "860",
@@ -408,6 +430,44 @@
         "index.html": "32d68143ecdba212f35573ca987d21841e8a5676271dabda5febf0b686e39d31",
         "contributions.js": "cf08afc6040981f43aa7e4ed6e57022e62670e1d3e0f64da78b8d8c8829fd658",
         "contributions.css": "fab1821f83cdf494f33418ab15a786197f3716bf805abef3a1f836662908cf4b"
+      }
+    },
+    "watch-scorecards-2026-12-04": {
+      "browser": "Chromium 159.0.8154.6",
+      "capture_date_local": "2026-12-04",
+      "offline": {
+        "application_network": "IPv4 loopback only",
+        "credits_used": 0,
+        "market_downloads": 0,
+        "provider_requests": 0
+      },
+      "pixel_policy": "Native Chromium pixels from the page header through the selection results at a viewport width of 1120.",
+      "playwright_cli": "0.1.25",
+      "python": "3.12.16",
+      "runtime_application_version": "0.6.0",
+      "runtime_base_commit": "63cea2cbd868fb312cb7255f4568667929ed8a1c",
+      "script": {
+        "path": "scripts/refresh_wind_tunnel_scorecard_previews.py",
+        "sha256": "baebeca6d1d36e154e684bc039a78f34248183adc17a86336aa270de7f382c12"
+      },
+      "synthetic_capture_sha256": {
+        "synthetic-5000.gex-session.jsonl": "ce5fdbb2c137ab41c6de2177e34751ebfcb1a325accc176f7ab8d06a2c6c308e",
+        "synthetic-5025.gex-session.jsonl": "a0ef129adc365fad5daf5c43d05930d1285d235fe005efea2d88d3b02bc58c98",
+        "synthetic-5050.gex-session.jsonl": "808201cc02a36cfab20f1288da297975fdd6510072e719ff97521702b1194d6f"
+      },
+      "timezone": "America/Los_Angeles",
+      "web_source_sha256": {
+        "app.css": "03b71121d062aa84496b0940042da98df9e9bd51edeac29d6cef79577b12c07b",
+        "contributions.css": "fab1821f83cdf494f33418ab15a786197f3716bf805abef3a1f836662908cf4b",
+        "contributions.js": "1b4caf218a16bf16f3cdfc9ae5e4cd6353b681969e0eb978ae01a8d0dc4441c7",
+        "watch.html": "4c3a96a9fb55295cc96189a94b0b40bffe6c288bf3d8af64c314dad4542e88b1",
+        "watch.css": "6672fa2cab4d14b30350d3ee438f8672b327becc209b4c064c3194c4d527e772",
+        "watch.js": "058747fde302dc1e2a8591dbf34bad015be927273b44e616c59887787023ee16"
+      },
+      "scorecard_source_sha256": {
+        "wind_tunnel_watch_server.py": "ca9eb8588a2e2d2fc1d7584e6b415c630774e8f23f80d95787ea2ef3506bb35f",
+        "wind_tunnel_watch_scorecard.py": "3b64e277ee4aaf5541564413a5a81e802968f6fba20267e6952231f5f48016ae",
+        "wind_tunnel_two_pass.py": "c63ed7f0f658524acc5b2168b1825bee17d06cb59196db575253219c6e23a2bc"
       }
     }
   }

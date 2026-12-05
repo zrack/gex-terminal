@@ -329,6 +329,21 @@ original files separately. The flags may be reordered within a study because
 reproduction matches checksums and restores the receipt's case order.
 [Blind Replay Study](wind-tunnel.md#blind-replay-study) shows the complete commands.
 
+### ES Watch/Pass Scorecard Receipts
+
+**Save receipt** writes the scorecard to the local workspace. **Download receipt**
+exports one JSON file with the selected capture checksums and flip sequences,
+watch budget, committed calls, closest-wall baseline, observed paths and coverage.
+The `watch-scorecard` receipt records one read. The `two-pass-scorecard` receipt
+also records the distance-only read, the revised read, both commitment times and
+the pairing and result of each Watch swap.
+
+Keep every selected ES capture alongside the receipt. To reproduce it, run
+`gex-terminal wind-tunnel verify` on the JSON with one `--saved-es-capture`
+per original file, in any order, using the matching calculation implementation
+and runtime. To reopen a locally saved receipt in the browser, launch its
+scorecard mode with the original captures and receipt workspace. [Commands and walkthrough](wind-tunnel.md#saved-es-watchpass-scorecard).
+
 ## Tradovate Certification Reports
 
 The explicit read-only probe writes redacted JSON or Markdown:

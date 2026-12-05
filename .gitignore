@@ -35,6 +35,7 @@ logs/
 /wind_tunnel_reviews/
 /wind_tunnel_briefs/
 /wind_tunnel_studies/
+/wind_tunnel_scorecards/
 /wind_tunnel_handoffs/
 *.gex-session.jsonl
 *.gex-session.jsonl.partial

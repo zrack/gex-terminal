@@ -15,7 +15,7 @@ import webbrowser
 
 from .wind_tunnel_server import (
     BLIND_COMPARISON, BLIND_REVIEW, BLIND_SAVED_STUDY, BLIND_SAVED_STUDY_COMPARISON, BLIND_SESSION_COMPARISON, BLIND_STUDY,
-    BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES,
+    BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES, TWO_PASS_SCORECARD, WATCH_SCORECARD,
     SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
     ReceiptError, canonical_bytes, core_module, decode_json, operation_core,
     make_receipt, reproduce_receipt, start_server, validate_receipt,
@@ -61,6 +61,10 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--comparison-capture-sha256", help=argparse.SUPPRESS)
     serve.add_argument("--comparison-workspace", type=Path, help=argparse.SUPPRESS)
     review_modes = serve.add_mutually_exclusive_group()
+    review_modes.add_argument("--two-pass-scorecard", action="store_true",
+                              help="Lock distance-only ES calls before reviewing GEX evidence and scoring swaps.")
+    review_modes.add_argument("--watch-scorecard", action="store_true",
+                              help="Allocate a watch budget across saved ES flips and compare with the closest walls.")
     review_modes.add_argument("--decision-brief", action="store_true",
                               help="Commit an attention decision and a 30-minute wall test forecast for a saved ES or NQ flip. Supply two distinct captures to compare, including two of the same market.")
     review_modes.add_argument("--blind-review", action="store_true",
@@ -352,12 +356,13 @@ async def serve_blind_study(args) -> int:
     return 0
 
 
-async def saved_study_captures(captures: list[tuple[str, Path]], symbol: str) -> dict[str, Path]:
+async def saved_study_captures(captures: list[tuple[str, Path]], symbol: str, *, limit=None) -> dict[str, Path]:
     from .wind_tunnel_blind_saved_study import MAX_STUDY_CAPTURES
     from .wind_tunnel_sources import saved_capture_digest
 
-    if not 1 <= len(captures) <= MAX_STUDY_CAPTURES or any(market != symbol for market, _ in captures):
-        raise ReceiptError(f"Use one to {MAX_STUDY_CAPTURES} original {symbol} files with --saved-{symbol.lower()}-capture.")
+    limit = MAX_STUDY_CAPTURES if limit is None else limit
+    if not 1 <= len(captures) <= limit or any(market != symbol for market, _ in captures):
+        raise ReceiptError(f"Use one to {limit} original {symbol} files with --saved-{symbol.lower()}-capture.")
     inputs = {}
     for index, (_, path) in enumerate(captures, start=1):
         path = path.expanduser().absolute()
@@ -417,6 +422,26 @@ async def run(args) -> int:
             return await serve_blind_study(args)
         if study_pair_inputs(args) is not None:
             raise ReceiptError("--study-a-capture and --study-b-capture require --blind-study.")
+        if args.watch_scorecard or args.two_pass_scorecard:
+            from .wind_tunnel_watch_scorecard import MAX_CAPTURES, WatchScorecard
+            captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
+            if (len(captures) < 2 or args.checkpoint or args.comparison_checkpoint or args.flip_sequence is not None
+                    or args.saved_capture_sha256 or args.comparison_capture_sha256 or args.comparison_workspace):
+                raise ReceiptError("Choose at least two saved ES captures for the Watch/Pass scorecard.")
+            paths = await saved_study_captures(captures, "ES", limit=MAX_CAPTURES)
+            if args.two_pass_scorecard:
+                from .wind_tunnel_two_pass import TwoPassScorecard
+                study = TwoPassScorecard(paths)
+                label = "a two-pass ES Watch/Pass scorecard."
+            else:
+                study = WatchScorecard(paths)
+                label = "a saved ES Watch/Pass scorecard."
+            try:
+                await serve_window(args.workspace or Path("wind_tunnel_scorecards"), args.port, args.no_browser,
+                                   label, watch_scorecard=study)
+            finally:
+                study.close()
+            return 0
         if args.decision_brief:
             return await serve_decision_brief(args)
         if args.blind_review:
@@ -470,6 +495,8 @@ async def run(args) -> int:
             sources["comparison_replays"] = replays
         elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
             sources["session_replays"] = await comparison_receipt_replays(receipt, captures, resources)
+        elif kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD):
+            sources["study_captures"] = await saved_study_captures(captures, "ES", limit=operation_core(kind).MAX_CAPTURES)
         elif kind == BLIND_SAVED_STUDY:
             try:
                 symbol = operation_core(kind).capture_market(receipt["request"])

@@ -32,6 +32,11 @@ scores a complete set of calls against an always-holds baseline and can compare
 two saved ES or NQ studies with independent reveals and one receipt. A
 [saved decision brief](docs/wind-tunnel.md#saved-es-or-nq-decision-brief) freezes
 the gamma wall and its drivers before the operator calls the 30-minute price test.
+Across saved ES sessions, a fixed Watch budget lets an operator compare levels
+chosen by distance alone with levels chosen after seeing contract evidence. The
+scorecard records which swaps gained or lost an observed test and which had
+insufficient coverage. [Two-pass ES scorecard](docs/wind-tunnel.md#two-pass-es-scorecard).
+
 The [changelog](CHANGELOG.md) records the delivered scope. Participant observation of these workflows needs its own
 reviewed build and task record.
 

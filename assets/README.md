@@ -17,6 +17,8 @@ Architecture and social artwork illustrate the product.
 | [Revealed blind comparison](wind-tunnel-blind-session-comparison.png) | Same two synthetic ES captures after both read commitments | Both drivers and removal results, each 30-minute net-GEX sign and price path, and the combined Save comparison action |
 | [Blind study before submission](wind-tunnel-study-blind.png) | Actual browser with the built-in synthetic ES study | Case queue, starting-flip evidence and a draft call, before the scorecard and later outcomes are revealed |
 | [Revealed study comparison](wind-tunnel-study-comparison.png) | Actual browser with two separate sets of synthetic saved ES captures | Study A/B, both accuracy and always-holds scores, each selected miss and observed price path, and Save comparison |
+| [ES Watch/Pass scorecard](wind-tunnel-watch-scorecard.png) | Actual browser with three synthetic ES sessions and one Watch | Selected level caught one test, closest wall caught zero, one session unscored |
+| [Two-pass ES scorecard](wind-tunnel-two-pass-scorecard.png) | Same sessions and budget, after both reads | Distance-only and GEX scores, plus the specific swap that gained a test |
 | [Demo pack](gex-terminal-demo-lab.svg), [replay picker](gex-terminal-onboarding.svg) | Maintained synthetic preview command; bundled `zero-gamma-flip`; [Demo Lab](../docs/demo-lab.md#contributor-preview) | Generated research graphic and actual replay-picker capture |
 | [Product architecture](workbench-components.svg) | Derived from [Architecture](../docs/architecture.md#c4-views) | Starter, saved sessions, independent Terminal/Wind Tunnel state, checkpoint handoff and capture-bound study receipts |
 | [Research architecture](offline-research-architecture.svg) | [Architecture](../docs/architecture.md#offline-research-flow) and [Research Governance](../docs/research-governance.md) | Input bounds, calculation/cache boundaries, saved flip replays, blind call gates and receipt inputs |
@@ -112,6 +114,17 @@ records a draft call, then runs a separate Study A/B comparison from generated
 saved captures. It submits both call sets and opens a miss in each study.
 See [Blind Replay Study](../docs/wind-tunnel.md#blind-replay-study) for the same
 flows in the application.
+
+To refresh the two ES scorecards, use the same browser setup and a new output directory.
+
+```bash
+python scripts/refresh_wind_tunnel_scorecard_previews.py dist/wind-tunnel-scorecard-previews
+```
+
+The helper generates three synthetic sessions, checks the results in the browser,
+and captures each score panel at native resolution. The output manifest includes
+both image hashes and the three input hashes. Use `--playwright-cli` to select
+an installed executable. [Scorecard walkthrough](../docs/wind-tunnel.md#saved-es-watchpass-scorecard).
 
 Update architecture prose and C4 views before reconciling derived SVGs.
 Inspect a rendered version of each diagram; XML parsing alone cannot detect

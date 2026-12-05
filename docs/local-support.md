@@ -189,11 +189,13 @@ recognized backup/retention artifact groups. Do not pass the whole installed
 research folder to these commands and assume it is covered. Preserve those
 files separately under an operator-controlled private backup procedure, verify
 their copied bytes, and retain the reviewed setup and installation receipt
-needed to reproduce earlier scenarios. Preserve the `wind_tunnel_reviews` and
-`wind_tunnel_studies` workspaces, or the workspaces you chose, with the relevant
-original captures. Saved flip, blind review and saved-study receipts require
-their original captures for reproduction. A paired study receipt needs every
-original capture in each of its two studies.
+needed to reproduce earlier scenarios. Keep the `wind_tunnel_reviews`,
+`wind_tunnel_studies`, `wind_tunnel_briefs` and `wind_tunnel_scorecards`
+workspaces (or your chosen paths) with their original captures. A paired study
+needs every capture in both studies. A Watch/Pass scorecard needs each ES file
+selected when the budget was frozen. When restoring a scorecard, launch the same
+mode with the restored workspace and capture paths, then choose **Reopen and verify**.
+[Scorecard receipt and verification](exports.md#es-watchpass-scorecard-receipts).
 See [saved-data setup](first-run.md#open-saved-es-or-nq-data) and
 [Wind Tunnel reproduction](wind-tunnel.md#save-export-and-reproduce).
 

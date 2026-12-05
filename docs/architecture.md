@@ -321,6 +321,16 @@ switcher or by slot in Study A/B. A comparison receipt preserves both complete
 study results. Reopening recomputes both results against their exact capture
 sets before restoring either study. See [Blind Replay Study](wind-tunnel.md#blind-replay-study).
 
+**Saved ES Watch/Pass scorecards** use a dedicated loopback app. It freezes the
+first reproducible flip per selected capture and binds the watch budget to those
+capture digests and sequences. In two-pass mode the server initially returns
+only the case identity, cutoff, spot, wall and distance. Committing all first
+calls unlocks the contract drivers and removal result. Committing all second
+calls unlocks the observed 30-minute price paths. Both reads and the closest-wall
+baseline use the same frozen levels and budget. A swap with an unscored side
+leaves the net change unknown. Receipt verification reruns the study against the
+original captures before restoring the calls and results. [Scorecard workflow](wind-tunnel.md#two-pass-es-scorecard).
+
 **Read-only raw collector components**
 
 ```mermaid
@@ -438,6 +448,7 @@ is in [CHANGELOG.md](../CHANGELOG.md), and future sequencing is in
 | Saved flip investigation and comparison | `gex_terminal/wind_tunnel_saved_replay.py`, `gex_terminal/wind_tunnel_saved_investigation.py`, `gex_terminal/wind_tunnel_flip_comparison.py`, `gex_terminal/wind_tunnel_session_comparison.py` | Scan verified saved ES/NQ prefixes, reconstruct before and after states, reconcile contract contributions and rerun with the driving update omitted. Paired receipts bind both capture digests and flip sequences. |
 | Blind Replay Review | `gex_terminal/wind_tunnel_blind_server.py`, `gex_terminal/wind_tunnel_blind_review.py`, `gex_terminal/wind_tunnel_blind_replay.py` | Enforce the commit and reveal stages for each capture in a dedicated loopback app. Evaluate later outcomes and save or reproduce individual and paired reviews. |
 | Blind Replay Study | `gex_terminal/wind_tunnel_blind_study_server.py`, `gex_terminal/wind_tunnel_blind_study.py`, `gex_terminal/wind_tunnel_blind_saved_study.py` | Lock complete call sets, score against the always-holds baseline, and preserve cutoff evidence, outcomes and miss details. Comparison modules store and reproduce two independent studies in one receipt. |
+| Saved ES Watch/Pass scorecards | `gex_terminal/wind_tunnel_watch_server.py`, `gex_terminal/wind_tunnel_watch_scorecard.py`, `gex_terminal/wind_tunnel_two_pass.py` | Freeze eligible cases and Watch budget, enforce each reveal, score wall tests and reproduce the selections and swaps. |
 | Terminal checkpoint transport and lifecycle | `gex_terminal/wind_tunnel_checkpoint.py`, `gex_terminal/wind_tunnel_handoff.py` | Validate allowlisted offline state, preserve no-overwrite local inputs, embed portable source data and own loopback service cleanup. The consumer remains the sole mutable market-state owner. |
 | Guided captured-session intake | `gex_terminal/session_intake.py`, `gex_terminal/session_capture.py` | Verify bounded selected bytes in memory, discard private extensions, retain a bounded allowlisted registry and freeze a selected prefix through the production consumer. |
 | Wind Tunnel service and CLI | `gex_terminal/wind_tunnel_server.py`, `gex_terminal/wind_tunnel_cli.py` | Serve packaged assets and bounded loopback API operations, protect requests with a per-run capability, and save/verify/reproduce receipts. CLI example and reproduction commands also run without the browser server. |

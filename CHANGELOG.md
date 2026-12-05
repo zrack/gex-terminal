@@ -7,6 +7,18 @@ The source/package version is `0.6.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
+## Unreleased — ES Watch/Pass Scorecard
+
+- Commit an ES distance-only read, revise it after inspecting GEX evidence and
+  score each Watch swap against the same 30-minute observations. Both reads
+  reopen from one receipt. Swaps with insufficient coverage stay unscored.
+  [Two-pass scorecard](docs/wind-tunnel.md#two-pass-es-scorecard)
+
+- Allocate a fixed watch budget across saved ES decision briefs and reveal all
+  30-minute price tests together. Compare with the closest walls, inspect
+  disagreements and unscored coverage, and reproduce the study from one receipt.
+  [Watch/Pass scorecard](docs/wind-tunnel.md#saved-es-watchpass-scorecard)
+
 ## Unreleased — Wind Tunnel Decision Briefs
 
 - Compare the frozen gamma wall, spot price, and effect of removing the driving

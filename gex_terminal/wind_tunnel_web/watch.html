@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ES Watch/Pass scorecard · Wind Tunnel</title>
+  <link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/contributions.css"><link rel="stylesheet" href="/static/watch.css">
+  <script defer src="/static/vendor/plotly.min.js"></script><script defer src="/static/contributions.js"></script><script defer src="/static/watch.js"></script>
+</head><body><main id="watch">
+  <header><p class="eyebrow">GEX / WIND TUNNEL</p><h1 id="title">Watch/Pass scorecard</h1><p>Saved ES sessions · 30-minute wall tests</p></header>
+  <p id="notice" role="status">Opening saved captures…</p>
+  <section id="setup" hidden><h2>Choose your sessions</h2><p id="setup-guide">Each capture opens at its first reproducible flip. Set how many levels you can watch before seeing the briefs.</p>
+    <form id="start-form"><fieldset><legend>Saved captures</legend><div id="sources"></div></fieldset>
+    <label for="budget">Watch budget</label> <input id="budget" type="number" min="1" value="1" required>
+    <button class="primary-button">Freeze cases and budget</button></form>
+  </section>
+  <section id="scores" hidden><h2>Selection results</h2><p id="forecast"></p>
+    <div id="score-grid"></div>
+    <div id="swap-results" hidden></div>
+    <label for="filter">Inspect cases</label> <select id="filter">
+    <option value="all">All cases</option><option id="revised-option" value="revised" hidden>Changed between reads</option><option value="miss">Passed, picked by closest wall, and tested</option>
+    <option value="different">All selection disagreements</option><option value="unknown">Insufficient coverage</option></select>
+  </section>
+  <section id="study" hidden><div class="study-head"><h2 id="phase">Blind review</h2><strong id="progress"></strong></div>
+    <div class="columns"><nav aria-label="Study cases"><div id="queue"></div></nav><article id="case" aria-label="Selected case"></article></div>
+    <div id="lock"><div id="pairing" hidden></div><button id="submit" class="primary-button">Commit all calls and reveal</button><p id="gate"></p></div>
+  </section>
+  <section id="receipts" hidden><h2>Study receipt</h2>
+    <form id="save-form" hidden><label for="name">Receipt name</label> <input id="name" value="ES Watch/Pass scorecard" maxlength="80" required> <button>Save receipt</button></form>
+    <button id="download" hidden>Download receipt</button>
+    <form id="open-form" hidden><label for="saved">Saved scorecards</label> <select id="saved"></select> <button>Reopen and verify</button></form>
+  </section>
+</main></body></html>
