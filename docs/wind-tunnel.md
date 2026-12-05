@@ -11,7 +11,7 @@ Use [Investigate The Synthetic ES Flip](#investigate-the-synthetic-es-flip) to
 compare two replay checkpoints and test the effect of one option-volume update.
 [Blind Replay Study](#blind-replay-study) keeps later outcomes hidden while you
 make a call for each flip, then scores the calls against **Always holds**.
-For a price-level decision, the [saved ES scorecard](#saved-es-watchpass-scorecard)
+For a price-level decision, the [ES](#saved-es-watchpass-scorecard) or [NQ](#saved-nq-scorecards) scorecard
 asks which walls deserve a Watch. The [two-pass scorecard](#two-pass-es-scorecard)
 measures what you gained or lost by changing those selections after seeing GEX.
 
@@ -518,6 +518,164 @@ gex-terminal wind-tunnel serve --two-pass-scorecard \
 *On the same synthetic captures, the distance-only read watched 5,000. The
 second read swapped it for 5,025 and caught one additional test. Select either
 level to see the observations behind that result.*
+
+## Saved NQ scorecards
+
+Choose 2 to 12 distinct saved NQ captures. Wind Tunnel opens the first
+reproducible flip in each selected file. Start either mode with the same inputs.
+
+```bash
+gex-terminal wind-tunnel serve --watch-scorecard \
+  --saved-nq-capture ./monday/nq.gex-session.jsonl \
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl
+
+gex-terminal wind-tunnel serve --two-pass-scorecard \
+  --saved-nq-capture ./monday/nq.gex-session.jsonl \
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl
+```
+
+In the [one-pass scorecard](#saved-es-watchpass-scorecard), freeze your Watch
+budget and commit an attention decision and a price forecast for every case.
+Your selections and **Closest walls** get the same number of Watches. In the
+[two-pass scorecard](#two-pass-es-scorecard), lock the distance-only read to
+see the NQ contract drivers and removal result. Lock the second read to see
+the 30-minute wall tests. Select the added or dropped level in a swap to
+inspect its recorded price path. If either side lacks a scored outcome, that
+swap and the net change stay unscored.
+
+**Save receipt** saves the entire scorecard. Open a fresh window in the same
+mode and workspace with the original NQ files, then choose **Reopen and verify**.
+To verify a downloaded receipt, supply exactly the selected captures, in any order.
+
+```bash
+gex-terminal wind-tunnel verify nq-scorecard.json \
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl \
+  --saved-nq-capture ./monday/nq.gex-session.jsonl
+```
+
+### Switch between ES and NQ scorecards
+
+Launch a scorecard with 2 to 12 distinct ES captures and 2 to 12 distinct NQ
+captures. Choose **Saved market** to move between them in the same window.
+
+```bash
+gex-terminal wind-tunnel serve --two-pass-scorecard \
+  --saved-es-capture ./monday/es.gex-session.jsonl \
+  --saved-es-capture ./tuesday/es.gex-session.jsonl \
+  --saved-nq-capture ./monday/nq.gex-session.jsonl \
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl \
+  --saved-nq-capture ./wednesday/nq.gex-session.jsonl
+```
+
+Use `--watch-scorecard` with the same files for one-pass scoring. In each
+market, select the captures and set the Watch budget. Switching preserves
+your current case, draft calls and swap pairings. You can finish ES while NQ
+is still on its first read, then return to where you left off. Each market
+ranks its own closest walls and scores only its own committed selections.
+
+**Save receipt** and **Download receipt** act on the displayed market. To reopen
+a scorecard, launch its mode with the same workspace and original captures,
+choose its market, and select **Reopen and verify** before freezing a new study.
+To verify a downloaded receipt from the command line, supply only the files
+selected for that receipt, using its market’s capture flag.
+
+### Compare ES and NQ scorecards side by side
+
+Launch either scorecard with both markets as above, then select **Compare ES
+and NQ** under **Saved market**. Set the captures and Watch budget in each
+panel. Committing ES reveals only ES. In two-pass mode, locking the first read
+unlocks contract evidence in that panel. Its prices stay hidden until the
+second read is committed.
+
+![ES has revealed its selection results while the adjacent NQ panel still shows its first distance-only read.](../assets/wind-tunnel-scorecard-independent-reads.png)
+
+*These synthetic ES and NQ captures are open in one two-pass window. The ES
+swap can already be inspected. NQ still shows only the frozen spot, wall and
+distance for its first read.*
+
+After reveal, each panel shows its own closest-wall baseline. In one-pass mode,
+**Watch changes vs closest walls** lists the levels you added or passed and
+whether they tested. In two-pass mode, **What changed after seeing GEX** shows
+each paired swap and its gain or loss against the distance-only read. Click a
+level to inspect its 30-minute path. A swap with an unscored side stays unscored.
+
+Once both markets have revealed, select **Save comparison**. **Download
+comparison receipt** exports both scorecards in one JSON file. To reopen,
+launch the same mode and workspace with the original captures, choose
+**Compare ES and NQ**, then **Reopen comparison** before freezing new reads.
+Wind Tunnel verifies both sides before restoring either. To verify the
+download independently, supply exactly the captures selected on each side.
+
+```bash
+gex-terminal wind-tunnel verify comparison.json \
+  --saved-es-capture ./monday/es.gex-session.jsonl \
+  --saved-es-capture ./tuesday/es.gex-session.jsonl \
+  --saved-nq-capture ./monday/nq.gex-session.jsonl \
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl \
+  --saved-nq-capture ./wednesday/nq.gex-session.jsonl
+```
+
+### Compare two saved scorecard sets
+
+Use **Set A** and **Set B** to compare the same market across different sessions,
+or to compare ES with NQ in either order. Assign 2–12 completed captures to each
+set at launch. Wind Tunnel reads the market from each file. Keep one market per
+set and use distinct captures. For a week-over-week comparison, choose separate
+trading sessions so the same market activity does not appear in both sets.
+
+```bash
+gex-terminal wind-tunnel serve --two-pass-scorecard \
+  --study-a-capture ./week-1/monday/es.gex-session.jsonl \
+  --study-a-capture ./week-1/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/monday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/wednesday/es.gex-session.jsonl
+```
+
+Use `--watch-scorecard` for one pass. The window opens with both sets visible.
+In each panel, select the captures and freeze its Watch budget. Choose equal
+budgets to compare the same number of Watches. Each set scores its own final
+picks against that many closest walls. The screenshots use one Watch across
+two sessions in Set A and two Watches across three sessions in Set B. For the
+NQ example, supply saved NQ captures under the same set flags.
+
+You can commit and inspect Set A while Set B stays blind. In two-pass mode,
+each set has its own distance-only commitment before GEX evidence appears.
+After the final commitment, click a changed level or either side of a swap to
+inspect the 30-minute price path. Swaps with missing coverage stay unscored.
+
+| Reading the results | Watch/Pass | Two-pass |
+| --- | --- | --- |
+| What to compare | **Your selections** and **Closest walls** use the same budget. | **Distance-only read**, **With GEX evidence** and **Closest walls** all use the same budget. |
+| Where to inspect a change | Under **Watch changes vs closest walls**, click a watched or passed level for its 30-minute path. | Under **What changed after seeing GEX**, click the dropped or added Watch to inspect that side of a swap. |
+
+![Two synthetic ES Watch/Pass sets with separate budgets. Set A gains a wall test against its closest wall and Set B loses one against its two closest walls.](../assets/wind-tunnel-watch-scorecard-comparison.png)
+
+*In Set A, the operator watched 5,025 and caught a test that the closest wall
+at 5,000 missed. In Set B, passing 5,100 cost one observed test.*
+
+![Two synthetic NQ two-pass scorecards showing different outcomes for the swaps made after reviewing GEX.](../assets/wind-tunnel-two-pass-scorecard-comparison.png)
+
+*The distance-only Watches in Set A caught zero tests. Switching to 20,025
+caught one. In Set B, dropping 20,100 lost a test. Both results describe the
+saved price observations from their own set.*
+
+After both sets reveal, **Save comparison** records both in one receipt.
+**Download comparison receipt** exports the JSON. To reopen, launch the same
+scorecard mode with the original workspace and captures assigned to their
+original sets, then choose **Reopen comparison** before starting another read.
+Wind Tunnel verifies both sets before displaying either result. To verify the
+export independently, use the same set flags with the selected files. File
+order within a set can change.
+
+```bash
+gex-terminal wind-tunnel verify comparison.json \
+  --study-a-capture ./week-1/monday/es.gex-session.jsonl \
+  --study-a-capture ./week-1/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/monday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/wednesday/es.gex-session.jsonl
+```
 
 ## Review A Saved Flip Blind
 

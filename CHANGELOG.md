@@ -7,6 +7,26 @@ The source/package version is `0.6.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
+<a id="unreleased--saved-nq-scorecards"></a>
+
+## Unreleased — Saved Scorecard Comparisons
+
+- Compare two saved session sets in either scorecard, including ES/ES and NQ/NQ.
+  Each set has its own blind reads, Watch budget and closest-wall baseline.
+  Inspect gains and losses and reopen both results from [one receipt](docs/wind-tunnel.md#compare-two-saved-scorecard-sets).
+
+- Compare ES and NQ side by side in either scorecard. Each market locks its own
+  budget and reads, exposes its own results, and contributes a complete scorecard
+  to one reproducible [comparison receipt](docs/wind-tunnel.md#compare-es-and-nq-scorecards-side-by-side).
+
+- Switch between saved ES and NQ in one window in either scorecard mode. Each
+  market keeps its drafts, Watch budget, closest-wall baseline, reveal and
+  receipt. [Switch between scorecards](docs/wind-tunnel.md#switch-between-es-and-nq-scorecards)
+
+- Run either scorecard with saved NQ captures. Both reads use the same Watch
+  budget and closest-wall baseline. Reopen one receipt to inspect each swap
+  and its original 30-minute prices. [Saved NQ scorecards](docs/wind-tunnel.md#saved-nq-scorecards)
+
 ## Unreleased — ES Watch/Pass Scorecard
 
 - Commit an ES distance-only read, revise it after inspecting GEX evidence and

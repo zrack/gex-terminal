@@ -183,26 +183,59 @@
       "width": 1440
     },
     {
-      "bytes": 53529,
-      "capture_batch": "watch-scorecards-2026-12-04",
+      "bytes": 77834,
+      "capture_batch": "scorecard-comparisons-2026-12-05",
       "format": "png",
-      "height": 555,
+      "height": 743,
       "kind": "runtime_capture",
       "path": "assets/wind-tunnel-watch-scorecard.png",
-      "settings": "Three synthetic ES captures and one Watch. The selection caught one test, the closest-wall rule caught zero, and one case had insufficient coverage.",
-      "sha256": "1835c5b693d8743fd03371f81554c440ff855dec02baafd0cde35b0018dabf97",
+      "settings": "Three synthetic ES sessions, one Watch. The selected wall caught one test, the closest wall caught zero, and one case had insufficient coverage.",
+      "sha256": "6965e9862eefdd2837581ad6f66d4b458801308b845f1b04a35e112840840bdc",
       "width": 1120
     },
     {
-      "bytes": 82895,
-      "capture_batch": "watch-scorecards-2026-12-04",
+      "bytes": 90188,
+      "capture_batch": "scorecard-comparisons-2026-12-05",
       "format": "png",
-      "height": 710,
+      "height": 744,
       "kind": "runtime_capture",
       "path": "assets/wind-tunnel-two-pass-scorecard.png",
-      "settings": "Same captures and Watch budget. The committed second read swapped 5,000 for 5,025 and caught one additional test.",
-      "sha256": "451a2cd668bdf48aaa0670d83a95c74d42790fcdf3c56b3322ccd603bb65ca53",
+      "settings": "The same synthetic ES sessions after both reads. Swapping 5,000 for 5,025 gained one observed test.",
+      "sha256": "1e5a97d86e60976ad76004b3a9aa768ef9a0f32ef4bca70153292f08334c1685",
       "width": 1120
+    },
+    {
+      "bytes": 169060,
+      "capture_batch": "scorecard-comparisons-2026-12-05",
+      "format": "png",
+      "height": 933,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-scorecard-independent-reads.png",
+      "settings": "Two-pass ES and NQ market comparison. ES has committed both reads and gained a test. NQ is on its first read with zero of three calls completed.",
+      "sha256": "018db3fea2f368b8607069630a507cf0e06b477350b4782ca6b01b3e0c19af89",
+      "width": 1500
+    },
+    {
+      "bytes": 129020,
+      "capture_batch": "scorecard-comparisons-2026-12-05",
+      "format": "png",
+      "height": 868,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-two-pass-scorecard-comparison.png",
+      "settings": "Two separate synthetic NQ session sets. Set A added 20,025 and gained one observed test. Set B dropped 20,100 and lost one test against the distance-only read.",
+      "sha256": "474e7c0a3a587828dc34562558f529fcd7266230a94d7e0a08c78a8d94bf23d0",
+      "width": 1500
+    },
+    {
+      "bytes": 110978,
+      "capture_batch": "scorecard-comparisons-2026-12-05",
+      "format": "png",
+      "height": 838,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-watch-scorecard-comparison.png",
+      "settings": "Two separate synthetic ES session sets. Against closest walls, Set A gained one observed test at a budget of one and Set B lost one at a budget of two.",
+      "sha256": "6b983b99137f4dcfdccae732d26ef29d0a45b89023ee7f8988831a2c596bca3c",
+      "width": 1500
     },
     {
       "bytes": 7448,
@@ -468,6 +501,60 @@
         "wind_tunnel_watch_server.py": "ca9eb8588a2e2d2fc1d7584e6b415c630774e8f23f80d95787ea2ef3506bb35f",
         "wind_tunnel_watch_scorecard.py": "3b64e277ee4aaf5541564413a5a81e802968f6fba20267e6952231f5f48016ae",
         "wind_tunnel_two_pass.py": "c63ed7f0f658524acc5b2168b1825bee17d06cb59196db575253219c6e23a2bc"
+      }
+    },
+    "scorecard-comparisons-2026-12-05": {
+      "browser": "Chromium 159.0.8154.6",
+      "capture_date_local": "2026-12-05",
+      "offline": {
+        "application_network": "IPv4 loopback only",
+        "credits_used": 0,
+        "market_downloads": 0,
+        "provider_requests": 0
+      },
+      "pixel_policy": "Native Chromium screenshots clipped from the page header through the score panels or blind read. Single panels use a 1120-pixel viewport and comparisons use 1500 pixels.",
+      "playwright_cli": "0.1.25",
+      "python": "3.12.16",
+      "runtime_application_version": "0.6.0",
+      "runtime_source_commit": "e2682095c1d56f0ad87e8b6ff882e15f426ae255",
+      "script_sha256": {
+        "refresh_wind_tunnel_scorecard_comparisons.py": "9627f8385292dab33c45cb4081a0deb43ee5399f91d8755f4145762552e24d40",
+        "refresh_wind_tunnel_scorecard_previews.py": "eb6ca5c8fab265b721a11d50676f428d5e230bb1988ed3090f8848a59099f1c0",
+        "refresh_wind_tunnel_review_previews.py": "8c254a2c3110455b87ff270540a935a3487ce63c5c588f040bc18a2ea94fc07f",
+        "refresh_previews.py": "08a2c655d9ad3d4560f2f01a8e42f9fe2b54f73ea6cb9443b12c0859391fe2fd"
+      },
+      "synthetic_capture_sha256": {
+        "synthetic-5000.gex-session.jsonl": "ce5fdbb2c137ab41c6de2177e34751ebfcb1a325accc176f7ab8d06a2c6c308e",
+        "synthetic-5025.gex-session.jsonl": "a0ef129adc365fad5daf5c43d05930d1285d235fe005efea2d88d3b02bc58c98",
+        "synthetic-5050.gex-session.jsonl": "808201cc02a36cfab20f1288da297975fdd6510072e719ff97521702b1194d6f",
+        "ES-a-5000.gex-session.jsonl": "ce5fdbb2c137ab41c6de2177e34751ebfcb1a325accc176f7ab8d06a2c6c308e",
+        "ES-a-5025.gex-session.jsonl": "a0ef129adc365fad5daf5c43d05930d1285d235fe005efea2d88d3b02bc58c98",
+        "ES-b-5100.gex-session.jsonl": "f12eba00dcaa61befbfecdad2efe67d95cf0699814fe75eadcfdf0540a4b4174",
+        "ES-b-5125.gex-session.jsonl": "17ab0b25c62d29cbf7c753cbaff84bbc8a7d89baafaa08da802012a2c6786aeb",
+        "ES-b-5150.gex-session.jsonl": "9ff080201bbd65eca827ea65e6e24982101031162018aa55e6c20a9d702e61b3",
+        "NQ-a-20000.gex-session.jsonl": "e19243eae7da7369e18fd175c0aec613fcc032c415d9c391e735be220f960afd",
+        "NQ-a-20025.gex-session.jsonl": "cff3041f97ea4196cd81d78f6bf7e61d55e62c8d79d816aabaf6b14e53a0c25b",
+        "NQ-b-20100.gex-session.jsonl": "784bafdcd6b4c8016156d46f36c422c7b5a4afab9ed0e060a7b0454178058f5f",
+        "NQ-b-20125.gex-session.jsonl": "479e0abb54b1feb5c4614d57a56ee7a93d21bddd97b99c2ad654bbb929cab0ef",
+        "NQ-b-20150.gex-session.jsonl": "ac1f298cef72e77d9200feca5097aa0955be6894f66d39e625720ecf5b947b06"
+      },
+      "timezone": "America/Los_Angeles",
+      "web_source_sha256": {
+        "app.css": "03b71121d062aa84496b0940042da98df9e9bd51edeac29d6cef79577b12c07b",
+        "watch.css": "5994682e758576510c3cd271e0fe0e3681b1118e2aa7104017fbb65c44662f6c",
+        "watch.js": "cf145c89aedf592225a08dcc93310464f0395f385f91d76b9e10c784d00abaae",
+        "watch.html": "1f721390a4d78a8ea4f64d74ada0da2f8d4eb03b6f0500521d69046b433464ba",
+        "contributions.css": "fab1821f83cdf494f33418ab15a786197f3716bf805abef3a1f836662908cf4b",
+        "contributions.js": "1b4caf218a16bf16f3cdfc9ae5e4cd6353b681969e0eb978ae01a8d0dc4441c7"
+      },
+      "scorecard_source_sha256": {
+        "wind_tunnel_watch_scorecard.py": "b789236d3a1d5b020dc46a5f7eb44e4f9f6463338f9c568a44b352f941236d54",
+        "wind_tunnel_two_pass.py": "b22d450fe104e0605e69c47c763330198fb17e501471c6af204b1658fde63774",
+        "wind_tunnel_scorecard_comparison.py": "970afd44eac44fc7aecda7f7dfda54211ac93210d2d0a8960c7905db0c8fde0b",
+        "wind_tunnel_scorecard_sets.py": "b83bc3dbad35b4d781998eab1c0ada66c26c5ce9f702342a1a237919a2a3efa0",
+        "wind_tunnel_watch_server.py": "19a928925abdaa42547e08d3e262fb2cf76968359e8a6514647afa19528c9831",
+        "wind_tunnel_cli.py": "4f6c0e83aa6ae82c0ac5feb4a34d351078456b104687ca6c3045eac40bd0b9bb",
+        "wind_tunnel_server.py": "106d4d9a73761b7f2939f571566a1a1ebc518bf095277b7aaec0980c400f943e"
       }
     }
   }

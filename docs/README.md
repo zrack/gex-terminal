@@ -33,7 +33,7 @@ screenshots and diagram provenance are indexed in [Visual Assets](../assets/READ
 | Blind Replay Review | [Blind Replay Review](wind-tunnel.md#review-a-saved-flip-blind) | Committed reads, 30-minute outcomes, independent paired reviews and receipt reproduction |
 | Blind Replay Study | [Blind Replay Study](wind-tunnel.md#blind-replay-study) | Locked calls, 30-minute outcomes, baseline scoring, miss evidence and reproducible saved-study comparisons |
 | Saved ES or NQ decision briefs | [Decision brief](wind-tunnel.md#saved-es-or-nq-decision-brief) | Freeze a level and commit an attention decision and a 30-minute price-test call |
-| Saved ES Watch/Pass scorecards | [One pass](wind-tunnel.md#saved-es-watchpass-scorecard) · [Two passes](wind-tunnel.md#two-pass-es-scorecard) | Compare a fixed Watch allocation with the closest walls or measure which swaps caught an additional test after seeing GEX |
+| Saved ES or NQ Watch/Pass scorecards | [One pass](wind-tunnel.md#saved-es-watchpass-scorecard) · [Two passes](wind-tunnel.md#two-pass-es-scorecard) · [NQ launch and receipts](wind-tunnel.md#saved-nq-scorecards) · [ES/NQ comparison](wind-tunnel.md#compare-es-and-nq-scorecards-side-by-side) · [Compare two session sets](wind-tunnel.md#compare-two-saved-scorecard-sets) | Compare a fixed Watch allocation with the closest walls or measure which swaps caught an additional test after seeing GEX |
 | Model comparisons | [Model Comparison](model-comparison.md) | Side-by-side default/directionalized results, price/IV/time grid, exact values and separate CLI artifacts |
 | Documentation visuals | [Visual Assets](../assets/README.md) | Current synthetic screenshots, architecture diagrams, capture settings, image hashes and archived concepts |
 | Offline diagnosis | [Doctor](doctor.md) | Preflight checks, exit codes, privacy and diagnostic limits |
@@ -122,8 +122,7 @@ offline live-population contract that supports that later external gate.
   before revealing later evidence from one or two saved captures.
 - [Blind Replay Study](wind-tunnel.md#blind-replay-study) — score blind calls
   across captures and compare two studies from the same or different markets.
-- [Saved ES scorecards](wind-tunnel.md#saved-es-watchpass-scorecard) — allocate a limited
-  number of Watches, inspect passed tests and verify both reads from one receipt.
+- [Watch/Pass and two-pass comparisons](wind-tunnel.md#compare-two-saved-scorecard-sets) — compare two ES or NQ session sets, inspect which changed Watches gained or lost a 30-minute test, and reopen one receipt with the original sets.
 - [Model Comparison](model-comparison.md) — default/directionalized views,
   focused strikes and explicit price/IV/time sensitivity cases.
 - [Study Build](study-build.md) — freeze a reviewed wheel and materials before

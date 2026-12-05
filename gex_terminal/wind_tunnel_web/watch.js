@@ -1,7 +1,4 @@
-(() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const base = '/api/watch-scorecard';
+function launchToken() {
   const tokenKey = 'gex.watch.' + location.origin;
   let token = new URLSearchParams(location.hash.slice(1)).get('cap');
   try {
@@ -9,6 +6,34 @@
     else token = sessionStorage.getItem(tokenKey);
   } catch (_) { /* A launch link supplies its own capability. */ }
   if (token) history.replaceState(null, '', location.pathname);
+  return token || '';
+}
+
+async function watchRequest(url, token, data) {
+  const options = {headers:{'X-GEX-Capability':token}};
+  if (data !== undefined) {
+    options.method = 'POST';
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(data);
+  }
+  const response = await fetch(url, options);
+  if (!response.ok) throw Error((await response.json()).error?.message || 'Request failed.');
+  return response;
+}
+
+async function downloadReceipt(response, filename) {
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function bindScorecard(panel, query, token, changed) {
+  const $ = id => panel.querySelector('[data-field="' + id + '"]');
+  const base = '/api/watch-scorecard';
+  let needsRender = false;
   const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 3});
   const sign = value => ({'-1':'negative', 0:'flat', 1:'positive'})[value] || 'unavailable';
   const attention = x => x === 'watch' ? 'Watch' : 'Pass';
@@ -23,29 +48,23 @@
     return node;
   };
   const caseNo = key => 'Case ' + (Object.keys(state.cases).indexOf(key) + 1);
-  async function request(path, data) {
-    const options = {headers:{'X-GEX-Capability':token || ''}};
-    if (data !== undefined) {
-      options.method = 'POST';
-      options.headers['Content-Type'] = 'application/json';
-      options.body = JSON.stringify(data);
-    }
-    const response = await fetch(base + path, options);
-    if (!response.ok) throw Error((await response.json()).error?.message || 'Request failed.');
-    return response;
-  }
+  const request = (path, data) => watchRequest(base + path + '?' + query, token, data);
   async function work(action, message) {
     if (busy) return;
     busy = true;
-    for (const part of document.querySelectorAll('#watch section')) part.inert = true;
+    changed();
+    for (const part of panel.querySelectorAll('section')) part.inert = true;
     $('notice').className = '';
     $('notice').textContent = message;
     try { await action(); $('notice').textContent = ''; }
     catch (error) { $('notice').className = 'error'; $('notice').textContent = error.message; }
-    finally { busy = false; for (const part of document.querySelectorAll('#watch section')) part.inert = false; }
+    finally { busy = false; for (const part of panel.querySelectorAll('section')) part.inert = false; changed(); }
   }
   async function load(path, data) {
-    state = await (await request(path, data)).json();
+    apply(await (await request(path, data)).json());
+  }
+  function apply(next) {
+    state = next;
     if (state.result) state.cases = Object.fromEntries(Object.entries(state.result.cases).map(([k,row])=>[k,row.cutoff]));
     if (state.first_sha256 && initializedRead !== state.first_sha256) {
       initializedRead = state.first_sha256;
@@ -53,7 +72,8 @@
       pairs = {};
     }
     if (state.final_pairs) pairs = {...state.final_pairs};
-    render();
+    if (panel.isConnected) render();
+    else needsRender = true;
   }
   function renderSetup() {
     $('sources').replaceChildren(...state.captures.map(({id,name}) => {
@@ -184,7 +204,7 @@
     panel.replaceChildren();
     if (!active) { panel.append(el('p','No cases match this filter.')); return; }
     const key = active, item = state.cases[key], b = item.brief;
-    panel.append(el('h3',caseNo(key) + ' · ES flip #' + b.sequence),el('p', b.cutoff + ' · ' + key.slice(0,12),'identity'));
+    panel.append(el('h3',caseNo(key) + ' · ' + state.symbol + ' flip #' + b.sequence),el('p', b.cutoff + ' · ' + key.slice(0,12),'identity'));
     panel.append(el('p',state.captures.find(c=>c.id===key).name,'identity'));
     const metrics = el('div',null,'metrics');
     metrics.append(metric('Frozen gamma wall',fmt(b.level)),metric('Spot at flip',fmt(b.spot)));
@@ -211,6 +231,11 @@
   }
   function showScores() {
     const result = state.result;
+    const delta = result.operator.caught - result.closest.caught;
+    $('baseline-difference').textContent = 'At a budget of ' + state.budget + ', your final Watches caught ' +
+      (delta === 0 ? 'the same number of observed tests as' :
+        Math.abs(delta) + (delta > 0 ? ' more' : ' fewer') + ' observed ' + (Math.abs(delta) === 1 ? 'test' : 'tests') + ' than') +
+      ' the closest walls.';
     $('forecast').textContent = result.forecast_correct + ' / ' + result.forecast_scored + ' price forecasts correct · ' + result.unscored + (result.unscored === 1 ? ' case unscored.' : ' cases unscored.');
     const card = (title, s) => {
       const box = el('div',null,'score');
@@ -224,8 +249,31 @@
       $('forecast').textContent = 'Correct 30-minute forecasts: ' + result.first_forecast_correct + ' distance-only · ' +
         result.forecast_correct + ' with GEX evidence · ' + result.forecast_scored + ' scored · ' + result.unscored + ' unscored.';
       showSwaps(result.swaps,result.net_tests_gained);
+    } else {
+      showBaselineChanges(result.cases);
     }
     $('score-grid').replaceChildren(...cards);
+  }
+  function jump(key, verb) {
+    const btn = el('button',verb + ' ' + caseNo(key) + ' · ' + fmt(state.cases[key].brief.level));
+    btn.onclick = () => { $('filter').value = 'all'; active = key; showQueue(); showCase(); $('case').scrollIntoView({block:'start'}); };
+    return btn;
+  }
+  function showBaselineChanges(cases) {
+    const box = $('swap-results');
+    box.hidden = false;
+    box.replaceChildren(el('h3','Watch changes vs closest walls'));
+    for (const [key, row] of Object.entries(cases)) {
+      const added = row.call.attention === 'watch';
+      if (added === row.closest_wall) continue;
+      const actual = row.outcome.actual;
+      const meaning = actual === null ? 'Unscored · insufficient coverage' :
+        actual !== 'tests' ? 'No observed test' : added ? 'Gained one observed test' : 'Lost one observed test';
+      const line = el('div',null,'swap-row');
+      line.append(jump(key, added ? 'Watched' : 'Passed'), el('strong',meaning));
+      box.append(line);
+    }
+    if (box.children.length === 1) box.append(el('p','You watched the same levels as Closest walls.'));
   }
   function showSwaps(swaps,net) {
     const box = $('swap-results');
@@ -235,11 +283,6 @@
     const unknown = swaps.filter(s => s.delta === null).length;
     box.append(el('p',net === null ? 'Overall change unscored. Swaps with insufficient coverage: ' + unknown + '.' :
       'Net change in tests caught: ' + (net > 0 ? '+' : '') + net + '.'));
-    function jump(key, verb) {
-      const btn = el('button',verb + ' ' + caseNo(key) + ' · ' + fmt(state.cases[key].brief.level));
-      btn.onclick = () => { $('filter').value = 'all'; active = key; showQueue(); showCase(); $('case').scrollIntoView({block:'start'}); };
-      return btn;
-    }
     for (const swap of swaps) {
       const row = el('div',null,'swap-row');
       const meaning = swap.delta === null ? 'Unscored · insufficient coverage' :
@@ -252,9 +295,9 @@
     const setup = state.stage === 'setup', revealed = Boolean(state.result);
     $('setup').hidden = !setup; $('study').hidden = setup; $('scores').hidden = !revealed;
     $('phase').textContent = revealed ? 'Case review' : 'Blind review';
+    const title = isTwoPass() ? 'Two-pass ' + state.symbol + ' scorecard' : state.symbol + ' Watch/Pass scorecard';
+    $('name').defaultValue = title;
     if (isTwoPass()) {
-      $('title').textContent = document.title = 'Two-pass ES scorecard';
-      if ($('name').value === 'ES Watch/Pass scorecard') $('name').value = 'Two-pass ES scorecard';
       $('setup-guide').textContent = 'Choose a watch budget. Make your first read from spot and wall distance, then review the same flips with GEX evidence.';
       $('phase').textContent = revealed ? 'Case review' : state.first_read ? 'Read 2 · GEX evidence' : 'Read 1 · Wall distance';
       $('submit').textContent = state.first_read ? 'Lock second read and reveal outcomes' : 'Lock first read and show GEX';
@@ -280,9 +323,149 @@
   $('save-form').onsubmit = e => { e.preventDefault(); work(()=>load('/save',{name:$('name').value}),'Saving receipt…'); };
   $('open-form').onsubmit = e => { e.preventDefault(); work(()=>load('/reopen',{id:$('saved').value}),'Replaying the original captures…'); };
   $('download').onclick = () => work(async () => {
-    const blob = await (await request('/receipts/'+state.receipt_id+'/export')).blob();
-    const url = URL.createObjectURL(blob), link = el('a'); link.href = url; link.download = (isTwoPass() ? 'es-two-pass-' : 'es-watch-scorecard-')+state.receipt_id.slice(0,12)+'.json';
-    link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const response = await request('/receipts/'+state.receipt_id+'/export');
+    await downloadReceipt(response,state.symbol.toLowerCase() + (isTwoPass() ? '-two-pass-' : '-watch-scorecard-')+state.receipt_id.slice(0,12)+'.json');
   },'Preparing receipt…');
-  work(()=>load(''),'Opening saved captures…');
-})();
+  function activate() {
+    if (!state && !busy) work(()=>load(''),'Opening saved captures…');
+    if (needsRender) {
+      needsRender = false;
+      render();
+    }
+  }
+  return {panel, activate, apply, isBusy: () => busy};
+}
+
+function openScorecards() {
+  const $ = id => document.getElementById(id);
+  const token = launchToken(), picker = $('saved-market'), container = $('market-panels');
+  const template = $('scorecard-panel');
+  template.remove();
+  const mode = $('watch').dataset.mode, twoPass = mode === 'two-pass-scorecard';
+  const selector = $('watch').dataset.selector, setPair = selector === 'set';
+  const labels = new Map(Array.from(picker.options, option => [option.value, option.text]));
+  const keys = [...labels.keys()];
+  const views = new Map();
+  const comparing = () => picker.value === 'both';
+  const pairRequest = (path, data) => watchRequest('/api/watch-scorecard/comparison'+path, token, data);
+  let pairBusy = false, revision = 0, receiptId = null;
+
+  function controls(status) {
+    receiptId = status.receipt_id;
+    $('save-comparison').hidden = Boolean(receiptId);
+    $('save-comparison').querySelector('button').disabled = !status.ready;
+    $('download-comparison').hidden = !receiptId;
+    const list = $('comparison-list'), previous = list.value;
+    list.replaceChildren(...status.receipts.map(r => new Option(r.created_at+' · '+r.id.slice(0,12),r.id)));
+    if (status.receipts.some(r => r.id === previous)) list.value = previous;
+    $('reopen-comparison').hidden = !list.length;
+  }
+
+  async function refreshComparison() {
+    const ticket = ++revision;
+    if (!comparing() || pairBusy) return;
+    const section = $('comparison-receipt');
+    section.inert = true;
+    if ([...views.values()].some(view => view.isBusy())) return;
+    try {
+      const status = await (await pairRequest('')).json();
+      if (ticket !== revision) return;
+      controls(status);
+      $('comparison-status').textContent = status.ready ? '' : 'Reveal both scorecards to save a comparison.';
+    } catch (error) {
+      if (ticket === revision) $('comparison-status').textContent = error.message;
+    } finally {
+      if (ticket === revision) section.inert = false;
+    }
+  }
+
+  async function pairAction(action, message) {
+    if (pairBusy || !comparing() || [...views.values()].some(view => view.isBusy())) return;
+    ++revision;
+    pairBusy = true;
+    container.inert = true;
+    picker.disabled = true;
+    $('comparison-receipt').inert = true;
+    $('comparison-status').textContent = message;
+    try {
+      await action();
+      $('comparison-status').textContent = '';
+    } catch (error) {
+      $('comparison-status').textContent = error.message;
+    } finally {
+      pairBusy = false;
+      container.inert = false;
+      picker.disabled = false;
+      $('comparison-receipt').inert = false;
+    }
+  }
+
+  function viewFor(key) {
+    if (!views.has(key)) {
+      const panel = template.cloneNode(true);
+      panel.className = 'market-panel';
+      panel.dataset.key = key;
+      panel.setAttribute('role','region');
+      panel.setAttribute('aria-label',labels.get(key) + ' scorecard');
+      panel.querySelector('.panel-market').textContent = labels.get(key);
+      for (const el of panel.querySelectorAll('[id]')) el.dataset.field = el.id;
+      for (const label of panel.querySelectorAll('[for]')) label.dataset.target = label.htmlFor;
+      views.set(key,bindScorecard(panel,new URLSearchParams({[selector]:key}),token,refreshComparison));
+    }
+    return views.get(key);
+  }
+
+  function selectMarket() {
+    const both = comparing();
+    const markets = both ? keys : [picker.value];
+    const visible = markets.map(viewFor);
+    container.replaceChildren(...visible.map(view => view.panel));
+    $('watch').classList.toggle('comparing',both);
+    for (const view of visible) {
+      const panel = view.panel, prefix = both ? panel.dataset.key.toLowerCase()+'-' : '';
+      panel.id = prefix+'scorecard-panel';
+      for (const el of panel.querySelectorAll('[data-field]')) el.id = prefix+el.dataset.field;
+      for (const label of panel.querySelectorAll('[data-target]')) label.htmlFor = prefix+label.dataset.target;
+      panel.querySelector('.panel-market').hidden = !both;
+      view.activate();
+      for (const plot of panel.querySelectorAll('.price-plot.js-plotly-plot')) Plotly.Plots.resize(plot);
+    }
+    const name = markets.map(key => labels.get(key)).join(' and ');
+    const title = twoPass ? 'Two-pass '+name+' scorecard' : name+' Watch/Pass scorecard';
+    document.title = title;
+    $('title').textContent = both ? (twoPass ? 'Two-pass scorecard comparison' : 'Watch/Pass comparison') :
+      twoPass ? title : 'Watch/Pass scorecard';
+    $('market').textContent = (setPair ? name : 'Saved '+name+' sessions')+' · 30-minute wall tests';
+    $('comparison-link').hidden = !both;
+    $('comparison-receipt').hidden = !both;
+    refreshComparison();
+  }
+
+  $('comparison-name').defaultValue = [...labels.values()].join(' and ') + (twoPass ? ' two-pass comparison' : ' Watch/Pass comparison');
+  $('save-comparison').onsubmit = e => {
+    e.preventDefault();
+    pairAction(async () => controls(await (await pairRequest('/save',{name:$('comparison-name').value})).json()),'Saving both scorecards…');
+  };
+  $('reopen-comparison').onsubmit = e => {
+    e.preventDefault();
+    pairAction(async () => {
+      const status = await (await pairRequest('/reopen',{id:$('comparison-list').value})).json();
+      const panels = setPair ? status.sets : status.markets;
+      for (const key of keys) views.get(key).apply(panels[key]);
+      controls(status);
+    },'Verifying both capture sets…');
+  };
+  $('download-comparison').onclick = () => pairAction(async () => {
+    const response = await pairRequest('/receipts/'+receiptId+'/export');
+    await downloadReceipt(response,(setPair ? 'set-a-b-' : 'es-nq-')+mode+'-'+receiptId.slice(0,12)+'.json');
+  },'Preparing comparison receipt…');
+  if (keys.length === 2) picker.add(new Option(setPair ? 'Compare sets A and B' : 'Compare ES and NQ','both'));
+  if (setPair) {
+    picker.labels[0].textContent = 'Session sets';
+    picker.value = 'both';
+  }
+  picker.parentElement.hidden = keys.length < 2;
+  picker.onchange = selectMarket;
+  selectMarket();
+}
+openScorecards();

@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="en"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ES Watch/Pass scorecard · Wind Tunnel</title>
+  <title>Watch/Pass scorecard · Wind Tunnel</title>
   <link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/contributions.css"><link rel="stylesheet" href="/static/watch.css">
-  <script defer src="/static/vendor/plotly.min.js"></script><script defer src="/static/contributions.js"></script><script defer src="/static/watch.js"></script>
-</head><body><main id="watch">
-  <header><p class="eyebrow">GEX / WIND TUNNEL</p><h1 id="title">Watch/Pass scorecard</h1><p>Saved ES sessions · 30-minute wall tests</p></header>
+  <script defer src="/static/vendor/plotly.min.js"></script><script defer src="/static/contributions.js"></script><script type="module" src="/static/watch.js"></script>
+</head><body><main id="watch" data-mode="{{mode}}" data-selector="{{selector}}">
+  <header><p class="eyebrow">GEX / WIND TUNNEL</p><h1 id="title">Watch/Pass scorecard</h1><p id="market"></p>
+    <div class="market-picker" hidden><label for="saved-market">Saved market</label>
+      <select id="saved-market">{{market_options}}</select>
+      <a id="comparison-link" href="#comparison-receipt" hidden>Comparison receipt</a></div>
+  </header>
+  <div id="market-panels"><div id="scorecard-panel">
+  <h2 class="panel-market" hidden></h2>
   <p id="notice" role="status">Opening saved captures…</p>
   <section id="setup" hidden><h2>Choose your sessions</h2><p id="setup-guide">Each capture opens at its first reproducible flip. Set how many levels you can watch before seeing the briefs.</p>
     <form id="start-form"><fieldset><legend>Saved captures</legend><div id="sources"></div></fieldset>
@@ -14,6 +20,7 @@
   </section>
   <section id="scores" hidden><h2>Selection results</h2><p id="forecast"></p>
     <div id="score-grid"></div>
+    <p id="baseline-difference"></p>
     <div id="swap-results" hidden></div>
     <label for="filter">Inspect cases</label> <select id="filter">
     <option value="all">All cases</option><option id="revised-option" value="revised" hidden>Changed between reads</option><option value="miss">Passed, picked by closest wall, and tested</option>
@@ -24,8 +31,18 @@
     <div id="lock"><div id="pairing" hidden></div><button id="submit" class="primary-button">Commit all calls and reveal</button><p id="gate"></p></div>
   </section>
   <section id="receipts" hidden><h2>Study receipt</h2>
-    <form id="save-form" hidden><label for="name">Receipt name</label> <input id="name" value="ES Watch/Pass scorecard" maxlength="80" required> <button>Save receipt</button></form>
+    <form id="save-form" hidden><label for="name">Receipt name</label> <input id="name" maxlength="80" required> <button>Save receipt</button></form>
     <button id="download" hidden>Download receipt</button>
     <form id="open-form" hidden><label for="saved">Saved scorecards</label> <select id="saved"></select> <button>Reopen and verify</button></form>
+  </section>
+  </div></div>
+  <section id="comparison-receipt" hidden aria-labelledby="comparison-heading">
+    <h2 id="comparison-heading">Comparison receipt</h2>
+    <form id="save-comparison"><label for="comparison-name">Comparison name</label>
+      <input id="comparison-name" maxlength="80" required> <button class="primary-button" disabled>Save comparison</button></form>
+    <form id="reopen-comparison" hidden><label for="comparison-list">Saved comparisons</label>
+      <select id="comparison-list"></select> <button>Reopen comparison</button></form>
+    <button id="download-comparison" hidden>Download comparison receipt</button>
+    <p role="status" id="comparison-status"></p>
   </section>
 </main></body></html>

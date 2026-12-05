@@ -329,7 +329,9 @@ original files separately. The flags may be reordered within a study because
 reproduction matches checksums and restores the receipt's case order.
 [Blind Replay Study](wind-tunnel.md#blind-replay-study) shows the complete commands.
 
-### ES Watch/Pass Scorecard Receipts
+<a id="es-watchpass-scorecard-receipts"></a>
+
+### Watch/Pass Scorecard Receipts
 
 **Save receipt** writes the scorecard to the local workspace. **Download receipt**
 exports one JSON file with the selected capture checksums and flip sequences,
@@ -338,11 +340,20 @@ The `watch-scorecard` receipt records one read. The `two-pass-scorecard` receipt
 also records the distance-only read, the revised read, both commitment times and
 the pairing and result of each Watch swap.
 
-Keep every selected ES capture alongside the receipt. To reproduce it, run
-`gex-terminal wind-tunnel verify` on the JSON with one `--saved-es-capture`
-per original file, in any order, using the matching calculation implementation
-and runtime. To reopen a locally saved receipt in the browser, launch its
-scorecard mode with the original captures and receipt workspace. [Commands and walkthrough](wind-tunnel.md#saved-es-watchpass-scorecard).
+For a pair, **Save comparison** becomes available after both sets reveal.
+**Download comparison receipt** exports one JSON file containing both complete
+scorecards. To reopen, launch the same mode and workspace with the original
+captures. Select **Reopen comparison** before freezing new reads. Wind Tunnel
+recomputes both results before it restores either panel.
+
+| What you saved | Receipt kind | Capture flags for `gex-terminal wind-tunnel verify` |
+| --- | --- | --- |
+| One panel | `watch-scorecard` or `two-pass-scorecard` | Supply the files selected in that panel with `--saved-es-capture` or `--saved-nq-capture`. In the browser use **Reopen and verify**. |
+| **Compare ES and NQ** under **Saved market** | `scorecard-comparison` | Assign each selected file to its original market with `--saved-es-capture` or `--saved-nq-capture`. |
+| **Compare sets A and B** under **Session sets** | `scorecard-set-comparison` | Assign each selected file to its original `--study-a-capture` or `--study-b-capture` group, including when both groups are the same market. |
+
+Verification uses the matching calculation implementation and runtime. File
+order within a group can change. [ES/NQ command](wind-tunnel.md#compare-es-and-nq-scorecards-side-by-side) · [Set A/B command](wind-tunnel.md#compare-two-saved-scorecard-sets)
 
 ## Tradovate Certification Reports
 

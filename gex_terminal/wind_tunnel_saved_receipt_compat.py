@@ -7,7 +7,15 @@ _ES_ONLY_IMPLEMENTATION = {
     "wind_tunnel_saved_replay.py": "3e6fd2680c351761b1a2abddc87efda83eb08d7381f0a9aa0f374df3aae70435",
     "wind_tunnel_saved_investigation.py": "7f8e0fd0b0a0d035b0c4be1b67bc7a7418ebab0fea715ab8b312287b949e23b3",
 }
+_ES_WATCH_IMPLEMENTATION = {
+    "wind_tunnel_watch_scorecard.py": "3b64e277ee4aaf5541564413a5a81e802968f6fba20267e6952231f5f48016ae",
+}
 _ES_ONLY_IMPLEMENTATIONS = {
+    "watch-scorecard": (_ES_WATCH_IMPLEMENTATION,),
+    "two-pass-scorecard": ({
+        **_ES_WATCH_IMPLEMENTATION,
+        "wind_tunnel_two_pass.py": "c63ed7f0f658524acc5b2168b1825bee17d06cb59196db575253219c6e23a2bc",
+    },),
     "investigate-saved": (_ES_ONLY_IMPLEMENTATION,),
     "decision-brief": ({
         "wind_tunnel_decision_brief.py": "fc12d834612701a2f2b50ff980f0f678e9b6e18d083530caab403d865fddb0c7",

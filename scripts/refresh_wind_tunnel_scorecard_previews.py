@@ -15,24 +15,25 @@ from refresh_previews import ROOT, sha256
 from refresh_wind_tunnel_review_previews import browser, wind_tunnel
 
 
-async def write_capture(path, start, wall, distance, prices):
+async def write_capture(path, start, wall, distance, prices, *, symbol="ES"):
     from gex_terminal.session_capture import CapturedSessionWriter
 
     received, ticks = count(), count()
+    multiplier = {"ES": 50, "NQ": 20}[symbol]
     writer = CapturedSessionWriter(
-        path, source={"provider": "replay", "mode": "replay", "symbol": "ES", "synthetic": True},
-        model_inputs={"days_to_expiry": .01, "risk_free_rate": .045, "contract_multiplier": 50, "expiry_filter": "all"},
-        label=f"Synthetic ES scorecard {start.date()}",
+        path, source={"provider": "replay", "mode": "replay", "symbol": symbol, "synthetic": True},
+        model_inputs={"days_to_expiry": .01, "risk_free_rate": .045, "contract_multiplier": multiplier, "expiry_filter": "all"},
+        label=f"Synthetic {symbol} scorecard {start.date()}",
         clock=lambda: start + timedelta(seconds=next(received)),
         monotonic_ns=lambda: next(ticks) * 1_000_000_000,
     )
-    base = {"schema_version": 2, "provider": "synthetic", "symbol": "ES"}
-    underlying = {**base, "type": "underlying_tick", "contract_id": "ESZ6"}
+    base = {"schema_version": 2, "provider": "synthetic", "symbol": symbol}
+    underlying = {**base, "type": "underlying_tick", "contract_id": f"{symbol}Z6"}
     expiry = (start + timedelta(days=1)).replace(hour=20, minute=0)
-    option = {**base, "type": "options_volume_tick", "underlying_contract_id": "ESZ6",
+    option = {**base, "type": "options_volume_tick", "underlying_contract_id": underlying["contract_id"],
               "strike": wall, "iv": .2, "iv_source": "provider", "expiry": expiry.date().isoformat(),
               "expiry_timestamp": expiry.isoformat(), "instrument_class": "futures_option",
-              "volume_semantics": "cumulative", "position_source": "open_interest", "contract_multiplier": 50}
+              "volume_semantics": "cumulative", "position_source": "open_interest", "contract_multiplier": multiplier}
     await writer.start()
     await writer.append({**underlying, "event_time": start.isoformat(), "price": wall + distance})
     for second, side, volume in ((1, "P", 10), (2, "C", 40)):
