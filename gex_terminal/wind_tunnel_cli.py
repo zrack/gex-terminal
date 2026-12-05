@@ -15,7 +15,7 @@ import webbrowser
 
 from .wind_tunnel_server import (
     BLIND_COMPARISON, BLIND_REVIEW, BLIND_SAVED_STUDY, BLIND_SAVED_STUDY_COMPARISON, BLIND_SESSION_COMPARISON, BLIND_STUDY,
-    BLIND_STUDY_COMPARISON, MAX_JSON_BYTES,
+    BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES,
     SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
     ReceiptError, canonical_bytes, core_module, decode_json, operation_core,
     make_receipt, reproduce_receipt, start_server, validate_receipt,
@@ -61,12 +61,16 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--comparison-capture-sha256", help=argparse.SUPPRESS)
     serve.add_argument("--comparison-workspace", type=Path, help=argparse.SUPPRESS)
     review_modes = serve.add_mutually_exclusive_group()
+    review_modes.add_argument("--decision-brief", action="store_true",
+                              help="Commit an attention decision and a 30-minute wall test forecast for a saved ES or NQ flip. Supply two distinct captures to compare, including two of the same market.")
     review_modes.add_argument("--blind-review", action="store_true",
                               help="Review flips from one or two distinct saved ES or NQ captures in one window.")
     review_modes.add_argument("--blind-study", action="store_true",
                               help="Open the synthetic study, saved market studies, or a comparison with both study capture flags.")
     serve.add_argument("--flip-sequence", type=int,
                        help="Choose the initial capture's exact flip sequence (ES when both markets are supplied).")
+    serve.add_argument("--comparison-flip-sequence", type=int,
+                       help="Choose the second capture's exact flip when comparing two decision briefs.")
     example = commands.add_parser("example", help="Calculate a bundled example and produce a portable receipt.")
     example.add_argument("name", choices=core_module().EXAMPLE_NAMES)
     example.add_argument("--output", type=Path, help="Write a new JSON file; otherwise print JSON.")
@@ -208,11 +212,60 @@ async def serve_window(workspace: Path, port: int, no_browser: bool, source: str
         await runner.cleanup()
 
 
+async def distinct_capture_digests(captures):
+    from .wind_tunnel_sources import saved_capture_digest
+
+    try:
+        digests = [await asyncio.to_thread(saved_capture_digest, path) for _, path in captures]
+    except (ValueError, OSError) as exc:
+        raise ReceiptError("A supplied saved capture could not be read.") from exc
+    if len(set(digests)) != len(captures):
+        raise ReceiptError("Choose two different saved captures.")
+    return digests
+
+
+async def serve_decision_brief(args) -> int:
+    from .wind_tunnel_decision_brief import DecisionBrief
+    from .wind_tunnel_decision_session_comparison import SIDES
+    from .wind_tunnel_saved_replay import SavedReplay
+
+    captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
+    if (not 1 <= len(captures) <= 2 or args.checkpoint or args.comparison_checkpoint
+            or any(value is not None for value in (args.saved_capture_sha256, args.comparison_capture_sha256,
+                                                   args.comparison_workspace))):
+        raise ReceiptError("Choose one or two distinct saved ES or NQ captures for decision briefs.")
+    if len({path.resolve() for _, path in captures}) != len(captures):
+        raise ReceiptError("Choose two different saved captures.")
+    sequences = (args.flip_sequence, args.comparison_flip_sequence)
+    if any(seq is not None and seq < 1 for seq in sequences):
+        raise ReceiptError("Choose a positive saved flip sequence.")
+    if sequences[1] is not None and len(captures) != 2:
+        raise ReceiptError("Choose two captures to select a comparison flip.")
+    symbols = [symbol for symbol, _ in captures]
+    same_market = len(captures) == 2 and symbols[0] == symbols[1]
+    digests = await distinct_capture_digests(captures) if same_market else [None] * len(captures)
+    with ExitStack() as resources:
+        decisions = {}
+        for index, (symbol, path) in enumerate(captures):
+            replay = SavedReplay(path, digests[index], symbol=symbol)
+            resources.callback(replay.close)
+            slot = SIDES[index] if same_market else symbol
+            decisions[slot] = DecisionBrief(replay, sequences[index])
+        if same_market:
+            source = f"two saved {symbols[0]} decision briefs."
+        elif len(captures) == 2:
+            source = "saved ES and NQ decision briefs."
+        else:
+            source = f"a saved {symbols[0]} decision brief."
+        await serve_window(args.workspace or Path("wind_tunnel_briefs"), args.port, args.no_browser,
+                           source, decision_briefs=decisions)
+    return 0
+
+
 async def serve_blind_review(args) -> int:
     from .wind_tunnel_blind_review import BlindReview
     from .wind_tunnel_blind_session_comparison import SIDES
     from .wind_tunnel_saved_replay import SavedReplay
-    from .wind_tunnel_sources import saved_capture_digest
 
     captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
     if (not 1 <= len(captures) <= 2 or args.checkpoint is not None
@@ -226,14 +279,7 @@ async def serve_blind_review(args) -> int:
 
     symbols = {symbol for symbol, _ in captures}
     same_market = len(captures) == 2 and len(symbols) == 1
-    digests = [None] * len(captures)
-    if same_market:
-        try:
-            digests = [await asyncio.to_thread(saved_capture_digest, path) for _, path in captures]
-        except (ValueError, OSError) as exc:
-            raise ReceiptError("A supplied saved capture could not be read for blind review.") from exc
-        if digests[0] == digests[1]:
-            raise ReceiptError("Choose two different saved captures.")
+    digests = await distinct_capture_digests(captures) if same_market else [None] * len(captures)
 
     with ExitStack() as resources:
         reviews = {}
@@ -365,14 +411,18 @@ async def saved_study_pair_captures(slots: dict[str, list[Path]]) -> dict[str, t
 
 async def run(args) -> int:
     if args.command == "serve":
+        if args.comparison_flip_sequence is not None and not args.decision_brief:
+            raise ReceiptError("--comparison-flip-sequence requires two saved decision briefs.")
         if args.blind_study:
             return await serve_blind_study(args)
         if study_pair_inputs(args) is not None:
             raise ReceiptError("--study-a-capture and --study-b-capture require --blind-study.")
+        if args.decision_brief:
+            return await serve_decision_brief(args)
         if args.blind_review:
             return await serve_blind_review(args)
         if args.flip_sequence is not None:
-            raise ReceiptError("--flip-sequence requires --blind-review.")
+            raise ReceiptError("--flip-sequence requires --blind-review or --decision-brief.")
         options = {"port": args.port, "no_browser": args.no_browser}
         if args.checkpoint is not None:
             options["checkpoint"] = args.checkpoint
@@ -404,7 +454,7 @@ async def run(args) -> int:
         raise ReceiptError("Reproduce this study without capture flags. Its synthetic inputs are built in.")
     with ExitStack() as resources:
         sources = {}
-        if kind in (SAVED_FLIP_COMPARISON, BLIND_COMPARISON):
+        if kind in (SAVED_FLIP_COMPARISON, BLIND_COMPARISON, DECISION_COMPARISON):
             from .wind_tunnel_saved_replay import SavedReplay
             if len(captures) != 2 or {symbol for symbol, _ in captures} != {"ES", "NQ"}:
                 raise ReceiptError("Reproduce this comparison with both --saved-es-capture and --saved-nq-capture.")
@@ -418,7 +468,7 @@ async def run(args) -> int:
                 resources.callback(replay.close)
                 replays[symbol] = replay
             sources["comparison_replays"] = replays
-        elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON):
+        elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
             sources["session_replays"] = await comparison_receipt_replays(receipt, captures, resources)
         elif kind == BLIND_SAVED_STUDY:
             try:
@@ -434,9 +484,18 @@ async def run(args) -> int:
         elif kind == BLIND_SAVED_STUDY_COMPARISON:
             selected = await saved_study_pair_captures(slots)
             sources["study_captures"] = {side: inputs for side, (_, inputs) in selected.items()}
-        elif captures or kind == BLIND_REVIEW:
+        elif captures or kind in (BLIND_REVIEW, DECISION_BRIEF):
             from .wind_tunnel_saved_replay import SavedReplay
-            if kind == BLIND_REVIEW:
+            if kind == DECISION_BRIEF:
+                from .wind_tunnel_decision_brief import MARKETS
+
+                brief = receipt["result"].get("brief")
+                symbol = brief.get("symbol") if isinstance(brief, dict) else None
+                if symbol not in MARKETS:
+                    raise ReceiptError("The decision brief receipt requires an ES or NQ source identity.")
+                if len(captures) != 1 or captures[0][0] != symbol:
+                    raise ReceiptError(f"Reproduce this brief with its original --saved-{symbol.lower()}-capture.")
+            elif kind == BLIND_REVIEW:
                 flip = receipt["result"].get("flip")
                 source = flip.get("source") if isinstance(flip, dict) else None
                 symbol = source.get("symbol") if isinstance(source, dict) else None
@@ -465,7 +524,7 @@ async def comparison_receipt_replays(receipt, captures, resources):
         raise ReceiptError("Supply both original capture files using the saved capture flags for their markets.")
     try:
         producer = operation_core(receipt["kind"])
-        if receipt["kind"] == BLIND_SESSION_COMPARISON:
+        if receipt["kind"] in (BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
             expected = producer.capture_slots(receipt["request"])
         else:
             selection = producer.normalize_request(receipt["request"])

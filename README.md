@@ -90,6 +90,11 @@ contributions, test the driving update, and save the investigation. You can
 compare flips from two distinct saved sessions and reproduce the comparison
 with both original captures. [Saved flip comparison](docs/wind-tunnel.md#compare-flips-across-saved-sessions)
 
+The **saved ES or NQ decision brief** freezes the gamma wall at a flip. See which update
+changes the read, commit **Watch** or **Pass**, and call whether price will test
+the wall in 30 minutes. Compare two saved sessions side by side, including two ES or two NQ
+captures. Reveal each outcome after its own commitment and save both decisions in one reproducible receipt. [Decision brief walkthrough](docs/wind-tunnel.md#saved-es-or-nq-decision-brief)
+
 In **Blind Replay Review**, commit your read before revealing the modeled sign
 at 30 minutes and the observed futures price path. Review two distinct captures
 side by side, including two ES sessions, two NQ sessions, or one of each. Each

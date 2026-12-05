@@ -288,6 +288,132 @@ starting an investigation. Each timeline, contribution table, removed update
 and receipt belongs to the capture that supplied the flip. Scenario controls
 continue to operate on the selected frozen checkpoint.
 
+<a id="saved-es-decision-brief"></a>
+
+## Saved ES or NQ Decision Brief
+
+Open a completed, normalized ES or NQ capture containing a priced net-GEX flip.
+
+```bash
+gex-terminal wind-tunnel serve --decision-brief --saved-nq-capture ./nq.gex-session.jsonl
+```
+
+For ES alone, use `--saved-es-capture ./es.gex-session.jsonl`. To switch between
+ES and NQ in the same window, supply both captures at launch.
+
+```bash
+gex-terminal wind-tunnel serve --decision-brief \
+  --saved-es-capture ./es.gex-session.jsonl \
+  --saved-nq-capture ./nq.gex-session.jsonl
+```
+
+Choose **ES** or **NQ** in **Saved capture**. Switching keeps each draft in
+this window. A commitment reveals only the selected flip. Save, download,
+and reopen receipts from the matching capture and flip.
+
+Each capture opens at its first reproducible flip. Use `--flip-sequence N` to
+open a specific timeline event in the initial capture (ES when both are supplied).
+At that cutoff, inspect the
+Terminal selected proxy's gamma wall, its distance from spot in ticks, the
+largest changed contract contribution, and the net sign and wall after removing
+the driving update. Raw trade volume and open interest show how the choice of
+quantity model affects that read when the capture supports each model.
+
+1. Choose **Watch** or **Pass** to record whether the level deserves your attention.
+2. Independently choose **Tests** or **No test**. **Commit and reveal** locks both
+   choices and timestamps them before evaluating later prices. Only the price
+   forecast is scored.
+3. Read the 30-minute price chart against the same shaded test band shown on the
+   cutoff price scale. The square marks spot at the flip. A diamond marks the
+   first observed test, including when that update falls between displayed
+   minute extrema. Hover over a point for its price, sequence and UTC time, or
+   open **Inspect recorded prices** for the table. Gaps between points show
+   where the chart has no displayed observation. Select **Ticks from wall** on
+   the vertical axis to put the frozen wall at zero. Once both outcomes are
+   revealed in a comparison, both charts use the same tick range.
+4. Choose **Save receipt**. To return later, launch with the same capture, flip and
+   receipt workspace, select the receipt, then **Reopen and verify**. The window
+   recalculates the brief and outcome before restoring the recorded decision.
+   Receipts default to `./wind_tunnel_briefs`. Use `--workspace PATH` to choose
+   another receipt directory.
+
+A test requires an accepted price for the original futures contract within
+one tick (0.25 points) on either side of the **frozen wall**. The brief
+identifies the underlying contract and labels recognized quote-midpoint feeds.
+For a midpoint capture, the forecast concerns the midpoint entering the band.
+The time window
+starts strictly after the flip and includes the exact 30-minute boundary. A jump
+across the band without a recorded price inside it does not count. The replay
+stops at the first event past the boundary and excludes stale prices. Every
+qualifying update is checked even if a dense path is displayed as minute extrema.
+
+A recorded test can settle the forecast in a short capture. A **No test** score
+requires a capture reaching the horizon, at least one matching price, and gaps
+of at most five minutes including both window edges. A missing contract identity,
+a contract change, or inadequate coverage without a witnessed test leaves the
+call **unscored**. These rules measure the observed price path in a saved capture.
+
+**Download receipt** exports one JSON file. To verify it from the command line
+with the original capture and compatible calculation build, run
+
+```bash
+gex-terminal wind-tunnel verify ./nq-decision.json --saved-nq-capture ./nq.gex-session.jsonl
+```
+
+<a id="compare-es-and-nq-decision-briefs"></a>
+
+### Compare decision briefs from two saved sessions
+
+To compare two ES sessions, repeat the capture flag. For two NQ sessions, use
+`--saved-nq-capture` twice. The files must have different capture checksums.
+
+```bash
+gex-terminal wind-tunnel serve --decision-brief \
+  --saved-es-capture ./session-a/es.gex-session.jsonl \
+  --saved-es-capture ./session-b/es.gex-session.jsonl
+```
+
+The comparison opens with **Session A** on the left and **Session B** on the
+right, in the order supplied. Each heading identifies the market, and the
+capture checksum, flip sequence and cutoff identify the read below it.
+Both columns start at the first reproducible flip in their capture. To select
+specific flips, supply `--flip-sequence N` for the first capture and
+`--comparison-flip-sequence M` for the second.
+
+For an ES/NQ pair, launch with one flag for each market as shown above and
+choose **ES and NQ side by side** in **Saved capture**. Each column shows its frozen wall,
+contract driver, and what changes when you remove the driving update. You can
+move between the individual and comparison views while drafting your calls.
+
+Commit **Watch** or **Pass** and **Tests** or **No test** separately in each
+column. After both reveals, **Save comparison** writes one receipt containing
+both capture identities, flips, commitments and observed outcomes. A call with
+insufficient coverage keeps its unscored result. **Download comparison receipt**
+exports the pair as one JSON file.
+
+To reopen, launch with the same two captures, flips and workspace. Choose the
+saved comparison and **Reopen and verify comparison**. Wind Tunnel recalculates
+both sides before restoring either. The calls follow the capture checksums even
+if you reverse the files at launch. When choosing specific flips, swap the
+sequence flags along with the files.
+
+To verify a downloaded ES/ES comparison offline, supply both original files in
+either order. For NQ/NQ use the NQ flag twice. For ES/NQ use one of each.
+
+```bash
+gex-terminal wind-tunnel verify ./comparison.json \
+  --saved-es-capture ./session-b/es.gex-session.jsonl \
+  --saved-es-capture ./session-a/es.gex-session.jsonl
+```
+
+For a mixed pair, run
+
+```bash
+gex-terminal wind-tunnel verify ./comparison.json \
+  --saved-es-capture ./es.gex-session.jsonl \
+  --saved-nq-capture ./nq.gex-session.jsonl
+```
+
 ## Review A Saved Flip Blind
 
 Open a dedicated window with one completed capture. Use

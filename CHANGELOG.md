@@ -7,6 +7,16 @@ The source/package version is `0.6.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
+## Unreleased — Wind Tunnel Decision Briefs
+
+- Compare the frozen gamma wall, spot price, and effect of removing the driving
+  update across two saved ES or NQ sessions. Each brief reveals its observed
+  30-minute price test after the operator commits an attention decision and
+  forecast. The pair can be saved and reproduced as one receipt.
+  [Decision briefs](docs/wind-tunnel.md#saved-es-or-nq-decision-brief)
+- View recorded prices against the test band, or compare both revealed paths
+  on a shared ticks-from-wall scale.
+
 ## Unreleased — ES And NQ Blind Replay Studies
 
 - Compare two saved studies from the same or different markets. Study A and

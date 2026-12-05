@@ -9,6 +9,9 @@ _ES_ONLY_IMPLEMENTATION = {
 }
 _ES_ONLY_IMPLEMENTATIONS = {
     "investigate-saved": (_ES_ONLY_IMPLEMENTATION,),
+    "decision-brief": ({
+        "wind_tunnel_decision_brief.py": "fc12d834612701a2f2b50ff980f0f678e9b6e18d083530caab403d865fddb0c7",
+    },),
     "blind-review": ({
         "wind_tunnel_blind_review.py": "96f68c2b07d7acf24d5f165d77bb175a4dfca486084ad118dcc5812b20e132f2",
         "wind_tunnel_blind_replay.py": "848a3951d7213067038209d25e3b72976fe7c7a848bf60dcf3fc5580619278bc",

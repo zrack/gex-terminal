@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved {{initial_market}} Decision Brief · GEX Wind Tunnel</title>
+  <link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/decision.css">
+  <script defer src="/static/vendor/plotly.min.js"></script>
+  <script defer src="/static/decision.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#brief">Skip to decision brief</a>
+<header class="app-header"><div class="brand"><strong>GEX</strong><span>/</span> WIND TUNNEL</div></header>
+<main id="brief">
+  <div class="brief-toolbar"><h1 id="brief-heading">{{initial_market}} decision brief</h1>
+  <label id="market-picker" hidden>Saved capture
+    <select id="market">{{market_options}}</select>
+  </label></div>
+  <div id="brief-panels"></div>
+  <section id="comparison-receipt" hidden aria-labelledby="comparison-label">
+    <h2 id="comparison-label">Comparison receipt</h2>
+    <p id="comparison-guide">Commit both price-test calls to save the comparison.</p>
+    <form id="comparison-save">
+      <label for="comparison-name">Receipt name</label>
+      <input id="comparison-name" value="Decision comparison" maxlength="80" required>
+      <button type="submit" disabled>Save comparison</button>
+    </form>
+    <button id="comparison-download" type="button" hidden>Download comparison receipt</button>
+    <form id="comparison-open" hidden>
+      <label for="comparison-saved">Saved comparison</label><select id="comparison-saved"></select>
+      <button type="submit">Reopen and verify comparison</button>
+    </form>
+    <p id="comparison-status" class="brief-notice" role="status"></p>
+  </section>
+  <template id="decision-template">
+  <h2 class="market-heading">{{session_label}}</h2>
+  <p id="{{prefix}}context" class="brief-context"></p>
+  <p id="{{prefix}}notice" class="brief-notice" role="status" aria-live="polite">Opening the saved flip…</p>
+  <div id="{{prefix}}content" class="brief-content" hidden>
+    <div class="brief-grid">
+      <section class="level-card">
+        <div class="level-values">
+          <div><h2>Gamma wall</h2><strong id="{{prefix}}level" class="brief-level"></strong></div>
+          <div><h3>Spot at flip</h3><strong id="{{prefix}}spot" class="brief-spot"></strong></div>
+        </div>
+        <figure class="level-map">
+          <figcaption id="{{prefix}}distance"></figcaption>
+          <div id="{{prefix}}scale" class="price-ruler" aria-hidden="true">
+            <i class="ruler-band"></i><i class="ruler-wall"></i><i class="ruler-spot"></i>
+          </div>
+          <div class="ruler-ends" aria-hidden="true"><span id="{{prefix}}scale-min"></span><span id="{{prefix}}scale-max"></span></div>
+          <div class="ruler-key"><span class="spot-key">Spot</span><span class="wall-key">Wall</span><span id="{{prefix}}band" class="band-key"></span></div>
+        </figure>
+        <p id="{{prefix}}source" class="source-line"></p>
+      </section>
+      <section class="read-evidence"><h2>What would change my read?</h2>
+        <div class="regime-title">Net GEX <span id="{{prefix}}regime"></span></div>
+        <dl class="sign-sequence">
+          <div><dt>Before flip</dt><dd id="{{prefix}}sign-before"></dd></div>
+          <div><dt>At flip</dt><dd id="{{prefix}}sign-at"></dd></div>
+          <div><dt>Update removed</dt><dd id="{{prefix}}sign-removed"></dd></div>
+        </dl>
+        <p id="{{prefix}}removal"></p><p id="{{prefix}}driver"></p>
+        <details><summary>Compare quantity models</summary><p id="{{prefix}}models"></p></details>
+      </section>
+    </div>
+    <section class="decision-entry"><h2>Your decision</h2>
+      <p id="{{prefix}}rule"></p>
+      <form id="{{prefix}}decision-form">
+        <fieldset id="{{prefix}}attention"><legend>Would you watch this level?</legend>
+          <label><input type="radio" name="attention" value="watch" required> Watch</label>
+          <label><input type="radio" name="attention" value="pass" required> Pass</label></fieldset>
+        <fieldset id="{{prefix}}forecast"><legend>Will {{market}} test the level within 30 minutes?</legend>
+          <label><input type="radio" name="forecast" value="tests" required> Tests</label>
+          <label><input type="radio" name="forecast" value="no_test" required> No test</label></fieldset>
+        <button class="primary-button" id="{{prefix}}submit" type="submit">Commit and reveal</button>
+      </form><p id="{{prefix}}committed" hidden></p>
+    </section>
+    <section id="{{prefix}}outcome" class="brief-outcome" hidden aria-labelledby="{{prefix}}outcome-title"><h2 id="{{prefix}}outcome-title" tabindex="-1">30-minute outcome</h2>
+      <h3 id="{{prefix}}verdict" class="brief-verdict"></h3>
+      <figure class="outcome-figure">
+        <figcaption class="plot-heading"><span>{{market}} price after the flip</span>
+          <label>Vertical axis <select id="{{prefix}}unit"><option value="price">Price</option><option value="ticks">Ticks from wall</option></select></label>
+        </figcaption>
+        <div class="ruler-key"><span class="spot-key">Recorded price</span><span class="band-key">Test band</span><span id="{{prefix}}test-key" class="test-key" hidden>First test</span></div>
+        <div id="{{prefix}}plot" class="outcome-plot" role="img"></div>
+        <p id="{{prefix}}chart-unit-note" class="chart-note"></p>
+        <p id="{{prefix}}chart-note" class="chart-note"></p>
+      </figure><p id="{{prefix}}observation"></p><p id="{{prefix}}coverage"></p>
+      <details><summary>Inspect recorded prices</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Recorded prices"><table>
+          <thead><tr><th>Time (UTC)</th><th>Sequence</th><th>{{market}} price</th></tr></thead><tbody id="{{prefix}}prices"></tbody>
+        </table></div><p id="{{prefix}}sampling"></p></details>
+      <form id="{{prefix}}save-form" class="individual-receipt"><label for="{{prefix}}name">Receipt name</label>
+        <input required id="{{prefix}}name" maxlength="80" value="{{session_label}} decision brief"><button>Save receipt</button></form>
+      <button id="{{prefix}}export" class="brief-export individual-receipt" hidden>Download receipt</button>
+    </section>
+    <section class="individual-receipt"><h2>Saved decisions for this flip</h2><p id="{{prefix}}empty"></p>
+      <form id="{{prefix}}open-form" hidden><label for="{{prefix}}receipts">Receipt</label><select id="{{prefix}}receipts"></select>
+        <button>Reopen and verify</button></form></section>
+  </div>
+  </template>
+</main>
+</body>
+</html>
