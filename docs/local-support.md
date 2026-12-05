@@ -192,10 +192,14 @@ their copied bytes, and retain the reviewed setup and installation receipt
 needed to reproduce earlier scenarios. Keep the `wind_tunnel_reviews`,
 `wind_tunnel_studies`, `wind_tunnel_briefs` and `wind_tunnel_scorecards`
 workspaces (or your chosen paths) with their original captures. A paired study
-needs every capture in both studies. A Watch/Pass scorecard needs each ES file
+needs every capture in both studies. A Watch/Pass scorecard needs each ES or NQ file
 selected when the budget was frozen. When restoring a scorecard, launch the same
 mode with the restored workspace and capture paths, then choose **Reopen and verify**.
-[Scorecard receipt and verification](exports.md#es-watchpass-scorecard-receipts).
+For a comparison, keep the files selected on both sides. Relaunch with the
+same market flags or the original Set A/B assignments and choose **Reopen
+comparison** before starting new reads. Swapping two ES sets also changes
+the comparison identity.
+[Scorecard receipt and verification](exports.md#watchpass-scorecard-receipts).
 See [saved-data setup](first-run.md#open-saved-es-or-nq-data) and
 [Wind Tunnel reproduction](wind-tunnel.md#save-export-and-reproduce).
 

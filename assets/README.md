@@ -19,6 +19,9 @@ Architecture and social artwork illustrate the product.
 | [Revealed study comparison](wind-tunnel-study-comparison.png) | Actual browser with two separate sets of synthetic saved ES captures | Study A/B, both accuracy and always-holds scores, each selected miss and observed price path, and Save comparison |
 | [ES Watch/Pass scorecard](wind-tunnel-watch-scorecard.png) | Actual browser with three synthetic ES sessions and one Watch | Selected level caught one test, closest wall caught zero, one session unscored |
 | [Two-pass ES scorecard](wind-tunnel-two-pass-scorecard.png) | Same sessions and budget, after both reads | Distance-only and GEX scores, plus the specific swap that gained a test |
+| [Side-by-side ES Watch/Pass sets](wind-tunnel-watch-scorecard-comparison.png) | Two synthetic ES sets, one Watch in A and two in B | Selecting 5,025 gains one observed test in A. Passing 5,100 loses one in B. |
+| [Side-by-side NQ two-pass sets](wind-tunnel-two-pass-scorecard-comparison.png) | Two synthetic NQ sets after both commitments | The swap to 20,025 gains one test in A. Dropping 20,100 loses one in B. |
+| [Independent ES and NQ reads](wind-tunnel-scorecard-independent-reads.png) | One two-pass window with synthetic ES and NQ captures | ES has revealed its score. NQ still shows the distance-only read with no calls committed. |
 | [Demo pack](gex-terminal-demo-lab.svg), [replay picker](gex-terminal-onboarding.svg) | Maintained synthetic preview command; bundled `zero-gamma-flip`; [Demo Lab](../docs/demo-lab.md#contributor-preview) | Generated research graphic and actual replay-picker capture |
 | [Product architecture](workbench-components.svg) | Derived from [Architecture](../docs/architecture.md#c4-views) | Starter, saved sessions, independent Terminal/Wind Tunnel state, checkpoint handoff and capture-bound study receipts |
 | [Research architecture](offline-research-architecture.svg) | [Architecture](../docs/architecture.md#offline-research-flow) and [Research Governance](../docs/research-governance.md) | Input bounds, calculation/cache boundaries, saved flip replays, blind call gates and receipt inputs |
@@ -125,6 +128,21 @@ The helper generates three synthetic sessions, checks the results in the browser
 and captures each score panel at native resolution. The output manifest includes
 both image hashes and the three input hashes. Use `--playwright-cli` to select
 an installed executable. [Scorecard walkthrough](../docs/wind-tunnel.md#saved-es-watchpass-scorecard).
+
+To reproduce the three side-by-side views, run the comparison capture helper
+with the same browser setup and a new output directory.
+
+```bash
+python scripts/refresh_wind_tunnel_scorecard_comparisons.py dist/wind-tunnel-scorecard-comparisons
+```
+
+The helper writes completed synthetic sessions, commits the visible forms and
+opens the gained and lost tests. It checks that revealing one side keeps the
+other blind. The output includes three native Chromium screenshots and a manifest
+with their hashes and the hashes of the input captures. [Comparison walkthrough](../docs/wind-tunnel.md#compare-two-saved-scorecard-sets)
+
+The December 4 single-scorecard screenshots and their hash inventory remain
+available in the [original ES scorecard commit](https://github.com/zrack/gex-terminal/tree/d771f9d23fc9644cffd4206a52a55de4e3e6c194/assets).
 
 Update architecture prose and C4 views before reconciling derived SVGs.
 Inspect a rendered version of each diagram; XML parsing alone cannot detect
