@@ -1,4 +1,4 @@
-"""Blind allocation of a fixed watch budget across saved ES decision briefs."""
+"""Blind allocation of a fixed watch budget across saved ES or NQ decision briefs."""
 
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -26,7 +26,7 @@ def selection(ids, budget, available):
     if (not isinstance(ids, list) or not 2 <= len(ids) <= MAX_CAPTURES
             or any(not isinstance(key, str) or key not in available for key in ids)
             or len(set(ids)) != len(ids)):
-        raise BlindReviewError(f"Choose 2 to {MAX_CAPTURES} distinct registered ES captures.")
+        raise BlindReviewError(f"Choose 2 to {MAX_CAPTURES} distinct registered captures from one market.")
     if type(budget) is not int or not 1 <= budget < len(ids):
         raise BlindReviewError("Choose at least one Watch and leave at least one Pass.")
     return sorted(ids)
@@ -71,9 +71,12 @@ def score(rows, picks):
 
 
 class WatchScorecard:
-    def __init__(self, paths):
+    def __init__(self, paths, *, symbol="ES"):
+        if symbol not in decision.MARKETS:
+            raise BlindReviewError("Choose ES or NQ for this scorecard.")
+        self.symbol = symbol
         self.paths = dict(paths)
-        self.replays = {key: SavedReplay(path, key, symbol="ES") for key, path in paths.items()}
+        self.replays = {key: SavedReplay(path, key, symbol=symbol) for key, path in paths.items()}
         self.cases = {}
         self.budget = self.study_id = self.request = self.result = self.receipt_id = None
 
@@ -92,7 +95,7 @@ class WatchScorecard:
             try:
                 cases[key] = await cutoff_case(self.replays[key])
             except (ValueError, OSError) as exc:
-                raise BlindReviewError(f"ES capture {key[:12]} could not open a decision brief. {exc}") from exc
+                raise BlindReviewError(f"{self.symbol} capture {key[:12]} could not open a decision brief. {exc}") from exc
         self.cases, self.budget = cases, budget
         self.study_id = wind._sha({"budget": budget, "flips": {key: c["brief"]["sequence"] for key, c in cases.items()}})
 
@@ -114,7 +117,7 @@ class WatchScorecard:
 
     def status(self):
         stage = "revealed" if self.result else "committed" if self.request else "blind" if self.cases else "setup"
-        return {"stage": stage, "captures": [{"id": key, "name": self.capture_label(key)} for key in self.paths],
+        return {"stage": stage, "symbol": self.symbol, "captures": [{"id": key, "name": self.capture_label(key)} for key in self.paths],
                 "budget": self.budget, "study_id": self.study_id, "cases": {} if self.result else self.cases,
                 "committed_calls": self.request["calls"] if self.request else None,
                 "result": self.result, "receipt_id": self.receipt_id}
@@ -124,7 +127,7 @@ class WatchScorecard:
             raise BlindReviewError("Open the matching frozen study before submitting calls.")
         calls = validate_calls(calls, self.cases, self.budget)
         if self.request is None:
-            self.request = {"schema": wind.REQUEST_SCHEMA, "operation": OPERATION, "symbol": "ES",
+            self.request = {"schema": wind.REQUEST_SCHEMA, "operation": OPERATION, "symbol": self.symbol,
                             "budget": self.budget, "sequences": {k: v["brief"]["sequence"] for k, v in self.cases.items()},
                             "calls": calls, "committed_at": stamp or datetime.now(timezone.utc).isoformat()}
         elif calls != self.request["calls"]:
@@ -154,17 +157,17 @@ class WatchScorecard:
 async def reproduce(request, paths):
     fields = {"schema", "operation", "symbol", "budget", "sequences", "calls", "committed_at"}
     if (not isinstance(request, dict) or set(request) != fields or request["schema"] != wind.REQUEST_SCHEMA
-            or request["operation"] != OPERATION or request["symbol"] != "ES" or not isinstance(paths, dict)
+            or request["operation"] != OPERATION or request["symbol"] not in decision.MARKETS or not isinstance(paths, dict)
             or not isinstance(request["sequences"], dict) or set(request["sequences"]) != set(paths)
             or any(type(seq) is not int or seq < 1 for seq in request["sequences"].values())):
-        raise BlindReviewError("Reopen this scorecard with its original saved ES captures and flips.")
+        raise BlindReviewError("Reopen this scorecard with its original saved captures and flips.")
     try:
         stamp = datetime.fromisoformat(request["committed_at"])
         if stamp.utcoffset() != timedelta(0):
             raise ValueError
     except (TypeError, ValueError) as exc:
         raise BlindReviewError("The receipt requires a UTC commitment timestamp.") from exc
-    study = WatchScorecard(paths)
+    study = WatchScorecard(paths, symbol=request["symbol"])
     try:
         await study.start(list(paths), request["budget"])
         if any(case["brief"]["sequence"] != request["sequences"][key] for key, case in study.cases.items()):

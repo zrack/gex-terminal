@@ -1,4 +1,4 @@
-"""Two independent commitments at identical cutoffs; one reproducible ES receipt."""
+"""Two independent commitments at identical cutoffs; one reproducible market-bound receipt."""
 
 from contextlib import AsyncExitStack
 import json
@@ -18,23 +18,27 @@ from tests.test_wind_tunnel_saved_investigation import write_saved_flip_fixture
 
 
 class TwoPassTests(unittest.IsolatedAsyncioTestCase):
+    symbol = "ES"
+    wall = 5000
+
     async def asyncSetUp(self):
         self.stack = await self.enterAsyncContext(AsyncExitStack())
         self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
         self.paths = {}
-        cases = ([(100, 5000)], [(t, 5005) for t in range(300, 1801, 300)], [(60, 5010)], [(200, 5000)])
+        cases = ([(100, self.wall)], [(t, self.wall + 5) for t in range(300, 1801, 300)],
+                 [(60, self.wall + 10)], [(200, self.wall)])
         for index,prices in enumerate(cases):
             directory = self.root / str(index)
             directory.mkdir()
-            data = events(prices)
+            data = events(prices, symbol=self.symbol)
             data[0]["price"] += index
-            path, key = await write_saved_flip_fixture(directory, data)
+            path, key = await write_saved_flip_fixture(directory, data, symbol=self.symbol)
             self.paths[key] = path
         self.keys = list(self.paths)
         self.study = self.new_study()
 
     def new_study(self):
-        study = staged.TwoPassScorecard(self.paths)
+        study = staged.TwoPassScorecard(self.paths, symbol=self.symbol)
         self.stack.callback(study.close)
         return study
 
@@ -62,6 +66,7 @@ class TwoPassTests(unittest.IsolatedAsyncioTestCase):
         pairs = {self.keys[0]:self.keys[1]}
         with patch.object(staged.decision, "observe_prices", side_effect=AssertionError("premature outcome")):
             s = await post("/start", {"captures":self.keys,"budget":1})
+            self.assertEqual(s["symbol"], self.symbol)
             self.assertEqual(s["stage"],"distance")
             for case in s["cases"].values():
                 self.assertEqual(set(case), {"brief"})
@@ -95,6 +100,7 @@ class TwoPassTests(unittest.IsolatedAsyncioTestCase):
         rid = saved["receipt_id"]
         async with client.get(api+"/receipts/"+rid+"/export") as resp:
             self.assertEqual(resp.status,200)
+            self.assertIn(f'filename="{self.symbol.lower()}-two-pass-scorecard-', resp.headers["Content-Disposition"])
             artifact = self.root/"two-pass.json"
             artifact.write_bytes(await resp.read())
         fresh = await self.window()
@@ -106,12 +112,14 @@ class TwoPassTests(unittest.IsolatedAsyncioTestCase):
         await post("/reopen",{"id":rid},400,window=blind)
         async with blind.get(api+"/receipts/"+rid+"/export") as resp:
             self.assertEqual(resp.status,400)
-        inputs = [("ES",p) for p in reversed(self.paths.values())]
+        inputs = [(self.symbol,p) for p in reversed(self.paths.values())]
         check = await reproduce_with_captures(artifact,inputs)
         self.assertEqual(check.returncode,0,check.stderr)
         proof = json.loads(check.stdout)
         self.assertEqual((proof["status"],proof["expected_result_sha256"]),("verified",proof["actual_result_sha256"]))
         self.assertNotEqual((await reproduce_with_captures(artifact,inputs[:-1])).returncode,0)
+        other = "NQ" if self.symbol == "ES" else "ES"
+        self.assertNotEqual((await reproduce_with_captures(artifact, [(other, p) for _, p in inputs])).returncode, 0)
 
     async def test_paired_coverage_survives_an_interrupted_second_read(self):
         study = self.study
@@ -146,3 +154,8 @@ class TwoPassTests(unittest.IsolatedAsyncioTestCase):
                                         first_sha256=study.status()["first_sha256"],pairs=pairs)
             self.assertEqual([s["delta"] for s in result["swaps"]],([],[-1],[0])[idx])
             self.assertEqual(result["net_tests_gained"],(0,-1,0)[idx])
+
+
+class NQTwoPassTests(TwoPassTests):
+    symbol = "NQ"
+    wall = 20000

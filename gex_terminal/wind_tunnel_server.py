@@ -39,6 +39,8 @@ SAVED_FLIP_COMPARISON = "compare-saved-flips"
 SAVED_SESSION_COMPARISON = "compare-saved-sessions"
 TWO_PASS_SCORECARD = "two-pass-scorecard"
 WATCH_SCORECARD = "watch-scorecard"
+SCORECARD_COMPARISON = "scorecard-comparison"
+SCORECARD_SET_COMPARISON = "scorecard-set-comparison"
 DECISION_BRIEF = "decision-brief"
 DECISION_COMPARISON = "decision-brief-comparison"
 DECISION_SESSION_COMPARISON = "decision-session-comparison"
@@ -50,7 +52,7 @@ BLIND_SAVED_STUDY = "blind-saved-study"
 BLIND_STUDY_COMPARISON = "blind-study-comparison"
 BLIND_SAVED_STUDY_COMPARISON = "blind-saved-study-comparison"
 STUDY_COMPARISONS = (BLIND_STUDY_COMPARISON, BLIND_SAVED_STUDY_COMPARISON)
-BLIND_OPERATIONS = (WATCH_SCORECARD, TWO_PASS_SCORECARD, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_REVIEW, BLIND_COMPARISON, BLIND_SESSION_COMPARISON,
+BLIND_OPERATIONS = (SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, WATCH_SCORECARD, TWO_PASS_SCORECARD, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_REVIEW, BLIND_COMPARISON, BLIND_SESSION_COMPARISON,
                     BLIND_STUDY, BLIND_SAVED_STUDY, *STUDY_COMPARISONS)
 COMPARISONS = (SAVED_FLIP_COMPARISON, SAVED_SESSION_COMPARISON)
 OPERATIONS = ("calculate", "surface", "search", "models", "investigate", *SAVED_INVESTIGATION_MARKETS,
@@ -127,6 +129,12 @@ def operation_core(kind: str, core=None):
     if kind == SAVED_SESSION_COMPARISON:
         from . import wind_tunnel_session_comparison
         return wind_tunnel_session_comparison
+    if kind == SCORECARD_COMPARISON:
+        from . import wind_tunnel_scorecard_comparison
+        return wind_tunnel_scorecard_comparison
+    if kind == SCORECARD_SET_COMPARISON:
+        from . import wind_tunnel_scorecard_sets
+        return wind_tunnel_scorecard_sets
     if kind == TWO_PASS_SCORECARD:
         from . import wind_tunnel_two_pass
         return wind_tunnel_two_pass
@@ -183,7 +191,7 @@ async def calculate_operation(kind: str, request: dict, *, core=None, saved_repl
         from .wind_tunnel_blind_review import BlindReviewError
 
         try:
-            if kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD):
+            if kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD, SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON):
                 return await producer.reproduce(request, study_captures)
             if kind == DECISION_BRIEF:
                 return await producer.decision_brief(request, saved_replay)
@@ -312,7 +320,8 @@ async def reproduce_receipt(receipt: dict, *, core=None, saved_replay=None, comp
     if es_only_build:
         from .wind_tunnel_saved_receipt_compat import matches_es_only_build, with_recorded_identity
         if (not matches_es_only_build(kind, recorded, identity)
-                or (saved_replay is not None and saved_replay.symbol != "ES")):
+                or (saved_replay is not None and saved_replay.symbol != "ES")
+                or (kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD) and receipt["request"].get("symbol") != "ES")):
             raise ReceiptError(identity_error)
         if kind == BLIND_SAVED_STUDY:
             try:
@@ -549,6 +558,8 @@ async def run_bounded(request, operation, *, kind=None, locks=()):
         # allowing the same operation to finish when saved or reproduced.
         if kind in (*COMPARISONS, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_COMPARISON, BLIND_SESSION_COMPARISON):
             deadline = 2 * SAVED_REPLAY_TIMEOUT_SECONDS
+        elif kind in (SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON):
+            deadline = 2 * operation_core(WATCH_SCORECARD).MAX_CAPTURES * SAVED_REPLAY_TIMEOUT_SECONDS
         elif kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD):
             deadline = operation_core(kind).MAX_CAPTURES * SAVED_REPLAY_TIMEOUT_SECONDS
         elif kind in (BLIND_SAVED_STUDY, *STUDY_COMPARISONS):
@@ -757,13 +768,15 @@ def create_app(workspace: Path | str, *, token: str | None = None,
 async def start_server(workspace: Path | str, *, port: int = 8765, core=None, saved_replay=None,
                        saved_replays=None, comparison_workspace: Path | str | None = None,
                        blind_review=None, blind_reviews=None, blind_study=None, blind_studies=None,
-                       blind_study_pair=None, decision_brief=None, decision_briefs=None, watch_scorecard=None):
+                       blind_study_pair=None, decision_brief=None, decision_briefs=None, watch_scorecard=None,
+                       watch_scorecards=None):
     """Return (runner, launch_url); the caller must await runner.cleanup()."""
     if isinstance(port, bool) or not 0 <= port <= 65535:
         raise ValueError("Port must be between 0 and 65535.")
     study_mode = any(mode is not None for mode in (blind_study, blind_studies, blind_study_pair))
     decision_mode = decision_brief is not None or decision_briefs is not None
-    if watch_scorecard is not None and (study_mode or decision_mode or blind_review is not None or blind_reviews is not None):
+    scorecard_mode = watch_scorecard is not None or watch_scorecards is not None
+    if scorecard_mode and (study_mode or decision_mode or blind_review is not None or blind_reviews is not None):
         raise ValueError("Open the Watch/Pass scorecard in its own window.")
     if decision_mode and (study_mode or blind_review is not None or blind_reviews is not None):
         raise ValueError("Open the decision brief in its own window.")
@@ -776,9 +789,9 @@ async def start_server(workspace: Path | str, *, port: int = 8765, core=None, sa
         listener.setblocking(False)
         actual_port = listener.getsockname()[1]
         origin = f"http://127.0.0.1:{actual_port}"
-        if watch_scorecard is not None:
+        if scorecard_mode:
             from .wind_tunnel_watch_server import create_watch_app
-            app = create_watch_app(workspace, origin=origin, study=watch_scorecard)
+            app = create_watch_app(workspace, origin=origin, study=watch_scorecard, studies=watch_scorecards)
         elif decision_mode:
             from .wind_tunnel_decision_server import create_decision_app
             app = create_decision_app(workspace, origin=origin, decision=decision_brief, decisions=decision_briefs)

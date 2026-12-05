@@ -1,4 +1,4 @@
-"""Commit a distance-only ES read, then a GEX-informed read at the same cutoffs."""
+"""Commit a distance-only ES or NQ read, then a GEX-informed read at the same cutoffs."""
 
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -55,8 +55,8 @@ def _swap_results(pairs, rows):
 
 
 class TwoPassScorecard(watch.WatchScorecard):
-    def __init__(self, paths):
-        super().__init__(paths)
+    def __init__(self, paths, *, symbol="ES"):
+        super().__init__(paths, symbol=symbol)
         self.first_read = None
 
     def status(self):
@@ -100,7 +100,7 @@ class TwoPassScorecard(watch.WatchScorecard):
                 stamp = max(datetime.now(timezone.utc), first_time).isoformat()
             if _utc(stamp) < first_time:
                 raise BlindReviewError("The evidence commitment must follow the distance-only read.")
-            self.request = {"schema": wind.REQUEST_SCHEMA, "operation": OPERATION, "symbol": "ES", "budget": self.budget,
+            self.request = {"schema": wind.REQUEST_SCHEMA, "operation": OPERATION, "symbol": self.symbol, "budget": self.budget,
                             "sequences": {k: c["brief"]["sequence"] for k, c in self.cases.items()},
                             "first_read": self.first_read, "first_sha256": first_sha256,
                             "calls": calls, "pairs": pairs, "committed_at": stamp}
@@ -143,16 +143,16 @@ async def reproduce(request, paths):
     fields = {"schema", "operation", "symbol", "budget", "sequences", "first_read", "first_sha256",
               "calls", "pairs", "committed_at"}
     if (not isinstance(request, dict) or set(request) != fields or request["schema"] != wind.REQUEST_SCHEMA
-            or request["operation"] != OPERATION or request["symbol"] != "ES" or not isinstance(paths, dict)
+            or request["operation"] != OPERATION or request["symbol"] not in decision.MARKETS or not isinstance(paths, dict)
             or not isinstance(request["sequences"], dict) or set(request["sequences"]) != set(paths)
             or any(type(seq) is not int or seq < 1 for seq in request["sequences"].values())):
-        raise BlindReviewError("Choose the original ES captures and flips for this two-pass review.")
+        raise BlindReviewError("Choose the original saved captures and flips for this two-pass review.")
     first = request["first_read"]
     if not isinstance(first, dict) or set(first) != {"study_id", "calls", "committed_at"}:
         raise BlindReviewError("The receipt requires its locked distance-only read.")
     _utc(first["committed_at"])
     _utc(request["committed_at"])
-    study = TwoPassScorecard(paths)
+    study = TwoPassScorecard(paths, symbol=request["symbol"])
     try:
         await study.start(list(paths), request["budget"])
         if any(case["brief"]["sequence"] != request["sequences"][k] for k, case in study.cases.items()):

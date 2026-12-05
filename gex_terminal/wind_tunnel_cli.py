@@ -15,7 +15,7 @@ import webbrowser
 
 from .wind_tunnel_server import (
     BLIND_COMPARISON, BLIND_REVIEW, BLIND_SAVED_STUDY, BLIND_SAVED_STUDY_COMPARISON, BLIND_SESSION_COMPARISON, BLIND_STUDY,
-    BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES, TWO_PASS_SCORECARD, WATCH_SCORECARD,
+    BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES, SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, TWO_PASS_SCORECARD, WATCH_SCORECARD,
     SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
     ReceiptError, canonical_bytes, core_module, decode_json, operation_core,
     make_receipt, reproduce_receipt, start_server, validate_receipt,
@@ -31,7 +31,7 @@ def add_saved_capture_options(command: argparse.ArgumentParser, help_text: str) 
 def add_study_pair_options(command: argparse.ArgumentParser) -> None:
     for side in ("a", "b"):
         command.add_argument(f"--study-{side}-capture", type=Path, action="append",
-                             help=f"Choose a saved capture for Study {side.upper()}. Repeat for each capture in that study.")
+                             help=f"Assign a saved capture to Set {side.upper()} in a scorecard or blind study comparison. Repeat for each capture.")
 
 
 def capture_inputs(es: Path | list[Path] | None, nq: Path | list[Path] | None) -> list[tuple[str, Path]]:
@@ -62,9 +62,9 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--comparison-workspace", type=Path, help=argparse.SUPPRESS)
     review_modes = serve.add_mutually_exclusive_group()
     review_modes.add_argument("--two-pass-scorecard", action="store_true",
-                              help="Lock distance-only ES calls before reviewing GEX evidence and scoring swaps.")
+                              help="Lock distance-only calls before reviewing GEX evidence. Use --study-a-capture and --study-b-capture to compare two sets.")
     review_modes.add_argument("--watch-scorecard", action="store_true",
-                              help="Allocate a watch budget across saved ES flips and compare with the closest walls.")
+                              help="Score a Watch budget against the closest walls. Supply saved markets or two sets with --study-a-capture and --study-b-capture.")
     review_modes.add_argument("--decision-brief", action="store_true",
                               help="Commit an attention decision and a 30-minute wall test forecast for a saved ES or NQ flip. Supply two distinct captures to compare, including two of the same market.")
     review_modes.add_argument("--blind-review", action="store_true",
@@ -382,12 +382,14 @@ def study_pair_inputs(args) -> dict[str, list[Path]] | None:
     return None
 
 
-async def saved_study_pair_captures(slots: dict[str, list[Path]]) -> dict[str, tuple[str, dict[str, Path]]]:
+async def saved_study_pair_captures(slots: dict[str, list[Path]], *, scorecards=False) -> dict[str, tuple[str, dict[str, Path]]]:
     from .session_capture import verify_captured_session_file
     from .wind_tunnel_blind_saved_study import MAX_STUDY_CAPTURES
+    from .wind_tunnel_watch_scorecard import MAX_CAPTURES
 
-    if any(not 1 <= len(paths) <= MAX_STUDY_CAPTURES for paths in slots.values()):
-        raise ReceiptError(f"Use one to {MAX_STUDY_CAPTURES} captures for each of --study-a-capture and --study-b-capture.")
+    minimum, limit = (2, MAX_CAPTURES) if scorecards else (1, MAX_STUDY_CAPTURES)
+    if any(not minimum <= len(paths) <= limit for paths in slots.values()):
+        raise ReceiptError(f"Use {minimum} to {limit} captures for each of --study-a-capture and --study-b-capture.")
     selected = {}
     seen = set()
     for side, paths in slots.items():
@@ -405,13 +407,55 @@ async def saved_study_pair_captures(slots: dict[str, list[Path]]) -> dict[str, t
                 raise ReceiptError(f"Study {side.upper()} requires completed, normalized ES or NQ captures.")
             if market is not None and market != symbol:
                 raise ReceiptError(f"Study {side.upper()} must use captures from one market.")
-            if footer["content_sha256"] in seen:
+            # Re-recording the same messages under another filename or capture
+            # header must not expose the other scorecard's blind case.
+            identity = (symbol, footer["message_sha256"]) if scorecards else footer["content_sha256"]
+            if identity in seen:
                 raise ReceiptError("Choose distinct captures within and across Study A and Study B.")
-            seen.add(footer["content_sha256"])
+            seen.add(identity)
             inputs[stats["sha256"]] = path
             market = symbol
         selected[side] = (market, inputs)
     return selected
+
+
+async def serve_scorecards(args) -> int:
+    from .wind_tunnel_watch_scorecard import MAX_CAPTURES, WatchScorecard
+    from .wind_tunnel_two_pass import TwoPassScorecard
+
+    captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
+    slots = study_pair_inputs(args)
+    if slots and captures:
+        raise ReceiptError("Choose either Set A/B capture flags or saved ES/NQ capture flags.")
+    if ((not captures and not slots) or args.checkpoint or args.comparison_checkpoint or args.flip_sequence is not None
+            or args.saved_capture_sha256 or args.comparison_capture_sha256 or args.comparison_workspace):
+        raise ReceiptError(f"Choose 2 to {MAX_CAPTURES} saved captures for each scorecard market.")
+    if slots:
+        selected = await saved_study_pair_captures(slots, scorecards=True)
+    else:
+        selected = {}
+        for symbol in ("ES", "NQ"):
+            group = [(market, path) for market, path in captures if market == symbol]
+            if group:
+                if not 2 <= len(group) <= MAX_CAPTURES:
+                    raise ReceiptError(f"Choose 2 to {MAX_CAPTURES} distinct saved {symbol} captures.")
+                selected[symbol] = (symbol, await saved_study_captures(group, symbol, limit=MAX_CAPTURES))
+
+    scorecard = TwoPassScorecard if args.two_pass_scorecard else WatchScorecard
+    studies = {}
+    with ExitStack() as resources:
+        for key, (symbol, paths) in selected.items():
+            study = scorecard(paths, symbol=symbol)
+            resources.callback(study.close)
+            studies[key] = study
+        options = ({"watch_scorecards": studies} if len(studies) > 1
+                   else {"watch_scorecard": next(iter(studies.values()))})
+        markets = " and ".join(f"Set {key.upper()} ({study.symbol})" if slots else study.symbol
+                              for key, study in studies.items())
+        mode = "two-pass" if args.two_pass_scorecard else "Watch/Pass"
+        await serve_window(args.workspace or Path("wind_tunnel_scorecards"), args.port, args.no_browser,
+                           f"saved {markets} sessions for the {mode} scorecard.", **options)
+    return 0
 
 
 async def run(args) -> int:
@@ -420,28 +464,10 @@ async def run(args) -> int:
             raise ReceiptError("--comparison-flip-sequence requires two saved decision briefs.")
         if args.blind_study:
             return await serve_blind_study(args)
-        if study_pair_inputs(args) is not None:
-            raise ReceiptError("--study-a-capture and --study-b-capture require --blind-study.")
         if args.watch_scorecard or args.two_pass_scorecard:
-            from .wind_tunnel_watch_scorecard import MAX_CAPTURES, WatchScorecard
-            captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
-            if (len(captures) < 2 or args.checkpoint or args.comparison_checkpoint or args.flip_sequence is not None
-                    or args.saved_capture_sha256 or args.comparison_capture_sha256 or args.comparison_workspace):
-                raise ReceiptError("Choose at least two saved ES captures for the Watch/Pass scorecard.")
-            paths = await saved_study_captures(captures, "ES", limit=MAX_CAPTURES)
-            if args.two_pass_scorecard:
-                from .wind_tunnel_two_pass import TwoPassScorecard
-                study = TwoPassScorecard(paths)
-                label = "a two-pass ES Watch/Pass scorecard."
-            else:
-                study = WatchScorecard(paths)
-                label = "a saved ES Watch/Pass scorecard."
-            try:
-                await serve_window(args.workspace or Path("wind_tunnel_scorecards"), args.port, args.no_browser,
-                                   label, watch_scorecard=study)
-            finally:
-                study.close()
-            return 0
+            return await serve_scorecards(args)
+        if study_pair_inputs(args) is not None:
+            raise ReceiptError("--study-a-capture and --study-b-capture require --blind-study or a scorecard.")
         if args.decision_brief:
             return await serve_decision_brief(args)
         if args.blind_review:
@@ -470,7 +496,7 @@ async def run(args) -> int:
     captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
     kind = receipt["kind"]
     slots = study_pair_inputs(args)
-    if kind == BLIND_SAVED_STUDY_COMPARISON:
+    if kind in (BLIND_SAVED_STUDY_COMPARISON, SCORECARD_SET_COMPARISON):
         if slots is None or captures:
             raise ReceiptError("Reproduce this comparison with both original Study A and Study B capture sets.")
     elif slots is not None:
@@ -496,20 +522,25 @@ async def run(args) -> int:
         elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
             sources["session_replays"] = await comparison_receipt_replays(receipt, captures, resources)
         elif kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD):
-            sources["study_captures"] = await saved_study_captures(captures, "ES", limit=operation_core(kind).MAX_CAPTURES)
+            from .wind_tunnel_decision_brief import MARKETS
+            symbol = receipt["request"].get("symbol")
+            if symbol not in MARKETS:
+                raise ReceiptError("The scorecard receipt requires a saved ES or NQ market identity.")
+            sources["study_captures"] = await saved_study_captures(captures, symbol, limit=operation_core(kind).MAX_CAPTURES)
         elif kind == BLIND_SAVED_STUDY:
             try:
                 symbol = operation_core(kind).capture_market(receipt["request"])
             except ValueError as exc:
                 raise ReceiptError(str(exc)) from exc
             sources["study_captures"] = await saved_study_captures(captures, symbol)
-        elif kind == BLIND_STUDY_COMPARISON:
+        elif kind in (BLIND_STUDY_COMPARISON, SCORECARD_COMPARISON):
+            limit = operation_core(WATCH_SCORECARD).MAX_CAPTURES if kind == SCORECARD_COMPARISON else None
             sources["study_captures"] = {
-                symbol: await saved_study_captures([(market, path) for market, path in captures if market == symbol], symbol)
+                symbol: await saved_study_captures([(market, path) for market, path in captures if market == symbol], symbol, limit=limit)
                 for symbol in ("ES", "NQ")
             }
-        elif kind == BLIND_SAVED_STUDY_COMPARISON:
-            selected = await saved_study_pair_captures(slots)
+        elif kind in (BLIND_SAVED_STUDY_COMPARISON, SCORECARD_SET_COMPARISON):
+            selected = await saved_study_pair_captures(slots, scorecards=kind == SCORECARD_SET_COMPARISON)
             sources["study_captures"] = {side: inputs for side, (_, inputs) in selected.items()}
         elif captures or kind in (BLIND_REVIEW, DECISION_BRIEF):
             from .wind_tunnel_saved_replay import SavedReplay
