@@ -167,6 +167,11 @@ assert.equal(list.children[0].children[2].textContent, '-55');
 assert.equal(list.children.at(-1)['data-sign'], 'zero');
 assert.equal(list.children.at(-1).children[0].children[0].textContent, '2 contracts');
 assert(more.hidden);
+const dominant = [{...contributions[0], delta_gex: 1e7}, {...contributions[1], delta_gex: -1}];
+window.renderStrikeContributions(target, {contributions: dominant, net_gex_delta: 1e7 - 1});
+assert.match(target.children[0].children[1].textContent, />99\.9% of absolute change/);
+window.renderStrikeContributions(target, {contributions: dominant.slice(0, 1), net_gex_delta: 1e7});
+assert.match(target.children[0].children[1].textContent, /100% of absolute change/);
 window.renderStrikeContributions(target, {contributions: [], net_gex_delta: 0});
 assert.match(target.children[0].children[1].textContent, /No contract changed/);
 """

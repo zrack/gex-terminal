@@ -74,7 +74,10 @@
     const strikes = strikeRows(contracts);
     const gross = sum(contracts.map(row => Math.abs(row.delta_gex)));
     const noun = synthetic ? 'strike/side row' : 'contract';
-    const leader = percent.format(Math.abs(contracts[0].delta_gex) / gross);
+    const share = Math.abs(contracts[0].delta_gex) / gross;
+    let leader = percent.format(share);
+    if (contracts.length > 1 && share > 0.999) leader = '>99.9%';
+    if (share < 0.001) leader = '<0.1%';
     chart.append(element('p', `${contracts.length} ${noun}${contracts.length === 1 ? '' : 's'} across ${strikes.length} strike${strikes.length === 1 ? '' : 's'}. Largest ${noun}: ${leader} of absolute change.`, 'gex-rank-summary'));
 
     const controls = element('div', undefined, 'gex-rank-controls');
