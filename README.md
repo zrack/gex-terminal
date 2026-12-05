@@ -86,7 +86,8 @@ whether the modeled flip survives. [Synthetic walkthrough](docs/wind-tunnel.md#i
 
 On a [saved ES or NQ capture](docs/wind-tunnel.md#investigate-saved-session-flips),
 select **Find net-GEX flips** and open a timeline marker. Inspect the contract
-contributions, test the driving update, and save the investigation. You can
+changes ranked by contract, or switch to **Strike total** to see where calls and puts
+offset one another. Remove the driving update to test whether the flip survives. You can
 compare flips from two distinct saved sessions and reproduce the comparison
 with both original captures. [Saved flip comparison](docs/wind-tunnel.md#compare-flips-across-saved-sessions)
 

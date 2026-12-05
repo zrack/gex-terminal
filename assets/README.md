@@ -12,7 +12,7 @@ Architecture and social artwork illustrate the product.
 | [Wind Tunnel landscape](market-wind-tunnel.png) | Actual browser; ES Wind Tunnel Lab, checkpoint 33, Volume proxy, IV +2, price/time unchanged | Original and recalculated synthetic exposure surfaces, coverage and accepted-IV age |
 | [Model comparison](wind-tunnel-model-comparison.png) | Actual browser; Terminal-exported `nq-research-loop` checkpoint, +100 price, +1 IV point, +30 model minutes | Separate default/directionalized cards, net signs, walls and observation ages |
 | [Focused strikes](wind-tunnel-focused-strikes.png) | Same NQ checkpoint and scenario | Matched chart axes, original/scenario futures-price markers, Focused selector and exact-value access |
-| [Saved flip investigation](wind-tunnel-saved-flip.png) | Actual browser with deterministic synthetic ES Session A | Clickable saved timeline marker, contract contributions, and the negative sign when the driving update is removed |
+| [Saved flip investigation](wind-tunnel-saved-flip.png) | Actual browser with a synthetic ES futures tick from 5,000 to 5,012 | Six signed contract changes across four strikes, with a negative sign after removing the tick |
 | [Blind review with one outcome gated](wind-tunnel-blind-session-gate.png) | Actual browser with two synthetic ES captures | A's locked read, 30-minute sign and observed prices beside B's editable read before commitment |
 | [Revealed blind comparison](wind-tunnel-blind-session-comparison.png) | Same two synthetic ES captures after both read commitments | Both drivers and removal results, each 30-minute net-GEX sign and price path, and the combined Save comparison action |
 | [Blind study before submission](wind-tunnel-study-blind.png) | Actual browser with the built-in synthetic ES study | Case queue, starting-flip evidence and a draft call, before the scorecard and later outcomes are revealed |
@@ -23,11 +23,11 @@ Architecture and social artwork illustrate the product.
 | [Social preview SVG](github-social-preview.svg), [PNG](github-social-preview.png) | Product presentation artwork, 1280×640 | Illustrated two-component overview with Wind Tunnel replay study scoring |
 
 The Terminal, scenario and model images retain their October 19 runtime at
-`2d6a239edd509a5dde8eb5019d0b634311c1784b` with Python 3.12.13. The saved flip
-and blind review captures use November 14 runtime
+`2d6a239edd509a5dde8eb5019d0b634311c1784b` with Python 3.12.13. The blind review captures use November 14 runtime
 `b3f155169bd2d669ecaae3cf4e1e776e7c7e87e1` with Python 3.12.16. Both runtimes
 report application version `0.6.0`. The Blind Replay Study batch records its
-own source and runtime. Visual provenance records file hashes, dimensions,
+own source and runtime. The December 4 saved-flip image uses the multi-strike ES
+fixture and the chart source hashes recorded in its own capture batch. Visual provenance records file hashes, dimensions,
 synthetic inputs and reproduction settings by capture batch.
 [Visual provenance](visual-provenance.json).
 
@@ -90,11 +90,12 @@ python scripts/refresh_wind_tunnel_review_previews.py dist/wind-tunnel-review-pr
 ```
 
 The output directory must be new. Pass `--playwright-cli` with the executable or
-wrapper path when it is outside `PATH`. The helper creates two complete synthetic
+wrapper path when it is outside `PATH`. The helper creates three complete synthetic
 ES captures in a scratch directory with fixed event, receipt and monotonic
 clocks. Session A flips on the 5,000 call on October 18 and remains positive at
 the horizon. Session B flips on the 5,025 call on October 19 and turns negative
-by the horizon. The helper launches the source app locally, clicks through each
+by the horizon. The third capture flips when a futures tick reprices six options
+at four strikes. The helper launches the source app locally, clicks through each
 flow and writes three PNGs plus the capture and image hashes. Its browser
 viewports include the complete contract table, read gates and price charts.
 Commitment times reflect capture execution, so image hashes can vary on a rerun.

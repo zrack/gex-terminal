@@ -10,6 +10,7 @@ from . import wind_tunnel_decision_comparison as market_comparison
 from . import wind_tunnel_decision_session_comparison as session_comparison
 from .wind_tunnel_blind_review import BlindReviewError
 from .wind_tunnel_decision_brief import MARKETS, OPERATION
+from .wind_tunnel_saved_investigation import investigate_saved
 from .wind_tunnel_sources import saved_capture_digest
 from .wind_tunnel_server import (
     MAX_JSON_BYTES, ORIGIN_KEY, TOKEN_KEY, ReceiptError, ReceiptStore, assemble_receipt,
@@ -49,6 +50,8 @@ def create_decision_app(workspace, *, origin, decision=None, decisions=None, tok
     app[TOKEN_KEY] = token or secrets.token_urlsafe(32)
     root = files("gex_terminal").joinpath("wind_tunnel_web")
     static = {"/": ("decision.html", "text/html"), "/static/decision.js": ("decision.js", "text/javascript"),
+              "/static/contributions.js": ("contributions.js", "text/javascript"),
+              "/static/contributions.css": ("contributions.css", "text/css"),
               "/static/vendor/plotly.min.js": ("vendor/plotly.min.js", "text/javascript"),
               "/static/decision.css": ("decision.css", "text/css"), "/static/app.css": ("app.css", "text/css")}
     assets = {path: (root.joinpath(name).read_bytes(), mime) for path, (name, mime) in static.items()}
@@ -88,6 +91,23 @@ def create_decision_app(workspace, *, origin, decision=None, decisions=None, tok
     async def receipts(decision):
         await decision.status()
         return {"receipts": inventory(lambda r: matches(decision, r), decision.result is not None)}
+
+    contribution_cache = {}
+
+    async def contributions(decision):
+        # Rebuild from the same capture and cutoff as the receipt, including older receipts.
+        brief = (await decision.status())["brief"]
+        key = (brief["symbol"], brief["capture_sha256"], brief["sequence"])
+        if key not in contribution_cache:
+            request = {"capture_sha256": key[1], "sequence": key[2], "remove_update": False}
+            report = await investigate_saved(request, decision.replay)
+            fields = ("provider", "contract_id", "strike", "option_type", "expiry", "expiry_timestamp", "delta_gex")
+            contribution_cache[key] = {
+                "symbol": key[0], "capture_sha256": key[1], "sequence": key[2],
+                "contributions": [{field: row[field] for field in fields} for row in report["contributions"]],
+                "net_gex_delta": report["net_gex_delta"],
+            }
+        return contribution_cache[key]
 
     async def submit(decision, body):
         if set(body) != {"attention", "forecast"}:
@@ -243,6 +263,7 @@ def create_decision_app(workspace, *, origin, decision=None, decisions=None, tok
         app.router.add_get(path, asset)
     base = "/api/decision-brief"
     app.router.add_get(base, endpoint(lambda item: item.status()))
+    app.router.add_get(base + "/contributions", endpoint(contributions))
     app.router.add_get(base + "/receipts", endpoint(receipts))
     for path, action in (("/commit", submit), ("/save", save), ("/reopen", reopen)):
         app.router.add_post(base + path, endpoint(action, post=True))

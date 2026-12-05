@@ -39,6 +39,12 @@ async page => {
   if (await page.locator('#investigation-contract-rows tr').count() < 1) {
     throw new Error('Contract drivers are unavailable.');
   }
+  const chart = page.locator('#investigation-contributions-chart');
+  const rank = chart.getByLabel('Rank by');
+  if (await chart.locator('li').count() !== 6) throw new Error('Expected six contract contributions.');
+  await rank.selectOption('strike');
+  if (await chart.locator('li').count() !== 4) throw new Error('Expected four strike totals.');
+  await rank.selectOption('contract');
   const table = page.locator('#flip-investigation .table-scroll');
   if (await table.evaluate(el => el.scrollWidth > el.clientWidth)) {
     throw new Error('The contract contribution table does not fit at the capture width.');
@@ -135,6 +141,39 @@ async def create_capture(path: Path, start: datetime, strike: int, *, reverses: 
     await writer.finalize()
 
 
+async def create_strike_capture(path: Path, start: datetime) -> None:
+    """Build a saved ES flip where one underlying tick reprices opposing contracts."""
+    from gex_terminal.session_capture import CapturedSessionWriter
+
+    elapsed = count()
+    ticks = count()
+    writer = CapturedSessionWriter(
+        path, source={"provider": "replay", "mode": "replay", "symbol": "ES", "synthetic": True},
+        model_inputs={"days_to_expiry": .01, "risk_free_rate": .045, "contract_multiplier": 50, "expiry_filter": "all"},
+        label="Synthetic ES strike contributions",
+        clock=lambda: start + timedelta(seconds=next(elapsed)),
+        monotonic_ns=lambda: next(ticks) * 1_000_000_000,
+    )
+    base = {"schema_version": 2, "provider": "synthetic", "symbol": "ES"}
+    underlying = {**base, "type": "underlying_tick"}
+    expiry = start + timedelta(minutes=30)
+    contracts = ((4995, "P", 65), (5000, "P", 30), (5010, "P", 12),
+                 (4995, "C", 12), (5010, "C", 65), (5015, "C", 28))
+    await writer.start()
+    await writer.append({**underlying, "price": 5000, "event_time": start.isoformat()})
+    for index, (strike, side, volume) in enumerate(contracts, start=1):
+        await writer.append({
+            **base, "type": "options_volume_tick", "iv": .2, "iv_source": "provider",
+            "expiry": expiry.date().isoformat(), "expiry_timestamp": expiry.isoformat(),
+            "instrument_class": "futures_option", "volume_semantics": "cumulative",
+            "position_source": "open_interest", "contract_multiplier": 50,
+            "contract_id": f"{side}-{strike}", "option_type": side, "strike": strike, "volume": volume,
+            "sequence": index, "event_time": (start + timedelta(seconds=index)).isoformat(),
+        })
+    await writer.append({**underlying, "price": 5012, "event_time": (start + timedelta(seconds=7)).isoformat()})
+    await writer.finalize()
+
+
 async def browser(cli: str, session: str, directory: Path, *args: str) -> None:
     # The browser still needs its installed local cache. Credentials and ambient app
     # settings stay out of both child environments.
@@ -196,8 +235,11 @@ async def refresh(output: Path, cli: str) -> None:
             captures.append(capture)
         source_hashes = {capture.name: sha256(capture) for capture in captures}
         first, second = (str(capture) for capture in captures)
+        strike_capture = directory / "strikes.gex-session.jsonl"
+        await create_strike_capture(strike_capture, start)
+        source_hashes[strike_capture.name] = sha256(strike_capture)
         for name, steps, flags in (
-            ("saved-flip", SAVED_FLIP_STEPS, ("--saved-es-capture", first)),
+            ("saved-flip", SAVED_FLIP_STEPS, ("--saved-es-capture", str(strike_capture))),
             ("blind-comparison", BLIND_STEPS,
              ("--blind-review", "--saved-es-capture", first, "--saved-es-capture", second)),
         ):

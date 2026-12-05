@@ -210,6 +210,24 @@
       $('sampling').textContent = `First row is the cutoff anchor. ${o.sampling === 'all_matching_updates' ? 'All matching updates shown.' : 'Minute extrema shown. Every matching update was checked.'}`;
     }
 
+    async function loadContributions() {
+      const target = $('contributions');
+      const retry = $('retry-contributions');
+      retry.hidden = true;
+      try {
+        const report = await request('/contributions');
+        const brief = state.brief;
+        if (report.capture_sha256 !== brief.capture_sha256 || report.sequence !== brief.sequence || report.symbol !== brief.symbol) {
+          throw Error('The contribution chart belongs to a different capture or flip.');
+        }
+        window.renderStrikeContributions(target, report);
+      } catch (error) {
+        target.textContent = 'Strike contributions unavailable. ' + error.message;
+        retry.hidden = false;
+      }
+    }
+    $('retry-contributions').addEventListener('click', () => perform(loadContributions));
+
     async function listReceipts() {
       const {receipts} = await request('/receipts');
       const select = $('receipts');
@@ -279,7 +297,11 @@
       get revealed() { return !!state?.outcome; },
       get busy() { return busy; },
       open() {
-        if (!state) perform(async () => { render(await request('')); await listReceipts(); });
+        if (!state) perform(async () => {
+          render(await request(''));
+          await loadContributions();
+          await listReceipts();
+        });
       }
     };
   }

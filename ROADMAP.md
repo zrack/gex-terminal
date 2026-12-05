@@ -25,13 +25,14 @@ validation and local performance measurements do not complete a live-provider,
 participant, predictive or commercial gate.
 
 Wind Tunnel now explains saved ES/NQ net-GEX sign changes with contract
-contributions and a driving-update counterfactual. It supports paired saved
+changes ranked by contract or strike and a driving-update counterfactual. It supports paired saved
 flip investigations, [Blind Replay Review](docs/wind-tunnel.md#review-a-saved-flip-blind)
 and [Blind Replay Study](docs/wind-tunnel.md#blind-replay-study). The study
 scores a complete set of calls against an always-holds baseline and can compare
-two saved ES or NQ studies with independent reveals and one receipt. The
-[changelog](CHANGELOG.md#unreleased--es-and-nq-blind-replay-studies) records the
-delivered scope. Participant observation of these workflows needs its own
+two saved ES or NQ studies with independent reveals and one receipt. A
+[saved decision brief](docs/wind-tunnel.md#saved-es-or-nq-decision-brief) freezes
+the gamma wall and its drivers before the operator calls the 30-minute price test.
+The [changelog](CHANGELOG.md) records the delivered scope. Participant observation of these workflows needs its own
 reviewed build and task record.
 
 ## Current Work Order

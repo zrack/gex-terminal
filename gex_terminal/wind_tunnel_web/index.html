@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="dark">
   <title>GEX / Wind Tunnel</title>
   <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/contributions.css">
+  <script defer src="/static/contributions.js"></script>
   <script defer src="/static/vendor/plotly.min.js"></script>
   <script defer src="/static/app.js"></script>
 </head>
@@ -87,6 +89,7 @@
         <p id="investigation-summary" class="investigation-summary"></p>
         <div id="investigation-snapshots" class="investigation-snapshots"></div>
         <label class="checkbox-control investigation-toggle"><input type="checkbox" id="remove-call-update" aria-labelledby="remove-update-label" aria-describedby="remove-update-help"><span><span id="remove-update-label">Remove call-volume update</span><small id="remove-update-help">Recalculate the after cutoff without this one replay update.</small></span></label>
+        <div id="investigation-contributions-chart"></div>
         <h3 id="investigation-contributions-heading">Strike and side contributions</h3>
         <p class="chart-caption" id="investigation-reconciliation"></p>
         <div class="table-scroll">

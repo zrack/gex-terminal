@@ -8,6 +8,13 @@ import unittest
 
 
 class WindTunnelAssetTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "requires Node.js")
+    def test_strike_chart_ranks_signed_rows_and_preserves_offsets(self):
+        root = files("gex_terminal").joinpath("wind_tunnel_web")
+        result = subprocess.run([shutil.which("node"), "-e", BROWSER_DOM_HARNESS + CHART_ASSERTIONS, str(root)],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed for health and focused strike browser regressions")
     def test_browser_health_freshness_price_markers_and_display_only_strike_ranges(self):
         root = files("gex_terminal").joinpath("wind_tunnel_web")
@@ -100,7 +107,7 @@ const vm = require('node:vm');
 const root = process.argv[1];
 const realSetTimeout = global.setTimeout; global.setTimeout = (...args) => {const timer = realSetTimeout(...args); timer.unref(); return timer;};
 class Element {
-  constructor(tag = 'div') {this.tagName = tag.toUpperCase(); this.children = []; this.value = ''; this.textContent = ''; this.hidden = false; this.disabled = false; this.checked = false; this.listeners = {}; this.classes = new Set(); this.classList = {add: v => this.classes.add(v), remove: v => this.classes.delete(v), contains: v => this.classes.has(v), toggle: (v, yes) => yes ? this.classes.add(v) : this.classes.delete(v)};}
+  constructor(tag = 'div') {this.tagName = tag.toUpperCase(); this.children = []; this.style = {}; this.value = ''; this.textContent = ''; this.hidden = false; this.disabled = false; this.checked = false; this.listeners = {}; this.classes = new Set(); this.classList = {add: v => this.classes.add(v), remove: v => this.classes.delete(v), contains: v => this.classes.has(v), toggle: (v, yes) => yes ? this.classes.add(v) : this.classes.delete(v)};}
   get options() {return this.children.filter(item => item.tagName === 'OPTION');}
   append(...items) {this.children.push(...items);}
   replaceChildren(...items) {this.children = [...items];}
@@ -129,8 +136,39 @@ for (const id of ['comparison-table', 'search-table', 'model-values-table', 'mod
 for (const [selector, id] of [['.metric-strip', null], ['.pricing-coverage', null], ['.search-controls', null]]) elements.set(selector, new Element('section'));
 global.document = {querySelector: selector => {if (selector.includes('option[value=')) return null; assert(elements.has(selector), 'Missing browser element: ' + selector); return elements.get(selector);}, querySelectorAll: () => [], createElement: tag => new Element(tag), addEventListener() {}, body: new Element('body')};
 global.window = {addEventListener() {}};
+vm.runInThisContext(fs.readFileSync(root + '/contributions.js', 'utf8'), {filename: 'contributions.js'});
 global.location = {origin: 'http://127.0.0.1:12345', hash: '#cap=local-test-capability', pathname: '/', search: ''};
 global.history = {replaceState() {}}; global.sessionStorage = {setItem() {}, getItem() {return null;}, removeItem() {}};
+"""
+
+
+CHART_ASSERTIONS = r"""
+const target = new Element();
+const deltas = [100, -100, -55, 21, 4, 2, -1, 0];
+const contributions = deltas.map((delta_gex, index) => ({
+  strike: index < 2 ? 5000 : 5000 + index, option_type: index % 2 ? 'P' : 'C',
+  provider: 'fixture', contract_id: String(index), delta_gex,
+}));
+window.renderStrikeContributions(target, {contributions, net_gex_delta: -29});
+const chart = target.children[0];
+const byTag = (node, tag) => node.children.find(child => child.tagName === tag);
+const rank = byTag(byTag(byTag(chart, 'DIV'), 'LABEL'), 'SELECT');
+const list = byTag(chart, 'OL'), more = byTag(chart, 'BUTTON');
+assert.equal(list.children.length, 6);
+assert.equal(list.children[0]['data-sign'], 'positive');
+assert.equal(list.children[1]['data-sign'], 'negative');
+assert.equal(list.children[1].children[1].children[0].style.width, '50%');
+assert.match(more.textContent, /7/);
+more.listeners.click();
+assert.equal(list.children.length, 7);
+rank.value = 'strike'; rank.listeners.change();
+assert.equal(list.children[0].children[0].textContent, '5,002');
+assert.equal(list.children[0].children[2].textContent, '-55');
+assert.equal(list.children.at(-1)['data-sign'], 'zero');
+assert.equal(list.children.at(-1).children[0].children[0].textContent, '2 contracts');
+assert(more.hidden);
+window.renderStrikeContributions(target, {contributions: [], net_gex_delta: 0});
+assert.match(target.children[0].children[1].textContent, /No contract changed/);
 """
 
 

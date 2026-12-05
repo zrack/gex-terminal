@@ -277,8 +277,19 @@ gex-terminal wind-tunnel serve \
 
 ![Saved synthetic ES flip investigation with a selected event and its contract contributions](../assets/wind-tunnel-saved-flip.png)
 
-*A saved synthetic ES capture in Wind Tunnel. The timeline selects the driving
-event and the comparison shows its exposure change.*
+*In this synthetic ES capture, the move from 5,000 to 5,012 reprices six
+contracts. The 4,995 put accounts for 33.2% of the absolute change. The
+4,995 call offsets part of it. Removing the futures tick restores the negative sign.*
+
+**Reading the strike contribution chart.** Each bar measures the change in priced GEX
+from immediately before the selected update to immediately after it, in dollars per
+1% underlying move. Negative changes extend left and positive changes extend right.
+**Contract** ranks individual contracts by absolute change. **Strike total** adds
+signed changes across calls, puts and expiries at the same strike before ranking.
+A short bar can therefore contain large offsetting changes. **Show all** expands
+the initial six rows. The largest-contract percentage uses the sum of absolute
+contract changes as its denominator. Each comparison pane scales its bars to
+its own largest change. Use the signed dollar amounts when comparing panes.
 
 The receipt binds the capture checksum, event sequence, model and calculated
 results. It references the original capture, and its contract details still
@@ -315,9 +326,11 @@ Each capture opens at its first reproducible flip. Use `--flip-sequence N` to
 open a specific timeline event in the initial capture (ES when both are supplied).
 At that cutoff, inspect the
 Terminal selected proxy's gamma wall, its distance from spot in ticks, the
-largest changed contract contribution, and the net sign and wall after removing
+ranked strike and contract contributions, and the net sign and wall after removing
 the driving update. Raw trade volume and open interest show how the choice of
-quantity model affects that read when the capture supports each model.
+quantity model affects that read when the capture supports each model. The chart
+is available before commitment and is rebuilt at the same cutoff when a receipt
+is reopened with its original capture.
 
 1. Choose **Watch** or **Pass** to record whether the level deserves your attention.
 2. Independently choose **Tests** or **No test**. **Commit and reveal** locks both

@@ -1,0 +1,25 @@
+.gex-rank { margin: 18px 0 10px; padding: 16px; min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.gex-rank figcaption { font: 650 16px/1.35 var(--sans); color: var(--text); }
+.gex-rank p, #brief .gex-rank p { margin: 6px 0; font: 13px/1.5 var(--sans); color: var(--muted); }
+.gex-rank-controls { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 12px 0 6px; }
+.gex-rank-controls label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 12px var(--sans); color: var(--muted); }
+.gex-rank select, #brief .gex-rank select { width: auto; padding: 4px 8px; min-height: 32px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel-2); }
+.gex-rank-total { font: 600 13px var(--mono); }
+.gex-rank .gex-rank-units, #brief .gex-rank .gex-rank-units { margin: 8px 0; font-size: 12px; }
+.gex-rank-list { margin: 0; padding: 0; list-style: none; }
+.gex-rank-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 1.4fr) minmax(70px, .8fr); align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 8px 0; }
+.gex-rank-label, .gex-rank-value { font: 600 13px/1.4 var(--mono); overflow-wrap: anywhere; }
+.gex-rank-label small { display: block; margin-top: 2px; font: 11px/1.4 var(--sans); color: var(--muted); }
+.gex-rank-value { text-align: right; }
+.gex-rank-track { display: block; position: relative; height: 25px; background: linear-gradient(to right,transparent calc(50% - .5px), #9fb3c4 calc(50% - .5px), #9fb3c4 calc(50% + .5px), transparent calc(50% + .5px)); }
+.gex-rank-bar { position: absolute; top: 7px; height: 11px; }
+.gex-rank-row[data-sign="positive"] .gex-rank-bar { left: 50%; background: var(--cyan); }
+.gex-rank-row[data-sign="negative"] .gex-rank-bar { right: 50%; background: #eda0aa; }
+.gex-rank-row[data-sign="negative"] .gex-rank-value { color: #f3b3bb; }
+.gex-rank-row[data-sign="positive"] .gex-rank-value { color: var(--cyan); }
+.gex-rank button { margin-top: 8px; }
+.gex-rank [hidden] { display: none; }
+@media (max-width: 560px) {
+  .gex-rank { padding: 12px; }
+  .gex-rank-row { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(30px, .8fr) minmax(68px, .8fr); }
+}

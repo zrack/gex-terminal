@@ -16,6 +16,8 @@ Release is claimed.
   [Decision briefs](docs/wind-tunnel.md#saved-es-or-nq-decision-brief)
 - View recorded prices against the test band, or compare both revealed paths
   on a shared ticks-from-wall scale.
+- Inspect signed GEX changes by contract or strike in flip investigations, both
+  comparison panes, and saved decision briefs before committing a call.
 
 ## Unreleased — ES And NQ Blind Replay Studies
 

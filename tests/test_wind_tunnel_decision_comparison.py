@@ -17,7 +17,7 @@ from gex_terminal.wind_tunnel_saved_replay import SavedReplay
 from gex_terminal.wind_tunnel_server import ReceiptStore, assemble_receipt, start_server
 from tests.test_wind_tunnel_blind_review import reproduce_with_captures
 from tests.test_wind_tunnel_decision_brief import events
-from tests.test_wind_tunnel_saved_investigation import write_saved_flip_fixture
+from tests.test_wind_tunnel_saved_investigation import saved_spot_flip_events, write_saved_flip_fixture
 
 
 BASE = "/api/decision-brief"
@@ -64,6 +64,24 @@ class DecisionComparisonTests(unittest.IsolatedAsyncioTestCase):
         await self.commit(client, "ES", "watch", "tests")
         await self.commit(client, "NQ", "pass", "no_test")
         return (await self.post(client, PAIR + "/save", {"name": "Paired read"}))["id"]
+
+    async def test_contributions_use_only_the_selected_capture_and_flip(self):
+        self.paths["ES"], checksum = await write_saved_flip_fixture(self.root, saved_spot_flip_events())
+        client = await self.window()
+        url = BASE + "/contributions"
+        await self.get(client, url, 400)
+        report = await self.get(client, url + "?symbol=ES")
+        self.assertEqual((report["symbol"], report["sequence"], report["capture_sha256"]), ("ES", 3, checksum))
+        self.assertEqual(set(report), {"symbol", "sequence", "capture_sha256", "contributions", "net_gex_delta"})
+        rows = report["contributions"]
+        self.assertEqual({(r["strike"], r["option_type"]) for r in rows}, {(5000, "P"), (5100, "C")})
+        self.assertAlmostEqual(sum(r["delta_gex"] for r in rows), report["net_gex_delta"])
+        nq = await self.get(client, url + "?symbol=NQ")
+        self.assertNotEqual(nq["capture_sha256"], checksum)
+        self.assertEqual({r["strike"] for r in nq["contributions"]}, {20000})
+        for market in self.paths:
+            self.assertEqual((await self.get(client, BASE + "?symbol=" + market))["stage"], "blind")
+        self.assertEqual(await self.get(client, url + "?symbol=ES"), report)
 
     async def test_reveals_are_independent_and_a_single_receipt_round_trips(self):
         client = await self.window()
@@ -208,6 +226,9 @@ class DecisionComparisonTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("outcome", await self.get(swapped, BASE + "?session=" + side))
         restored = await self.post(swapped, PAIR + "/reopen", saved)
         self.assertEqual(restored["briefs"], {"left": right_state, "right": left_state})
+        for original, current in (("left", "right"), ("right", "left")):
+            rebuilt = await self.get(swapped, BASE + "/contributions?session=" + current)
+            self.assertEqual(rebuilt, await self.get(client, BASE + "/contributions?session=" + original))
         self.assertEqual(await self.get(swapped, export), receipt)
         self.assertEqual(await self.post(swapped, PAIR + "/save", {"name": "retry"}), saved)
 

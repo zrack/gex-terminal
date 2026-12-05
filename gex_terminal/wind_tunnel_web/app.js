@@ -684,6 +684,7 @@
     text('#investigation-summary', investigationEventText(event, saved));
     text('#remove-update-label', saved ? 'Remove driving update' : 'Remove call-volume update');
     text('#remove-update-help', 'Recalculate the after cutoff without this one replay update.');
+    window.renderStrikeContributions($('#investigation-contributions-chart'), report, {synthetic: !saved});
     text('#investigation-contributions-heading', saved ? 'Contract contributions' : 'Strike and side contributions');
     text('#investigation-contract-heading', saved ? 'Contract' : 'Strike and side');
     text('#investigation-before-quantity', saved ? 'Quantity before' : 'Volume before');
@@ -987,9 +988,11 @@
     }
     table.append(node('caption', 'Contract contributions · USD per 1% underlying move'), heading, body);
     scroll.append(table);
+    const chart = node('div');
+    window.renderStrikeContributions(chart, report);
     pane.replaceChildren(node('h3', `${session} · ${source.symbol} flip`), node('p', savedCaptureLabel(source), 'chart-caption'),
       node('p', investigationEventText(event, true), 'investigation-summary'),
-      snapshots, node('p', `Net GEX change ${formatNumber(report.net_gex_delta)} · sum of contributions ${formatNumber(report.attributed_gex_delta)}.`, 'chart-caption'), scroll);
+      snapshots, chart, node('p', `Net GEX change ${formatNumber(report.net_gex_delta)} · sum of contributions ${formatNumber(report.attributed_gex_delta)}.`, 'chart-caption'), scroll);
   }
   function showFlipComparison(request, report, verified = false) {
     const operation = report?.request?.operation;

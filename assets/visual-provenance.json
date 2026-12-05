@@ -128,14 +128,14 @@
       "width": 1280
     },
     {
-      "bytes": 169006,
-      "capture_batch": "saved-review-2026-11-14",
+      "bytes": 259150,
+      "capture_batch": "strike-contributions-2026-12-04",
       "format": "png",
-      "height": 1179,
+      "height": 1803,
       "kind": "runtime_capture",
       "path": "assets/wind-tunnel-saved-flip.png",
-      "settings": "Synthetic ES Session A. Saved timeline marker at sequence 2 with the driving update omitted in a matching-cutoff counterfactual.",
-      "sha256": "21ff6c55ad3a3e69443cc4bdc39b5b2dc7960949b415c691d3938e5a83a01bce",
+      "settings": "Saved synthetic ES capture. Sequence 7 reprices six contracts at four strikes. Contract rank selected, driving futures tick removed at the same cutoff.",
+      "sha256": "8da278962b904ecaf50ca6860b82da5a16ee08a2b82e9586c158bbcab4ba483b",
       "width": 1440
     },
     {
@@ -378,6 +378,36 @@
         "app.css": "03b71121d062aa84496b0940042da98df9e9bd51edeac29d6cef79577b12c07b",
         "study.html": "2aac0aa45e4f67b42037b9b3627a30d0fa39bdcbe405058f33bdd778cebc6e44",
         "study.js": "99f948e3bf7e59290a0156f1dfa94ea9eac83868484fe315ef69adda9d8778c8"
+      }
+    },
+    "strike-contributions-2026-12-04": {
+      "browser": "Chromium 159.0.8154.6",
+      "capture_date_local": "2026-12-04",
+      "offline": {
+        "application_network": "IPv4 loopback only",
+        "credits_used": 0,
+        "market_downloads": 0,
+        "provider_requests": 0
+      },
+      "pixel_policy": "Native Chromium viewport. No resizing, compositing or numerical edits.",
+      "playwright_cli": "0.1.25",
+      "python": "3.12.16",
+      "runtime_application_version": "0.6.0",
+      "runtime_base_commit": "5e359e190af323c1f4dbd70d74396cde7cbc5b5f",
+      "script": {
+        "path": "scripts/refresh_wind_tunnel_review_previews.py",
+        "sha256": "8c254a2c3110455b87ff270540a935a3487ce63c5c588f040bc18a2ea94fc07f"
+      },
+      "synthetic_capture_sha256": {
+        "strikes.gex-session.jsonl": "5f8b890cc9e339b783f1e7814c1b9fe518ae0ab02f3be93351d730a0a070f530"
+      },
+      "timezone": "America/Los_Angeles",
+      "web_source_sha256": {
+        "app.css": "03b71121d062aa84496b0940042da98df9e9bd51edeac29d6cef79577b12c07b",
+        "app.js": "00c2441d0f40a922847019d7d812732d979ca52a415b7bf9cb06209b7bd9f38b",
+        "index.html": "32d68143ecdba212f35573ca987d21841e8a5676271dabda5febf0b686e39d31",
+        "contributions.js": "cf08afc6040981f43aa7e4ed6e57022e62670e1d3e0f64da78b8d8c8829fd658",
+        "contributions.css": "fab1821f83cdf494f33418ab15a786197f3716bf805abef3a1f836662908cf4b"
       }
     }
   }

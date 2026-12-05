@@ -4,6 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saved {{initial_market}} Decision Brief · GEX Wind Tunnel</title>
   <link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/decision.css">
+  <link rel="stylesheet" href="/static/contributions.css">
+  <script defer src="/static/contributions.js"></script>
   <script defer src="/static/vendor/plotly.min.js"></script>
   <script defer src="/static/decision.js"></script>
 </head>
@@ -60,6 +62,8 @@
           <div><dt>Update removed</dt><dd id="{{prefix}}sign-removed"></dd></div>
         </dl>
         <p id="{{prefix}}removal"></p><p id="{{prefix}}driver"></p>
+        <div id="{{prefix}}contributions"><p>Loading strike contributions…</p></div>
+        <button id="{{prefix}}retry-contributions" type="button" hidden>Retry chart</button>
         <details><summary>Compare quantity models</summary><p id="{{prefix}}models"></p></details>
       </section>
     </div>
