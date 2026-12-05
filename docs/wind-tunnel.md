@@ -563,7 +563,8 @@ gex-terminal wind-tunnel serve --two-pass-scorecard \
   --saved-es-capture ./monday/es.gex-session.jsonl \
   --saved-es-capture ./tuesday/es.gex-session.jsonl \
   --saved-nq-capture ./monday/nq.gex-session.jsonl \
-  --saved-nq-capture ./tuesday/nq.gex-session.jsonl
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl \
+  --saved-nq-capture ./wednesday/nq.gex-session.jsonl
 ```
 
 Use `--watch-scorecard` with the same files for one-pass scoring. In each
@@ -610,7 +611,8 @@ gex-terminal wind-tunnel verify comparison.json \
   --saved-es-capture ./monday/es.gex-session.jsonl \
   --saved-es-capture ./tuesday/es.gex-session.jsonl \
   --saved-nq-capture ./monday/nq.gex-session.jsonl \
-  --saved-nq-capture ./tuesday/nq.gex-session.jsonl
+  --saved-nq-capture ./tuesday/nq.gex-session.jsonl \
+  --saved-nq-capture ./wednesday/nq.gex-session.jsonl
 ```
 
 ### Compare two saved scorecard sets
@@ -626,13 +628,16 @@ gex-terminal wind-tunnel serve --two-pass-scorecard \
   --study-a-capture ./week-1/monday/es.gex-session.jsonl \
   --study-a-capture ./week-1/tuesday/es.gex-session.jsonl \
   --study-b-capture ./week-2/monday/es.gex-session.jsonl \
-  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl
+  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/wednesday/es.gex-session.jsonl
 ```
 
 Use `--watch-scorecard` for one pass. The window opens with both sets visible.
 In each panel, select the captures and freeze its Watch budget. Choose equal
 budgets to compare the same number of Watches. Each set scores its own final
-picks against that many closest walls.
+picks against that many closest walls. The screenshots use one Watch across
+two sessions in Set A and two Watches across three sessions in Set B. For the
+NQ example, supply saved NQ captures under the same set flags.
 
 You can commit and inspect Set A while Set B stays blind. In two-pass mode,
 each set has its own distance-only commitment before GEX evidence appears.
@@ -668,7 +673,8 @@ gex-terminal wind-tunnel verify comparison.json \
   --study-a-capture ./week-1/monday/es.gex-session.jsonl \
   --study-a-capture ./week-1/tuesday/es.gex-session.jsonl \
   --study-b-capture ./week-2/monday/es.gex-session.jsonl \
-  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl
+  --study-b-capture ./week-2/tuesday/es.gex-session.jsonl \
+  --study-b-capture ./week-2/wednesday/es.gex-session.jsonl
 ```
 
 ## Review A Saved Flip Blind
