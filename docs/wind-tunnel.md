@@ -530,11 +530,18 @@ gex-terminal wind-tunnel serve --level-watchlist --saved-es-capture es.gex-sessi
 gex-terminal wind-tunnel serve --level-watchlist --saved-nq-capture nq.gex-session.jsonl
 ```
 
-To switch between ES and NQ in one window, launch with both files and use **Saved market**. Each market has one Watch slot. You can leave ES on its driver view, lock and score NQ, then return to the same ES pick with its outcome still hidden. With both files, `--flip-sequence` selects the ES flip and `--comparison-flip-sequence` selects the NQ flip. Omit either flag to use that capture’s first reproducible flip.
+Launch with both files to open **Compare ES and NQ**. Each column shows its own flip, contract drivers, and score against its closest wall. Use **Saved market** to focus on either column or return to the comparison. Each market has one Watch slot. You can leave ES on its driver view, lock and score NQ, then return to the same ES pick with its outcome still hidden. With both files, `--flip-sequence` selects the ES flip and `--comparison-flip-sequence` selects the NQ flip. Omit either flag to use that capture’s first reproducible flip.
 
 ```sh
 gex-terminal wind-tunnel serve --level-watchlist \
   --saved-es-capture es.gex-session.jsonl --saved-nq-capture nq.gex-session.jsonl
+```
+
+For two **ES** sessions or two **NQ** sessions, repeat the same market flag with two distinct completed captures. The first file opens as **Session A**, the second as **Session B**. Each panel identifies its capture hash, flip sequence, and UTC cutoff. Use `--flip-sequence` for A and `--comparison-flip-sequence` for B, or omit them to open each session’s first reproducible flip.
+
+```sh
+gex-terminal wind-tunnel serve --level-watchlist \
+  --saved-es-capture monday-es.gex-session.jsonl --saved-es-capture tuesday-es.gex-session.jsonl
 ```
 
 1. **Pick by distance.** Choose one price using spot and distance in ticks. The closest-wall baseline uses the same candidates and Watch slot. Equal distances favor the lower strike.
@@ -547,6 +554,22 @@ Use **Download receipt** for a portable JSON file. Verify it from another worksp
 ```sh
 gex-terminal wind-tunnel verify es-level-watchlist.json --saved-es-capture es.gex-session.jsonl
 gex-terminal wind-tunnel verify nq-level-watchlist.json --saved-nq-capture nq.gex-session.jsonl
+```
+
+In the side-by-side view, **Save comparison** becomes available after both Watches are locked and scored. The single receipt includes both capture hashes, flip sequences, locked picks, wall drivers, price paths, and scores. Launch the same flips in the same workspace and choose **Reopen and verify comparison** to restore both recorded Watches. A new window stays blind until you make your picks or explicitly reopen a saved comparison.
+
+To verify a downloaded comparison from another workspace, supply both original captures.
+
+```sh
+gex-terminal wind-tunnel verify es-nq-level-watchlist-comparison.json \
+  --saved-es-capture es.gex-session.jsonl --saved-nq-capture nq.gex-session.jsonl
+```
+
+For a same-market comparison, supply both original files with their market flag. Files can be selected in either order. When reopening in the browser, select the original flip for each file.
+
+```sh
+gex-terminal wind-tunnel verify es-es-level-watchlist-comparison.json \
+  --saved-es-capture tuesday-es.gex-session.jsonl --saved-es-capture monday-es.gex-session.jsonl
 ```
 
 ## Saved NQ scorecards

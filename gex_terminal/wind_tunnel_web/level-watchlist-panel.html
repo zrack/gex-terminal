@@ -1,31 +1,32 @@
-<template data-symbol="{{symbol}}">
-<article aria-label="{{symbol}} Level Watchlist">
-  <p id="capture" class="meta"></p>
-  <p id="notice" role="status">Opening the saved {{symbol}} flip…</p>
-  <section id="selection" hidden aria-labelledby="step">
-    <div class="heading"><div><h2 id="step"></h2><p id="guide"></p></div>
-      <div class="quote">Spot at flip<strong id="spot"></strong></div></div>
-    <p id="event" class="meta" hidden></p>
-    <form id="pick">
-      <fieldset><legend class="sr-only">Choose one Watch level</legend><div id="levels"></div></fieldset>
-      <button id="lock" class="primary-button" type="submit" disabled>Lock distance pick</button>
+<template data-slot="{{slot}}" data-symbol="{{symbol}}">
+<article class="watchlist-panel" aria-label="{{label}} Level Watchlist">
+  <h2 class="market-heading">{{label}} <span>Level Watchlist</span></h2>
+  <p id="{{slot}}-capture" class="meta"></p>
+  <p id="{{slot}}-notice" class="panel-notice" role="status">Opening the saved {{symbol}} flip…</p>
+  <section id="{{slot}}-selection" hidden aria-labelledby="{{slot}}-step">
+    <div class="heading"><div><h2 id="{{slot}}-step"></h2><p id="{{slot}}-guide"></p></div>
+      <div class="quote">Spot at flip<strong id="{{slot}}-spot"></strong></div></div>
+    <p id="{{slot}}-event" class="meta" hidden></p>
+    <form id="{{slot}}-pick" class="pick-form">
+      <fieldset><legend class="sr-only">Choose one Watch level</legend><div id="{{slot}}-levels" class="walls"></div></fieldset>
+      <button id="{{slot}}-lock" class="watch-lock primary-button" type="submit" disabled>Lock distance pick</button>
     </form>
   </section>
-  <section id="outcome" aria-labelledby="score" hidden>
-    <h2 id="score"></h2><p id="score-detail"></p>
-    <div id="path" role="img" aria-label="Observed {{symbol}} price path and frozen walls over 30 minutes"></div>
+  <section id="{{slot}}-outcome" aria-labelledby="{{slot}}-score" hidden>
+    <h2 id="{{slot}}-score"></h2><p id="{{slot}}-score-detail"></p>
+    <div id="{{slot}}-path" class="price-path" role="img" aria-label="Observed {{symbol}} price path and frozen walls over 30 minutes"></div>
     <p class="path-key"><span>Observed {{symbol}}</span><span>Your Watch</span><span>◆ First test</span></p>
     <div class="table-scroll"><table><caption>First observed test within one tick of each wall</caption>
       <thead><tr><th>Wall price</th><th>Roles</th><th>30-minute outcome</th><th>First test (UTC)</th></tr></thead>
-      <tbody id="wall-tests"></tbody></table></div>
-    <p id="coverage" class="meta"></p>
+      <tbody id="{{slot}}-wall-tests"></tbody></table></div>
+    <p id="{{slot}}-coverage" class="meta"></p>
   </section>
-  <section id="receipts" hidden>
+  <section id="{{slot}}-receipts" class="single-receipts" hidden>
     <h2>Watchlist receipt</h2>
-    <form id="save" hidden><label>Receipt name<input type="text" id="name" required maxlength="80" value="{{symbol}} Level Watchlist"></label>
+    <form id="{{slot}}-save" hidden><label>Receipt name<input type="text" id="{{slot}}-name" required maxlength="80" value="{{label}} Level Watchlist"></label>
       <button>Save receipt</button></form>
-    <button type="button" id="download" hidden>Download receipt</button>
-    <form id="reopen" hidden><label>Saved for this flip<select id="saved"></select></label>
+    <button type="button" id="{{slot}}-download" class="receipt-download" hidden>Download receipt</button>
+    <form id="{{slot}}-reopen" hidden><label>Saved for this flip<select id="{{slot}}-saved"></select></label>
       <button>Reopen and verify</button></form>
   </section>
 </article>

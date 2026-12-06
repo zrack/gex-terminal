@@ -10,15 +10,25 @@
 <body>
 <a class="skip-link" href="#watchlist">Skip to Level Watchlist</a>
 <header class="app-header"><div class="brand"><strong>GEX</strong><span>/</span> WIND TUNNEL</div></header>
-<main id="watchlist">
+<main id="watchlist" data-selector="{{selector}}" data-pair-label="{{pair_label}}" data-pair-title="{{pair_title}}" data-pair-filename="{{pair_filename}}">
   <div class="watchlist-toolbar">
     <h1>{{symbol}} Level Watchlist</h1>
     <div id="market-picker" hidden>
-      <label for="saved-market">Saved market</label>
+      <label for="saved-market">{{picker_label}}</label>
       <select id="saved-market">{{market_options}}</select>
     </div>
   </div>
   <div id="market-panel"></div>
+  <section id="pair-receipts" hidden aria-labelledby="pair-heading">
+    <h2 id="pair-heading">Comparison receipt</h2>
+    <p id="pair-hint">Lock both Watches to save this comparison.</p>
+    <form id="pair-save"><label>Receipt name<input id="pair-name" required maxlength="80" value="{{pair_title}}"></label>
+      <button class="primary-button" disabled>Save comparison</button></form>
+    <form id="pair-open" hidden><label>Saved for these flips<select id="pair-saved"></select></label>
+      <button>Reopen and verify comparison</button></form>
+    <button type="button" id="pair-download" class="receipt-download" hidden>Download comparison receipt</button>
+    <p id="pair-message" role="status"></p>
+  </section>
   {{panels}}
 </main>
 </body></html>

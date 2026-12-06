@@ -1,7 +1,28 @@
 (() => {
   'use strict';
-  function bindWatchlist(panel, symbol, token) {
-    const $ = id => panel.querySelector('#' + id);
+  async function request(path, data, blob = false) {
+    const options = {headers: {'X-GEX-Capability': token || ''}};
+    if (data !== undefined) {
+      options.method = 'POST';
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(data);
+    }
+    const response = await fetch('/api/level-watchlist' + path, options);
+    if (!response.ok) throw Error((await response.json()).error?.message || 'The local request failed.');
+    return blob ? response.blob() : response.json();
+  }
+
+  async function download(path, filename) {
+    const url = URL.createObjectURL(await request(path, undefined, true));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function bindWatchlist(panel, slot, symbol) {
+    const $ = id => panel.querySelector('#' + slot + '-' + id);
     let state;
     let busy = false;
     const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 4});
@@ -12,20 +33,12 @@
       if (value !== undefined) element.textContent = value;
       return element;
     };
-    async function api(path, data, blob = false) {
-      const options = {headers: {'X-GEX-Capability': token || ''}};
-      if (data !== undefined) {
-        options.method = 'POST';
-        options.headers['Content-Type'] = 'application/json';
-        options.body = JSON.stringify(data);
-      }
-      const response = await fetch('/api/level-watchlist' + path + '?symbol=' + symbol, options);
-      if (!response.ok) throw Error((await response.json()).error?.message || 'The local request failed.');
-      return blob ? response.blob() : response.json();
-    }
+    const query = '?' + workbench.dataset.selector + '=' + slot;
+    const api = (path, data, blob) => request(path + query, data, blob);
     async function action(fn) {
       if (busy) return;
       busy = true;
+      updatePairControls();
       panel.setAttribute('aria-busy', 'true');
       $('notice').classList.remove('error');
       $('notice').textContent = 'Working…';
@@ -37,6 +50,7 @@
       } finally {
         busy = false;
         panel.removeAttribute('aria-busy');
+        refreshPair();
       }
     }
 
@@ -185,18 +199,20 @@
       });
     });
     $('download').addEventListener('click', () => action(async () => {
-      const blob = await api('/receipts/' + state.receipt_sha256 + '/export', undefined, true);
-      const url = URL.createObjectURL(blob);
-      const link = node('a');
-      link.href = url;
-      link.download = state.symbol.toLowerCase() + '-level-watchlist.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await download('/receipts/' + state.receipt_sha256 + '/export' + query,
+                     symbol.toLowerCase() + '-level-watchlist.json');
       return 'Receipt downloaded.';
     }));
-    return () => {
-      if (!state) action(async () => { render(await api('')); await receipts(); });
-      else if (state.stage === 'revealed') renderOutcome(state.outcome);
+    return {
+      panel,
+      get busy() { return busy; },
+      get ready() { return Boolean(state); },
+      get revealed() { return state?.stage === 'revealed'; },
+      activate() {
+        if (!state) action(async () => { render(await api('')); await receipts(); });
+        else if (state.stage === 'revealed') renderOutcome(state.outcome);
+      },
+      async restore(next) { render(next); await receipts(); }
     };
   }
 
@@ -206,34 +222,129 @@
     if (token) sessionStorage.setItem(storageKey, token);
     else token = sessionStorage.getItem(storageKey);
   } catch (_) { /* A fresh launch link supplies the capability. */ }
-  if (token) history.replaceState(null, '', location.pathname);
+  if (token) history.replaceState(null, '', location.pathname + location.search);
+  const workbench = document.getElementById('watchlist');
+  const pairLabel = workbench.dataset.pairLabel;
   const picker = document.getElementById('saved-market');
   const container = document.getElementById('market-panel');
   const heading = document.querySelector('#watchlist h1');
   const views = new Map();
+  const $ = id => document.getElementById(id);
+  const pair = '/comparison';
+  let pairId = null;
+  let pairBusy = false;
+  let inventoryKey = null;
+  let inventoryVersion = 0;
   for (const template of document.querySelectorAll('template[data-symbol]')) {
-    const symbol = template.dataset.symbol;
+    const {slot, symbol} = template.dataset;
     const panel = template.content.firstElementChild;
-    views.set(symbol, {panel, activate: bindWatchlist(panel, symbol, token)});
+    views.set(slot, bindWatchlist(panel, slot, symbol));
     template.remove();
   }
-  // Keep the selected market through a refresh of this particular launch.
+  const panels = Array.from(views.values());
+  const hasPair = panels.length === 2;
+  if (hasPair) picker.add(new Option('Compare ' + pairLabel, 'compare'));
   const selectionKey = storageKey + '.market.' + token;
+  if (hasPair) picker.value = 'compare';
   try {
     const previous = sessionStorage.getItem(selectionKey);
-    if (views.has(previous)) picker.value = previous;
+    if (views.has(previous) || (hasPair && previous === 'compare')) picker.value = previous;
   } catch (_) { /* Switching also works without browser storage. */ }
+  if (hasPair && new URLSearchParams(location.search).get('view') === 'compare') picker.value = 'compare';
+
+  function updatePairControls() {
+    if (picker.value !== 'compare') return;
+    const ready = panels.every(view => view.ready && !view.busy) && !pairBusy;
+    const revealed = panels.every(view => view.revealed);
+    $('pair-hint').hidden = revealed;
+    $('pair-save').hidden = Boolean(pairId);
+    $('pair-save').querySelector('button').disabled = !ready || !revealed;
+    $('pair-open').querySelector('button').disabled = !ready;
+    $('pair-download').hidden = !pairId;
+    $('pair-download').disabled = !ready;
+  }
+
+  async function refreshPair() {
+    updatePairControls();
+    if (picker.value !== 'compare' || pairBusy || panels.some(view => !view.ready || view.busy)) return;
+    const key = panels.every(view => view.revealed);
+    if (inventoryKey === key) return;
+    inventoryKey = key;
+    const version = ++inventoryVersion;
+    try {
+      const data = await request(pair);
+      if (version !== inventoryVersion) return;
+      pairId = data.receipt_sha256;
+      const saved = $('pair-saved');
+      saved.replaceChildren(...data.receipts.map(row => new Option(
+        (row.name ? row.name + ' · ' : '') + row.created_at + ' · ' + row.id.slice(0, 8), row.id)));
+      if (pairId) saved.value = pairId;
+      $('pair-open').hidden = !data.receipts.length;
+    } catch (error) {
+      if (version !== inventoryVersion) return;
+      inventoryKey = null;
+      $('pair-message').textContent = error.message;
+    }
+    updatePairControls();
+  }
+
+  async function pairAction(action) {
+    if (pairBusy || panels.some(view => view.busy || !view.ready)) return;
+    pairBusy = true;
+    ++inventoryVersion;
+    inventoryKey = null;
+    container.inert = true;
+    picker.disabled = true;
+    updatePairControls();
+    const message = $('pair-message');
+    message.textContent = 'Working…';
+    try {
+      message.textContent = await action();
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      container.inert = false;
+      picker.disabled = false;
+      pairBusy = false;
+      refreshPair();
+    }
+  }
+
+  $('pair-save').addEventListener('submit', event => {
+    event.preventDefault();
+    pairAction(async () => {
+      pairId = (await request(pair + '/save', {name: $('pair-name').value})).id;
+      return 'Saved comparison ' + pairId.slice(0, 12) + '.';
+    });
+  });
+  $('pair-open').addEventListener('submit', event => {
+    event.preventDefault();
+    pairAction(async () => {
+      const data = await request(pair + '/reopen', {id: $('pair-saved').value});
+      pairId = data.id;
+      await Promise.all(Array.from(views, ([slot, view]) => view.restore(data.watchlists[slot])));
+      return 'Comparison reproduced from both saved flips.';
+    });
+  });
+  $('pair-download').addEventListener('click', () => pairAction(async () => {
+    await download(pair + '/receipts/' + pairId + '/export', workbench.dataset.pairFilename);
+    return 'Comparison receipt downloaded.';
+  }));
 
   function selectMarket() {
-    const symbol = picker.value;
-    const view = views.get(symbol);
-    container.replaceChildren(view.panel);
-    heading.textContent = symbol + ' Level Watchlist';
+    const selection = picker.value;
+    const comparing = selection === 'compare';
+    const visible = comparing ? panels : [views.get(selection)];
+    $('watchlist').classList.toggle('comparing', comparing);
+    $('pair-receipts').hidden = !comparing;
+    container.replaceChildren(...visible.map(view => view.panel));
+    heading.textContent = comparing ? workbench.dataset.pairTitle : picker.selectedOptions[0].label + ' Level Watchlist';
     document.title = heading.textContent + ' · GEX Wind Tunnel';
-    try { sessionStorage.setItem(selectionKey, symbol); } catch (_) {}
-    view.activate();
+    try { sessionStorage.setItem(selectionKey, selection); } catch (_) {}
+    for (const view of visible) view.activate();
+    refreshPair();
   }
-  document.getElementById('market-picker').hidden = views.size < 2;
+  $('market-picker').hidden = !hasPair;
   picker.addEventListener('change', selectMarket);
   selectMarket();
 })();
