@@ -1,0 +1,33 @@
+#watchlist { max-width: 1080px; margin: 0 auto; padding: 30px clamp(16px, 4vw, 42px) 64px; }
+.watchlist-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+#market-picker label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+#saved-market { min-width: 90px; }
+#watchlist p { color: var(--muted); line-height: 1.5; margin-top: 8px; overflow-wrap: anywhere; }
+#watchlist section { border: 1px solid var(--border); background: var(--panel); border-radius: 8px; margin-top: 18px; padding: clamp(15px, 2vw, 24px); }
+#watchlist .meta { font: 12px/1.6 var(--mono); color: var(--muted); }
+#notice:empty { display: none; }
+#watchlist .error { color: var(--danger); }
+.heading { display: flex; gap: 16px; justify-content: space-between; align-items: start; }
+.quote { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.quote strong { display: block; color: var(--cyan); margin-top: 4px; font: 600 23px var(--mono); }
+#pick fieldset { border: 0; padding: 0; margin: 17px 0; min-width: 0; }
+#levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 10px; }
+.wall { border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); min-width: 0; padding: 14px; }
+.wall:has(input:checked) { border-color: var(--amber); }
+.wall label { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.wall input { accent-color: var(--amber); }
+.wall strong { font: 600 23px var(--mono); }
+.wall .roles { color: var(--cyan); }
+.wall details { margin-top: 12px; font-size: 13px; }
+.wall summary { cursor: pointer; color: var(--text); }
+.wall ul { padding-left: 18px; overflow-wrap: anywhere; }
+.wall li { margin-top: 8px; color: var(--muted); }
+#lock { width: auto; }
+#path { width: 100%; height: 300px; margin: 14px 0; }
+.path-key { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; }
+.path-key span:first-child { border-bottom: 2px solid var(--cyan); }
+.path-key span:nth-child(2) { border-bottom: 2px dashed var(--amber); }
+#receipts form { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+#receipts label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+#download { margin-top: 12px; }
+@media (max-width: 560px) { .heading { flex-direction: column-reverse; } #path { height: 240px; } }

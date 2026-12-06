@@ -1,0 +1,32 @@
+<template data-symbol="{{symbol}}">
+<article aria-label="{{symbol}} Level Watchlist">
+  <p id="capture" class="meta"></p>
+  <p id="notice" role="status">Opening the saved {{symbol}} flip…</p>
+  <section id="selection" hidden aria-labelledby="step">
+    <div class="heading"><div><h2 id="step"></h2><p id="guide"></p></div>
+      <div class="quote">Spot at flip<strong id="spot"></strong></div></div>
+    <p id="event" class="meta" hidden></p>
+    <form id="pick">
+      <fieldset><legend class="sr-only">Choose one Watch level</legend><div id="levels"></div></fieldset>
+      <button id="lock" class="primary-button" type="submit" disabled>Lock distance pick</button>
+    </form>
+  </section>
+  <section id="outcome" aria-labelledby="score" hidden>
+    <h2 id="score"></h2><p id="score-detail"></p>
+    <div id="path" role="img" aria-label="Observed {{symbol}} price path and frozen walls over 30 minutes"></div>
+    <p class="path-key"><span>Observed {{symbol}}</span><span>Your Watch</span><span>◆ First test</span></p>
+    <div class="table-scroll"><table><caption>First observed test within one tick of each wall</caption>
+      <thead><tr><th>Wall price</th><th>Roles</th><th>30-minute outcome</th><th>First test (UTC)</th></tr></thead>
+      <tbody id="wall-tests"></tbody></table></div>
+    <p id="coverage" class="meta"></p>
+  </section>
+  <section id="receipts" hidden>
+    <h2>Watchlist receipt</h2>
+    <form id="save" hidden><label>Receipt name<input type="text" id="name" required maxlength="80" value="{{symbol}} Level Watchlist"></label>
+      <button>Save receipt</button></form>
+    <button type="button" id="download" hidden>Download receipt</button>
+    <form id="reopen" hidden><label>Saved for this flip<select id="saved"></select></label>
+      <button>Reopen and verify</button></form>
+  </section>
+</article>
+</template>

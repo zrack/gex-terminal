@@ -16,7 +16,7 @@ import webbrowser
 from .wind_tunnel_server import (
     BLIND_COMPARISON, BLIND_REVIEW, BLIND_SAVED_STUDY, BLIND_SAVED_STUDY_COMPARISON, BLIND_SESSION_COMPARISON, BLIND_STUDY,
     BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES, SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, TWO_PASS_SCORECARD, WATCH_SCORECARD,
-    SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
+    LEVEL_WATCHLIST, SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
     ReceiptError, canonical_bytes, core_module, decode_json, operation_core,
     make_receipt, reproduce_receipt, start_server, validate_receipt,
 )
@@ -61,6 +61,8 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--comparison-capture-sha256", help=argparse.SUPPRESS)
     serve.add_argument("--comparison-workspace", type=Path, help=argparse.SUPPRESS)
     review_modes = serve.add_mutually_exclusive_group()
+    review_modes.add_argument("--level-watchlist", action="store_true",
+                              help="Choose one level per saved flip. Supply both ES and NQ captures to switch between independent Watchlists.")
     review_modes.add_argument("--two-pass-scorecard", action="store_true",
                               help="Lock distance-only calls before reviewing GEX evidence. Use --study-a-capture and --study-b-capture to compare two sets.")
     review_modes.add_argument("--watch-scorecard", action="store_true",
@@ -74,7 +76,7 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--flip-sequence", type=int,
                        help="Choose the initial capture's exact flip sequence (ES when both markets are supplied).")
     serve.add_argument("--comparison-flip-sequence", type=int,
-                       help="Choose the second capture's exact flip when comparing two decision briefs.")
+                       help="Choose the second capture's exact flip for decision briefs or Level Watchlists.")
     example = commands.add_parser("example", help="Calculate a bundled example and produce a portable receipt.")
     example.add_argument("name", choices=core_module().EXAMPLE_NAMES)
     example.add_argument("--output", type=Path, help="Write a new JSON file; otherwise print JSON.")
@@ -226,6 +228,35 @@ async def distinct_capture_digests(captures):
     if len(set(digests)) != len(captures):
         raise ReceiptError("Choose two different saved captures.")
     return digests
+
+
+async def serve_level_watchlists(args) -> int:
+    from .wind_tunnel_level_watchlist import LevelWatchlist
+    from .wind_tunnel_saved_replay import SavedReplay
+
+    captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
+    symbols = [symbol for symbol, _ in captures]
+    if (not captures or len(set(symbols)) != len(captures) or args.checkpoint or args.comparison_checkpoint
+            or any(v is not None for v in (args.comparison_workspace, args.saved_capture_sha256,
+                                           args.comparison_capture_sha256))):
+        raise ReceiptError("Choose at most one saved capture per market using --saved-es-capture or --saved-nq-capture.")
+    if len({path.resolve() for _, path in captures}) != len(captures):
+        raise ReceiptError("Choose different ES and NQ capture files.")
+    sequences = (args.flip_sequence, args.comparison_flip_sequence)
+    if any(seq is not None and seq < 1 for seq in sequences):
+        raise ReceiptError("Choose a positive saved flip sequence.")
+    if sequences[1] is not None and len(captures) != 2:
+        raise ReceiptError("Supply both ES and NQ captures to select a second Watchlist flip.")
+
+    with ExitStack() as resources:
+        watchlists = {}
+        for (symbol, path), sequence in zip(captures, sequences):
+            replay = SavedReplay(path, symbol=symbol)
+            resources.callback(replay.close)
+            watchlists[symbol] = LevelWatchlist(replay, sequence)
+        await serve_window(args.workspace or Path("wind_tunnel_watchlists"), args.port, args.no_browser,
+                           f"a saved {' and '.join(symbols)} Level Watchlist.", level_watchlists=watchlists)
+    return 0
 
 
 async def serve_decision_brief(args) -> int:
@@ -460,20 +491,22 @@ async def serve_scorecards(args) -> int:
 
 async def run(args) -> int:
     if args.command == "serve":
-        if args.comparison_flip_sequence is not None and not args.decision_brief:
-            raise ReceiptError("--comparison-flip-sequence requires two saved decision briefs.")
+        if args.comparison_flip_sequence is not None and not (args.decision_brief or args.level_watchlist):
+            raise ReceiptError("--comparison-flip-sequence requires two saved decision briefs or Level Watchlists.")
         if args.blind_study:
             return await serve_blind_study(args)
         if args.watch_scorecard or args.two_pass_scorecard:
             return await serve_scorecards(args)
         if study_pair_inputs(args) is not None:
             raise ReceiptError("--study-a-capture and --study-b-capture require --blind-study or a scorecard.")
+        if args.level_watchlist:
+            return await serve_level_watchlists(args)
         if args.decision_brief:
             return await serve_decision_brief(args)
         if args.blind_review:
             return await serve_blind_review(args)
         if args.flip_sequence is not None:
-            raise ReceiptError("--flip-sequence requires --blind-review or --decision-brief.")
+            raise ReceiptError("--flip-sequence requires --blind-review, --decision-brief or --level-watchlist.")
         options = {"port": args.port, "no_browser": args.no_browser}
         if args.checkpoint is not None:
             options["checkpoint"] = args.checkpoint
@@ -542,17 +575,18 @@ async def run(args) -> int:
         elif kind in (BLIND_SAVED_STUDY_COMPARISON, SCORECARD_SET_COMPARISON):
             selected = await saved_study_pair_captures(slots, scorecards=kind == SCORECARD_SET_COMPARISON)
             sources["study_captures"] = {side: inputs for side, (_, inputs) in selected.items()}
-        elif captures or kind in (BLIND_REVIEW, DECISION_BRIEF):
+        elif captures or kind in (BLIND_REVIEW, DECISION_BRIEF, LEVEL_WATCHLIST):
             from .wind_tunnel_saved_replay import SavedReplay
-            if kind == DECISION_BRIEF:
+            if kind in (LEVEL_WATCHLIST, DECISION_BRIEF):
                 from .wind_tunnel_decision_brief import MARKETS
 
-                brief = receipt["result"].get("brief")
-                symbol = brief.get("symbol") if isinstance(brief, dict) else None
+                field, label = ("case", "Level Watchlist") if kind == LEVEL_WATCHLIST else ("brief", "decision brief")
+                case = receipt["result"].get(field)
+                symbol = case.get("symbol") if isinstance(case, dict) else None
                 if symbol not in MARKETS:
-                    raise ReceiptError("The decision brief receipt requires an ES or NQ source identity.")
+                    raise ReceiptError(f"The {label} receipt requires an ES or NQ source identity.")
                 if len(captures) != 1 or captures[0][0] != symbol:
-                    raise ReceiptError(f"Reproduce this brief with its original --saved-{symbol.lower()}-capture.")
+                    raise ReceiptError(f"Reproduce this {label} with its original --saved-{symbol.lower()}-capture.")
             elif kind == BLIND_REVIEW:
                 flip = receipt["result"].get("flip")
                 source = flip.get("source") if isinstance(flip, dict) else None

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{symbol}} Level Watchlist · GEX Wind Tunnel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/level-watchlist.css">
+  <script defer src="/static/vendor/plotly.min.js"></script><script defer src="/static/level-watchlist.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#watchlist">Skip to Level Watchlist</a>
+<header class="app-header"><div class="brand"><strong>GEX</strong><span>/</span> WIND TUNNEL</div></header>
+<main id="watchlist">
+  <div class="watchlist-toolbar">
+    <h1>{{symbol}} Level Watchlist</h1>
+    <div id="market-picker" hidden>
+      <label for="saved-market">Saved market</label>
+      <select id="saved-market">{{market_options}}</select>
+    </div>
+  </div>
+  <div id="market-panel"></div>
+  {{panels}}
+</main>
+</body></html>
