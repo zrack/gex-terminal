@@ -22,6 +22,9 @@ Architecture and social artwork illustrate the product.
 | [Side-by-side ES Watch/Pass sets](wind-tunnel-watch-scorecard-comparison.png) | Two synthetic ES sets, one Watch in A and two in B | Selecting 5,025 gains one observed test in A. Passing 5,100 loses one in B. |
 | [Side-by-side NQ two-pass sets](wind-tunnel-two-pass-scorecard-comparison.png) | Two synthetic NQ sets after both commitments | The swap to 20,025 gains one test in A. Dropping 20,100 loses one in B. |
 | [Independent ES and NQ reads](wind-tunnel-scorecard-independent-reads.png) | One two-pass window with synthetic ES and NQ captures | ES has revealed its score. NQ still shows the distance-only read with no calls committed. |
+| [Level Watchlist · ES/NQ](wind-tunnel-level-watchlist-es-nq.png) | One synthetic saved capture per market | ES shows the put contract at 4,999 while NQ still shows only wall prices and distances. |
+| [Level Watchlist · NQ/NQ](wind-tunnel-level-watchlist-nq-nq.png) | Two synthetic NQ sessions, one Watch locked | Session A reveals a gained test and its price path. Session B can still inspect the 20,024 put before locking. |
+| [Level Watchlist · ES/ES](wind-tunnel-level-watchlist-es-es.png) | Two synthetic ES sessions with both Watches locked | The paths and wall-test tables show why switching gained a test in A and lost a test in B. |
 | [Demo pack](gex-terminal-demo-lab.svg), [replay picker](gex-terminal-onboarding.svg) | Maintained synthetic preview command; bundled `zero-gamma-flip`; [Demo Lab](../docs/demo-lab.md#contributor-preview) | Generated research graphic and actual replay-picker capture |
 | [Product architecture](workbench-components.svg) | Derived from [Architecture](../docs/architecture.md#c4-views) | Starter, saved sessions, independent Terminal/Wind Tunnel state, checkpoint handoff and capture-bound study receipts |
 | [Research architecture](offline-research-architecture.svg) | [Architecture](../docs/architecture.md#offline-research-flow) and [Research Governance](../docs/research-governance.md) | Input bounds, calculation/cache boundaries, saved flip replays, blind call gates and receipt inputs |
@@ -140,6 +143,18 @@ The helper writes completed synthetic sessions, commits the visible forms and
 opens the gained and lost tests. It checks that revealing one side keeps the
 other blind. The output includes three native Chromium screenshots and a manifest
 with their hashes and the hashes of the input captures. [Comparison walkthrough](../docs/wind-tunnel.md#compare-two-saved-scorecard-sets)
+
+For the Level Watchlist comparisons, use a new output directory and the same Chromium setup.
+
+```bash
+python scripts/refresh_wind_tunnel_watchlist_comparisons.py dist/wind-tunnel-watchlist-comparisons
+```
+
+The helper creates four synthetic saved captures, runs the distance and driver
+reads in the browser, and saves three PNGs with input and image hashes. It checks
+the gained and lost ES tests, independent NQ reveal, and mixed-market blind
+reads. Use `--playwright-cli` to select an installed executable.
+[Level Watchlist walkthrough](../docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
 
 The December 4 single-scorecard screenshots and their hash inventory remain
 available in the [original ES scorecard commit](https://github.com/zrack/gex-terminal/tree/d771f9d23fc9644cffd4206a52a55de4e3e6c194/assets).

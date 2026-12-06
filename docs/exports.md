@@ -329,6 +329,18 @@ original files separately. The flags may be reordered within a study because
 reproduction matches checksums and restores the receipt's case order.
 [Blind Replay Study](wind-tunnel.md#blind-replay-study) shows the complete commands.
 
+### Level Watchlist Receipts
+
+A Level Watchlist receipt records each capture checksum and flip sequence, the distance pick and final Watch with their lock times, frozen wall roles and contract contributions, observed 30-minute path, wall tests, coverage, and closest-wall score. Keep the original captures with the export so Wind Tunnel can recompute the result.
+
+| Saved view | Receipt kind | Inputs to `gex-terminal wind-tunnel verify` |
+| --- | --- | --- |
+| One flip | `level-watchlist` | Original file with its market’s capture flag |
+| ES and NQ | `level-watchlist-comparison` | One `--saved-es-capture` and one `--saved-nq-capture` |
+| Two ES sessions or two NQ sessions | `level-watchlist-session-comparison` | Repeat the matching market flag with both original files, in either order |
+
+**Save comparison** becomes available after both Watches lock and reveal. **Reopen and verify comparison** restores both only after the original inputs reproduce their recorded results. [Browser and CLI walkthrough](wind-tunnel.md#save-and-reopen-the-comparison)
+
 <a id="es-watchpass-scorecard-receipts"></a>
 
 ### Watch/Pass Scorecard Receipts

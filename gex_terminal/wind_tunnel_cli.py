@@ -16,7 +16,7 @@ import webbrowser
 from .wind_tunnel_server import (
     BLIND_COMPARISON, BLIND_REVIEW, BLIND_SAVED_STUDY, BLIND_SAVED_STUDY_COMPARISON, BLIND_SESSION_COMPARISON, BLIND_STUDY,
     BLIND_STUDY_COMPARISON, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, MAX_JSON_BYTES, SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, TWO_PASS_SCORECARD, WATCH_SCORECARD,
-    LEVEL_WATCHLIST, SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
+    LEVEL_COMPARISON, LEVEL_SESSION_COMPARISON, LEVEL_WATCHLIST, SAVED_FLIP_COMPARISON, SAVED_INVESTIGATION_MARKETS, SAVED_SESSION_COMPARISON,
     ReceiptError, canonical_bytes, core_module, decode_json, operation_core,
     make_receipt, reproduce_receipt, start_server, validate_receipt,
 )
@@ -62,7 +62,7 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--comparison-workspace", type=Path, help=argparse.SUPPRESS)
     review_modes = serve.add_mutually_exclusive_group()
     review_modes.add_argument("--level-watchlist", action="store_true",
-                              help="Choose one level per saved flip. Supply both ES and NQ captures to switch between independent Watchlists.")
+                              help="Choose one level per saved flip. Compare two saved flips side by side. Repeat the market flag for two ES or two NQ sessions.")
     review_modes.add_argument("--two-pass-scorecard", action="store_true",
                               help="Lock distance-only calls before reviewing GEX evidence. Use --study-a-capture and --study-b-capture to compare two sets.")
     review_modes.add_argument("--watch-scorecard", action="store_true",
@@ -231,31 +231,36 @@ async def distinct_capture_digests(captures):
 
 
 async def serve_level_watchlists(args) -> int:
+    from .wind_tunnel_level_session_comparison import SIDES
     from .wind_tunnel_level_watchlist import LevelWatchlist
     from .wind_tunnel_saved_replay import SavedReplay
 
     captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
-    symbols = [symbol for symbol, _ in captures]
-    if (not captures or len(set(symbols)) != len(captures) or args.checkpoint or args.comparison_checkpoint
+    if (not 1 <= len(captures) <= 2 or args.checkpoint or args.comparison_checkpoint
             or any(v is not None for v in (args.comparison_workspace, args.saved_capture_sha256,
                                            args.comparison_capture_sha256))):
-        raise ReceiptError("Choose at most one saved capture per market using --saved-es-capture or --saved-nq-capture.")
+        raise ReceiptError("Choose one or two saved captures using --saved-es-capture or --saved-nq-capture.")
     if len({path.resolve() for _, path in captures}) != len(captures):
-        raise ReceiptError("Choose different ES and NQ capture files.")
+        raise ReceiptError("Choose different saved capture files.")
     sequences = (args.flip_sequence, args.comparison_flip_sequence)
     if any(seq is not None and seq < 1 for seq in sequences):
         raise ReceiptError("Choose a positive saved flip sequence.")
     if sequences[1] is not None and len(captures) != 2:
-        raise ReceiptError("Supply both ES and NQ captures to select a second Watchlist flip.")
+        raise ReceiptError("Supply two saved captures to select a second Watchlist flip.")
 
+    symbols = [symbol for symbol, _ in captures]
+    same_market = len(symbols) == 2 and symbols[0] == symbols[1]
+    slots = SIDES if same_market else symbols
+    digests = await distinct_capture_digests(captures) if same_market else [None] * len(captures)
     with ExitStack() as resources:
         watchlists = {}
-        for (symbol, path), sequence in zip(captures, sequences):
-            replay = SavedReplay(path, symbol=symbol)
+        for slot, (symbol, path), sequence, digest in zip(slots, captures, sequences, digests):
+            replay = SavedReplay(path, digest, symbol=symbol)
             resources.callback(replay.close)
-            watchlists[symbol] = LevelWatchlist(replay, sequence)
+            watchlists[slot] = LevelWatchlist(replay, sequence)
+        source = f"two saved {symbols[0]} Level Watchlists." if same_market else f"a saved {' and '.join(symbols)} Level Watchlist."
         await serve_window(args.workspace or Path("wind_tunnel_watchlists"), args.port, args.no_browser,
-                           f"a saved {' and '.join(symbols)} Level Watchlist.", level_watchlists=watchlists)
+                           source, level_watchlists=watchlists)
     return 0
 
 
@@ -538,7 +543,7 @@ async def run(args) -> int:
         raise ReceiptError("Reproduce this study without capture flags. Its synthetic inputs are built in.")
     with ExitStack() as resources:
         sources = {}
-        if kind in (SAVED_FLIP_COMPARISON, BLIND_COMPARISON, DECISION_COMPARISON):
+        if kind in (SAVED_FLIP_COMPARISON, BLIND_COMPARISON, DECISION_COMPARISON, LEVEL_COMPARISON):
             from .wind_tunnel_saved_replay import SavedReplay
             if len(captures) != 2 or {symbol for symbol, _ in captures} != {"ES", "NQ"}:
                 raise ReceiptError("Reproduce this comparison with both --saved-es-capture and --saved-nq-capture.")
@@ -552,7 +557,7 @@ async def run(args) -> int:
                 resources.callback(replay.close)
                 replays[symbol] = replay
             sources["comparison_replays"] = replays
-        elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
+        elif kind in (SAVED_SESSION_COMPARISON, BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON, LEVEL_SESSION_COMPARISON):
             sources["session_replays"] = await comparison_receipt_replays(receipt, captures, resources)
         elif kind in (WATCH_SCORECARD, TWO_PASS_SCORECARD):
             from .wind_tunnel_decision_brief import MARKETS
@@ -616,7 +621,7 @@ async def comparison_receipt_replays(receipt, captures, resources):
         raise ReceiptError("Supply both original capture files using the saved capture flags for their markets.")
     try:
         producer = operation_core(receipt["kind"])
-        if receipt["kind"] in (BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON):
+        if receipt["kind"] in (BLIND_SESSION_COMPARISON, DECISION_SESSION_COMPARISON, LEVEL_SESSION_COMPARISON):
             expected = producer.capture_slots(receipt["request"])
         else:
             selection = producer.normalize_request(receipt["request"])

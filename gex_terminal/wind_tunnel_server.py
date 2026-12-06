@@ -43,6 +43,8 @@ SCORECARD_COMPARISON = "scorecard-comparison"
 SCORECARD_SET_COMPARISON = "scorecard-set-comparison"
 DECISION_BRIEF = "decision-brief"
 LEVEL_WATCHLIST = "level-watchlist"
+LEVEL_COMPARISON = "level-watchlist-comparison"
+LEVEL_SESSION_COMPARISON = "level-watchlist-session-comparison"
 DECISION_COMPARISON = "decision-brief-comparison"
 DECISION_SESSION_COMPARISON = "decision-session-comparison"
 BLIND_REVIEW = "blind-review"
@@ -54,7 +56,7 @@ BLIND_STUDY_COMPARISON = "blind-study-comparison"
 BLIND_SAVED_STUDY_COMPARISON = "blind-saved-study-comparison"
 STUDY_COMPARISONS = (BLIND_STUDY_COMPARISON, BLIND_SAVED_STUDY_COMPARISON)
 BLIND_OPERATIONS = (SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, WATCH_SCORECARD, TWO_PASS_SCORECARD, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_REVIEW, BLIND_COMPARISON, BLIND_SESSION_COMPARISON,
-                    LEVEL_WATCHLIST, BLIND_STUDY, BLIND_SAVED_STUDY, *STUDY_COMPARISONS)
+                    LEVEL_WATCHLIST, LEVEL_COMPARISON, LEVEL_SESSION_COMPARISON, BLIND_STUDY, BLIND_SAVED_STUDY, *STUDY_COMPARISONS)
 COMPARISONS = (SAVED_FLIP_COMPARISON, SAVED_SESSION_COMPARISON)
 OPERATIONS = ("calculate", "surface", "search", "models", "investigate", *SAVED_INVESTIGATION_MARKETS,
               *COMPARISONS)
@@ -145,6 +147,12 @@ def operation_core(kind: str, core=None):
     if kind == DECISION_BRIEF:
         from . import wind_tunnel_decision_brief
         return wind_tunnel_decision_brief
+    if kind == LEVEL_SESSION_COMPARISON:
+        from . import wind_tunnel_level_session_comparison
+        return wind_tunnel_level_session_comparison
+    if kind == LEVEL_COMPARISON:
+        from . import wind_tunnel_level_comparison
+        return wind_tunnel_level_comparison
     if kind == LEVEL_WATCHLIST:
         from . import wind_tunnel_level_watchlist
         return wind_tunnel_level_watchlist
@@ -199,6 +207,10 @@ async def calculate_operation(kind: str, request: dict, *, core=None, saved_repl
                 return await producer.reproduce(request, study_captures)
             if kind == DECISION_BRIEF:
                 return await producer.decision_brief(request, saved_replay)
+            if kind == LEVEL_SESSION_COMPARISON:
+                return await producer.reproduce(request, session_replays)
+            if kind == LEVEL_COMPARISON:
+                return await producer.reproduce(request, comparison_replays)
             if kind == LEVEL_WATCHLIST:
                 return await producer.reproduce(request, saved_replay)
             if kind == DECISION_COMPARISON:
@@ -562,7 +574,7 @@ async def run_bounded(request, operation, *, kind=None, locks=()):
         # The explicitly requested two-model 54-cell grid can include thousands
         # of American-option lattice rows. Keep it bounded and cancellable while
         # allowing the same operation to finish when saved or reproduced.
-        if kind in (*COMPARISONS, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_COMPARISON, BLIND_SESSION_COMPARISON):
+        if kind in (*COMPARISONS, LEVEL_COMPARISON, LEVEL_SESSION_COMPARISON, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_COMPARISON, BLIND_SESSION_COMPARISON):
             deadline = 2 * SAVED_REPLAY_TIMEOUT_SECONDS
         elif kind in (SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON):
             deadline = 2 * operation_core(WATCH_SCORECARD).MAX_CAPTURES * SAVED_REPLAY_TIMEOUT_SECONDS

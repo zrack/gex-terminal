@@ -107,6 +107,19 @@ side reveals independently. Save one comparison receipt after both reveals.
 *Two synthetic ES captures in Blind Replay Review. Each panel keeps its own
 flip, read and observed path.*
 
+### Choose one wall at a saved flip
+
+**Level Watchlist** gives you one Watch at a net-GEX flip. Pick a wall by its
+distance from spot, lock that first pick, then inspect the contracts behind each
+wall. Keep your pick or switch. Locking the Watch reveals which walls price
+tested in the next 30 minutes and how your choice scored against the closest wall.
+
+Compare flips from two ES sessions, two NQ sessions, or one of each. Each column
+has its own cutoff and reveal. After both Watches lock, save one receipt and
+reopen it against the original files in either order. [Launch a Level Watchlist comparison](docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
+
+![Two synthetic ES sessions. Session A gained a test by watching 4,999. Session B lost a test by watching 5,024.](assets/wind-tunnel-level-watchlist-es-es.png)
+
 ### Compare Watch decisions across saved sessions
 
 Would you have caught more 30-minute wall tests by watching the closest levels?
@@ -280,7 +293,8 @@ Version **0.6.0 — Market Wind Tunnel** is a research alpha. The current source
 supports saved ES and NQ flip investigations, blind reviews, studies and decision
 briefs. On either market, the Watch/Pass scorecards measure which 30-minute
 wall tests you caught and what changed after you saw the GEX evidence.
-[Scorecard comparison changes](CHANGELOG.md#unreleased--saved-scorecard-comparisons).
+Level Watchlist compares one wall choice per flip across two saved sessions.
+[Level Watchlist changes](CHANGELOG.md#unreleased--level-watchlist-session-comparisons).
 The repository and its reviewed Git tags are the release record.
 
 Bundled demo/replay is `offline-certified`. Databento is `live-uncertified`;
@@ -307,7 +321,7 @@ canonical guide:
 | Commit a read and reveal later evidence | `gex-terminal wind-tunnel serve --blind-review` with the capture flags | [Blind Replay Review](docs/wind-tunnel.md#review-a-saved-flip-blind) |
 | Score a set of blind calls or compare two studies | `gex-terminal wind-tunnel serve --blind-study` | [Blind Replay Study](docs/wind-tunnel.md#blind-replay-study) · [Compare two saved studies](docs/wind-tunnel.md#compare-two-saved-studies) |
 | Allocate a fixed watch budget across saved ES or NQ sessions | `gex-terminal wind-tunnel serve --watch-scorecard` with one `--saved-es-capture` or `--saved-nq-capture` per file, 2–12 per market | [Watch/Pass scorecard](docs/wind-tunnel.md#saved-es-watchpass-scorecard) |
-| Choose one wall at a saved ES or NQ flip | `gex-terminal wind-tunnel serve --level-watchlist` with `--saved-es-capture FILE`, `--saved-nq-capture FILE`, or both to switch markets in one window | [Pick by distance, inspect drivers, and score against closest](docs/wind-tunnel.md#saved-es-or-nq-level-watchlist) |
+| Choose one wall per saved ES or NQ flip | `gex-terminal wind-tunnel serve --level-watchlist` with one capture flag per file. Repeat `--saved-es-capture` or `--saved-nq-capture` to compare sessions in the same market | [Pick by distance, inspect drivers, and score against closest](docs/wind-tunnel.md#saved-es-or-nq-level-watchlist) |
 | Measure what changed after seeing GEX | `gex-terminal wind-tunnel serve --two-pass-scorecard` with the same capture flags | [ES example](docs/wind-tunnel.md#two-pass-es-scorecard) · [NQ example](docs/wind-tunnel.md#saved-nq-scorecards) |
 | Compare two saved session sets in either scorecard | Use either scorecard mode with `--study-a-capture` and `--study-b-capture`, repeated per file | [Compare and reopen Set A and Set B](docs/wind-tunnel.md#compare-two-saved-scorecard-sets) |
 | Inspect a local captured session | `gex-terminal wind-tunnel` → **Open local session** | [Guided Intake](docs/wind-tunnel.md#bring-a-local-captured-session) |

@@ -184,11 +184,10 @@ class LevelWatchlistTests(unittest.IsolatedAsyncioTestCase):
         receipt = assemble_receipt("Altered score", levels.OPERATION, altered)
         self.assertEqual((await reproduce_receipt(receipt, saved_replay=study.replay))["status"], "mismatch")
 
-    async def test_cli_requires_one_capture_per_market(self):
+    async def test_cli_requires_one_or_two_distinct_captures(self):
         for flags in ([],
-                      ["--saved-nq-capture", "a", "--saved-nq-capture", "b"],
-                      ["--saved-es-capture", "a", "--saved-es-capture", "b"]):
-            with self.assertRaisesRegex(ReceiptError, "one saved capture"):
+                      ["--saved-nq-capture", "a", "--saved-nq-capture", "b", "--saved-es-capture", "c"]):
+            with self.assertRaisesRegex(ReceiptError, "one or two saved captures"):
                 await run(parser().parse_args(["serve", "--level-watchlist", *flags]))
         with self.assertRaisesRegex(ReceiptError, "different"):
             await run(parser().parse_args(["serve", "--level-watchlist", "--saved-es-capture", "same",
@@ -273,6 +272,150 @@ class LevelWatchlistTests(unittest.IsolatedAsyncioTestCase):
             await api(symbol, "/receipts/" + other["receipt_sha256"] + "/export", expected=400, window=fresh)
             exported = await api(symbol, "/receipts/" + receipt_id + "/export", window=fresh)
             self.assertEqual(exported["result"]["outcome"], state["outcome"])
+
+    async def test_comparison_reopens_both_verified_watches_atomically(self):
+        studies = {}
+        for symbol, price in (("ES", 4999), ("NQ", 20000)):
+            studies[symbol] = await self.watchlist(two_walls([(t, price) for t in range(300, 1801, 300)],
+                                                             symbol=symbol), symbol=symbol)
+        async def fresh():
+            return await self.window(level_watchlists={s: self.open(w.replay.path, symbol=s) for s, w in studies.items()})
+
+        async def api(window, suffix, body=None, expected=200):
+            url = "/api/level-watchlist" + suffix
+            request = window.get(url) if body is None else window.post(url, json=body)
+            async with request as response:
+                data = await response.json()
+                self.assertEqual(response.status, expected, data)
+                return data
+
+        client = await self.window(level_watchlists=studies)
+        pair = "/comparison"
+        await api(client, pair + "?symbol=ES", expected=400)
+        for symbol, level in (("ES", 5000), ("NQ", 20000)):
+            data = await api(client, "/distance?symbol=" + symbol, {"level": level})
+            self.assertTrue(all(wall["drivers"] for wall in data["candidates"]))
+            self.assertNotIn("outcome", data)
+        es = await api(client, "/watch?symbol=ES", {"level": 4999})
+        await api(client, pair + "/save", {"name": "too soon"}, 400)
+        self.assertNotIn("outcome", await api(client, "?symbol=NQ"))
+        nq = await api(client, "/watch?symbol=NQ", {"level": 19999})
+        self.assertEqual([w["outcome"]["delta_vs_closest"] for w in (es, nq)], [1, -1])
+        saved = await api(client, pair + "/save", {"name": "ES gained and NQ lost"})
+        self.assertEqual(saved, await api(client, pair + "/save", {"name": "retry"}))
+        receipt_id = saved["id"]
+        export = pair + "/receipts/" + receipt_id + "/export"
+        artifact = await api(client, export)
+        for side, state in (("es", es), ("nq", nq)):
+            self.assertEqual(artifact["result"][side]["outcome"], state["outcome"])
+            self.assertEqual(artifact["request"][side]["capture_sha256"], state["capture_sha256"])
+
+        opened = await fresh()
+        rows = (await api(opened, pair))["receipts"]
+        self.assertEqual([row["id"] for row in rows], [receipt_id])
+        self.assertNotIn("name", rows[0])
+        await api(opened, export, expected=400)
+        await api(opened, "/receipts/" + receipt_id + "/export?symbol=ES", expected=400)
+        restored = await api(opened, pair + "/reopen", {"id": receipt_id})
+        self.assertEqual(restored, {"id": receipt_id, "watchlists": {"ES": es, "NQ": nq}})
+        self.assertEqual(await api(opened, export), artifact)
+
+        locked = await fresh()
+        await api(locked, "/distance?symbol=NQ", {"level": 19999})
+        await api(locked, pair + "/reopen", {"id": receipt_id}, 400)
+        self.assertEqual((await api(locked, "?symbol=ES"))["stage"], "distance")
+        self.assertEqual((await api(locked, "?symbol=NQ"))["stage"], "drivers")
+
+        replacement = await self.watchlist(two_walls([(300, 20001)], symbol="NQ"), symbol="NQ")
+        wrong = await self.window(level_watchlists={"ES": self.open(studies["ES"].replay.path), "NQ": replacement})
+        self.assertEqual((await api(wrong, pair))["receipts"], [])
+        await api(wrong, pair + "/reopen", {"id": receipt_id}, 400)
+        self.assertEqual((await api(wrong, "?symbol=ES"))["stage"], "distance")
+
+        path = self.directory / "comparison.json"
+        path.write_text(json.dumps(artifact))
+        inputs = [(s, w.replay.path) for s, w in studies.items()]
+        verified = await reproduce_with_captures(path, list(reversed(inputs)))
+        self.assertEqual(verified.returncode, 0, verified.stderr)
+        self.assertEqual(json.loads(verified.stdout)["status"], "verified")
+        for invalid in (inputs[:1], [inputs[0], ("NQ", replacement.replay.path)]):
+            self.assertNotEqual((await reproduce_with_captures(path, invalid)).returncode, 0)
+
+        altered = deepcopy(artifact["result"])
+        altered["nq"]["outcome"]["watch_score"] = 1
+        altered_receipt = assemble_receipt("altered", artifact["kind"], altered)
+        replays = {s: w.replay for s, w in studies.items()}
+        self.assertEqual((await reproduce_receipt(altered_receipt, comparison_replays=replays))["status"], "mismatch")
+
+    async def test_same_market_comparisons_follow_captures_in_either_order(self):
+        async def call(client, path, body=None, expected=200):
+            url = "/api/level-watchlist" + path
+            response = await (client.get(url) if body is None else client.post(url, json=body))
+            async with response:
+                data = await response.json()
+                self.assertEqual(response.status, expected, data)
+                return data
+
+        for symbol, spot in (("ES", 5000), ("NQ", 20000)):
+            with self.subTest(symbol=symbol):
+                def tape(price):
+                    return two_walls([(t, price) for t in range(300, 1801, 300)], symbol=symbol)
+
+                a = await self.watchlist(tape(spot - 1), symbol=symbol)
+                other = tape(spot)
+                other[1]["contract_id"] = f"second-put-{spot - 1}"
+                b = await self.watchlist(other, symbol=symbol)
+                flag = f"--saved-{symbol.lower()}-capture"
+                flags = ["serve", "--level-watchlist", flag, str(a.replay.path), flag]
+                copied = self.directory / f"copy-{symbol}.jsonl"
+                copied.write_bytes(a.replay.path.read_bytes())
+                with self.assertRaisesRegex(ReceiptError, "different"):
+                    await run(parser().parse_args([*flags, str(copied)]))
+                with patch("gex_terminal.wind_tunnel_cli.serve_window") as serve:
+                    await run(parser().parse_args([*flags, str(b.replay.path), "--flip-sequence", "2",
+                                                   "--comparison-flip-sequence", "3"]))
+                launched = serve.await_args.kwargs["level_watchlists"]
+                self.assertEqual([(k, w.replay.path, w.sequence) for k, w in launched.items()],
+                                 [("left", a.replay.path, 2), ("right", b.replay.path, 3)])
+
+                client = await self.window(level_watchlists={"left": a, "right": b})
+                await call(client, "?symbol=" + symbol, expected=400)
+                for side in ("left", "right"):
+                    evidence = await call(client, "/distance?session=" + side, {"level": spot})
+                    self.assertTrue(all(wall["drivers"] for wall in evidence["candidates"]))
+                    expected_put = f"put-{spot - 1}" if side == "left" else f"second-put-{spot - 1}"
+                    self.assertEqual(evidence["candidates"][1]["drivers"][0]["contract_id"], expected_put)
+                    self.assertNotIn("outcome", evidence)
+                left = await call(client, "/watch?session=left", {"level": spot - 1})
+                self.assertNotIn("outcome", await call(client, "?session=right"))
+                await call(client, "/comparison/save", {"name": "early"}, 400)
+                right = await call(client, "/watch?session=right", {"level": spot - 1})
+                self.assertEqual([w["outcome"]["delta_vs_closest"] for w in (left, right)], [1, -1])
+                saved = await call(client, "/comparison/save", {"name": "One paired read"})
+                export = "/comparison/receipts/" + saved["id"] + "/export"
+                artifact = await call(client, export)
+                path = self.directory / f"{symbol}-comparison.json"
+                path.write_text(json.dumps(artifact))
+
+                def reversed_pair():
+                    return {"left": self.open(b.replay.path, symbol=symbol), "right": self.open(a.replay.path, symbol=symbol)}
+                fresh = await self.window(level_watchlists=reversed_pair())
+                rows = (await call(fresh, "/comparison"))["receipts"]
+                self.assertEqual([r["id"] for r in rows], [saved["id"]])
+                self.assertNotIn("name", rows[0])
+                await call(fresh, export, expected=400)
+                restored = await call(fresh, "/comparison/reopen", saved)
+                self.assertEqual(restored["watchlists"], {"left": right, "right": left})
+                self.assertEqual(await call(fresh, export), artifact)
+                busy = await self.window(level_watchlists=reversed_pair())
+                await call(busy, "/distance?session=right", {"level": spot - 1})
+                await call(busy, "/comparison/reopen", saved, 400)
+                self.assertEqual((await call(busy, "?session=left"))["stage"], "distance")
+                result = await reproduce_with_captures(path, [(symbol, b.replay.path), (symbol, a.replay.path)])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["status"], "verified")
+                wrong = await reproduce_with_captures(path, [(symbol, a.replay.path), (symbol, copied)])
+                self.assertNotEqual(wrong.returncode, 0)
 
     async def test_nq_flag_checks_capture_market(self):
         es = await self.watchlist(two_walls([(30, 5000)]))
