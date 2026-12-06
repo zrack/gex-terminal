@@ -519,6 +519,36 @@ gex-terminal wind-tunnel serve --two-pass-scorecard \
 second read swapped it for 5,025 and caught one additional test. Select either
 level to see the observations behind that result.*
 
+<a id="saved-es-level-watchlist"></a>
+
+## Saved ES or NQ Level Watchlist
+
+At one saved net-GEX flip, which price earns your one Watch slot? Open one completed capture with the flag for its market. The window starts at its first reproducible flip. Add `--flip-sequence N` to select a particular flip.
+
+```sh
+gex-terminal wind-tunnel serve --level-watchlist --saved-es-capture es.gex-session.jsonl
+gex-terminal wind-tunnel serve --level-watchlist --saved-nq-capture nq.gex-session.jsonl
+```
+
+To switch between ES and NQ in one window, launch with both files and use **Saved market**. Each market has one Watch slot. You can leave ES on its driver view, lock and score NQ, then return to the same ES pick with its outcome still hidden. With both files, `--flip-sequence` selects the ES flip and `--comparison-flip-sequence` selects the NQ flip. Omit either flag to use that capture’s first reproducible flip.
+
+```sh
+gex-terminal wind-tunnel serve --level-watchlist \
+  --saved-es-capture es.gex-session.jsonl --saved-nq-capture nq.gex-session.jsonl
+```
+
+1. **Pick by distance.** Choose one price using spot and distance in ticks. The closest-wall baseline uses the same candidates and Watch slot. Equal distances favor the lower strike.
+2. **Review the drivers.** Lock the distance pick to see each price’s gamma, call, and put wall roles. Roles at the same price share a card. Inspect each contract’s signed GEX at the cutoff and its change on the flip. Check which roles remain when the driving update is removed, then keep your first pick or switch.
+3. **Lock Watch and reveal.** See every frozen wall on the same 30-minute futures price path. Both ES and NQ use a quarter-point tick. A test requires an observed price within one tick of the wall after the cutoff, up to and including the horizon. The results table records the first qualifying observation. A missed wall scores zero only with identified same-contract prices, coverage through the horizon, and gaps of at most five minutes. If either scored wall is unresolved, the comparison stays unresolved.
+4. **Save receipt.** Reopen the same capture and flip in the same workspace, select the receipt, and choose **Reopen and verify**. The saved picks, drivers, outcomes, and closest-wall score are reproduced before display. Blind windows list saved receipts by time and ID to keep user-written names hidden.
+
+Use **Download receipt** for a portable JSON file. Verify it from another workspace with the original capture and matching calculation build.
+
+```sh
+gex-terminal wind-tunnel verify es-level-watchlist.json --saved-es-capture es.gex-session.jsonl
+gex-terminal wind-tunnel verify nq-level-watchlist.json --saved-nq-capture nq.gex-session.jsonl
+```
+
 ## Saved NQ scorecards
 
 Choose 2 to 12 distinct saved NQ captures. Wind Tunnel opens the first

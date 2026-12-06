@@ -11,6 +11,9 @@ _ES_WATCH_IMPLEMENTATION = {
     "wind_tunnel_watch_scorecard.py": "3b64e277ee4aaf5541564413a5a81e802968f6fba20267e6952231f5f48016ae",
 }
 _ES_ONLY_IMPLEMENTATIONS = {
+    "level-watchlist": ({
+        "wind_tunnel_level_watchlist.py": "430fc429202189731fc6d1aab2641efc6873f5fb134b601c0d32ad641357c42e",
+    },),
     "watch-scorecard": (_ES_WATCH_IMPLEMENTATION,),
     "two-pass-scorecard": ({
         **_ES_WATCH_IMPLEMENTATION,

@@ -42,6 +42,7 @@ WATCH_SCORECARD = "watch-scorecard"
 SCORECARD_COMPARISON = "scorecard-comparison"
 SCORECARD_SET_COMPARISON = "scorecard-set-comparison"
 DECISION_BRIEF = "decision-brief"
+LEVEL_WATCHLIST = "level-watchlist"
 DECISION_COMPARISON = "decision-brief-comparison"
 DECISION_SESSION_COMPARISON = "decision-session-comparison"
 BLIND_REVIEW = "blind-review"
@@ -53,7 +54,7 @@ BLIND_STUDY_COMPARISON = "blind-study-comparison"
 BLIND_SAVED_STUDY_COMPARISON = "blind-saved-study-comparison"
 STUDY_COMPARISONS = (BLIND_STUDY_COMPARISON, BLIND_SAVED_STUDY_COMPARISON)
 BLIND_OPERATIONS = (SCORECARD_COMPARISON, SCORECARD_SET_COMPARISON, WATCH_SCORECARD, TWO_PASS_SCORECARD, DECISION_BRIEF, DECISION_COMPARISON, DECISION_SESSION_COMPARISON, BLIND_REVIEW, BLIND_COMPARISON, BLIND_SESSION_COMPARISON,
-                    BLIND_STUDY, BLIND_SAVED_STUDY, *STUDY_COMPARISONS)
+                    LEVEL_WATCHLIST, BLIND_STUDY, BLIND_SAVED_STUDY, *STUDY_COMPARISONS)
 COMPARISONS = (SAVED_FLIP_COMPARISON, SAVED_SESSION_COMPARISON)
 OPERATIONS = ("calculate", "surface", "search", "models", "investigate", *SAVED_INVESTIGATION_MARKETS,
               *COMPARISONS)
@@ -144,6 +145,9 @@ def operation_core(kind: str, core=None):
     if kind == DECISION_BRIEF:
         from . import wind_tunnel_decision_brief
         return wind_tunnel_decision_brief
+    if kind == LEVEL_WATCHLIST:
+        from . import wind_tunnel_level_watchlist
+        return wind_tunnel_level_watchlist
     if kind == DECISION_COMPARISON:
         from . import wind_tunnel_decision_comparison
         return wind_tunnel_decision_comparison
@@ -195,6 +199,8 @@ async def calculate_operation(kind: str, request: dict, *, core=None, saved_repl
                 return await producer.reproduce(request, study_captures)
             if kind == DECISION_BRIEF:
                 return await producer.decision_brief(request, saved_replay)
+            if kind == LEVEL_WATCHLIST:
+                return await producer.reproduce(request, saved_replay)
             if kind == DECISION_COMPARISON:
                 return await producer.decision_comparison(request, comparison_replays)
             if kind == DECISION_SESSION_COMPARISON:
@@ -567,7 +573,7 @@ async def run_bounded(request, operation, *, kind=None, locks=()):
 
             study_count = 2 if kind in STUDY_COMPARISONS else 1
             deadline = study_count * MAX_STUDY_CAPTURES * SAVED_REPLAY_TIMEOUT_SECONDS
-        elif kind in ("investigation-timeline", DECISION_BRIEF, BLIND_REVIEW, *SAVED_INVESTIGATION_MARKETS):
+        elif kind in ("investigation-timeline", LEVEL_WATCHLIST, DECISION_BRIEF, BLIND_REVIEW, *SAVED_INVESTIGATION_MARKETS):
             deadline = SAVED_REPLAY_TIMEOUT_SECONDS
         else:
             deadline = MODELS_TIMEOUT_SECONDS if kind == "models" else CALCULATION_TIMEOUT_SECONDS
@@ -769,13 +775,17 @@ async def start_server(workspace: Path | str, *, port: int = 8765, core=None, sa
                        saved_replays=None, comparison_workspace: Path | str | None = None,
                        blind_review=None, blind_reviews=None, blind_study=None, blind_studies=None,
                        blind_study_pair=None, decision_brief=None, decision_briefs=None, watch_scorecard=None,
-                       watch_scorecards=None):
+                       watch_scorecards=None, level_watchlist=None, level_watchlists=None):
     """Return (runner, launch_url); the caller must await runner.cleanup()."""
     if isinstance(port, bool) or not 0 <= port <= 65535:
         raise ValueError("Port must be between 0 and 65535.")
     study_mode = any(mode is not None for mode in (blind_study, blind_studies, blind_study_pair))
     decision_mode = decision_brief is not None or decision_briefs is not None
     scorecard_mode = watch_scorecard is not None or watch_scorecards is not None
+    level_mode = level_watchlist is not None or level_watchlists is not None
+    if level_mode and (study_mode or decision_mode or scorecard_mode or any(
+            item is not None for item in (blind_review, blind_reviews, core, saved_replay, saved_replays, comparison_workspace))):
+        raise ValueError("Open the Level Watchlist in its own saved capture window.")
     if scorecard_mode and (study_mode or decision_mode or blind_review is not None or blind_reviews is not None):
         raise ValueError("Open the Watch/Pass scorecard in its own window.")
     if decision_mode and (study_mode or blind_review is not None or blind_reviews is not None):
@@ -789,7 +799,10 @@ async def start_server(workspace: Path | str, *, port: int = 8765, core=None, sa
         listener.setblocking(False)
         actual_port = listener.getsockname()[1]
         origin = f"http://127.0.0.1:{actual_port}"
-        if scorecard_mode:
+        if level_mode:
+            from .wind_tunnel_level_server import create_level_app
+            app = create_level_app(workspace, origin=origin, watchlist=level_watchlist, watchlists=level_watchlists)
+        elif scorecard_mode:
             from .wind_tunnel_watch_server import create_watch_app
             app = create_watch_app(workspace, origin=origin, study=watch_scorecard, studies=watch_scorecards)
         elif decision_mode:
