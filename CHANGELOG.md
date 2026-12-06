@@ -7,6 +7,11 @@ The source/package version is `0.6.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
+## Unreleased — Level Watchlist Session Comparisons
+
+- Choose one wall at a saved ES or NQ flip, inspect its contract drivers, then lock the Watch to reveal 30-minute wall tests and score against closest.
+- Compare two distinct captures side by side, including two from the same market. Each Watch reveals independently. One receipt reproduces both decisions from the original captures in either order. [Walkthrough and screenshots](docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
+
 <a id="unreleased--saved-nq-scorecards"></a>
 
 ## Unreleased — Saved Scorecard Comparisons

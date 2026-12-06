@@ -15,7 +15,7 @@ from refresh_previews import ROOT, sha256
 from refresh_wind_tunnel_review_previews import browser, wind_tunnel
 
 
-async def write_capture(path, start, wall, distance, prices, *, symbol="ES"):
+async def write_capture(path, start, wall, distance, prices, *, symbol="ES", put_strike=None):
     from gex_terminal.session_capture import CapturedSessionWriter
 
     received, ticks = count(), count()
@@ -23,7 +23,7 @@ async def write_capture(path, start, wall, distance, prices, *, symbol="ES"):
     writer = CapturedSessionWriter(
         path, source={"provider": "replay", "mode": "replay", "symbol": symbol, "synthetic": True},
         model_inputs={"days_to_expiry": .01, "risk_free_rate": .045, "contract_multiplier": multiplier, "expiry_filter": "all"},
-        label=f"Synthetic {symbol} scorecard {start.date()}",
+        label=f"Synthetic {symbol} {'scorecard' if put_strike is None else 'Watchlist'} {start.date()}",
         clock=lambda: start + timedelta(seconds=next(received)),
         monotonic_ns=lambda: next(ticks) * 1_000_000_000,
     )
@@ -37,7 +37,8 @@ async def write_capture(path, start, wall, distance, prices, *, symbol="ES"):
     await writer.start()
     await writer.append({**underlying, "event_time": start.isoformat(), "price": wall + distance})
     for second, side, volume in ((1, "P", 10), (2, "C", 40)):
-        await writer.append({**option, "option_type": side, "contract_id": f"{side}-{wall}", "volume": volume,
+        strike = put_strike if side == "P" and put_strike is not None else wall
+        await writer.append({**option, "strike": strike, "option_type": side, "contract_id": f"{side}-{strike}", "volume": volume,
                              "sequence": second, "event_time": (start + timedelta(seconds=second)).isoformat()})
     for minute, offset in prices:
         await writer.append({**underlying, "price": wall + offset,

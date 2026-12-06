@@ -39,6 +39,11 @@ insufficient coverage. Both scorecards can compare two saved sets from the same
 market or different markets with independent reads and one reproducible receipt.
 [Saved scorecard comparisons](docs/wind-tunnel.md#compare-two-saved-scorecard-sets).
 
+Level Watchlist now supports one Watch per saved flip. Two sessions can be
+compared side by side with independent driver inspection, 30-minute reveals,
+and scores against closest. A single receipt binds both decisions to their
+original captures. [Level Watchlist session comparisons](docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
+
 The [changelog](CHANGELOG.md) records the delivered scope. Participant observation of these workflows needs its own
 reviewed build and task record.
 

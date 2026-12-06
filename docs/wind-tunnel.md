@@ -11,7 +11,9 @@ Use [Investigate The Synthetic ES Flip](#investigate-the-synthetic-es-flip) to
 compare two replay checkpoints and test the effect of one option-volume update.
 [Blind Replay Study](#blind-replay-study) keeps later outcomes hidden while you
 make a call for each flip, then scores the calls against **Always holds**.
-For a price-level decision, the [ES](#saved-es-watchpass-scorecard) or [NQ](#saved-nq-scorecards) scorecard
+At one flip, pick a wall, inspect its contract drivers and score your locked Watch against closest. [Level Watchlist](#saved-es-or-nq-level-watchlist)
+
+Across a set of flips, the [ES](#saved-es-watchpass-scorecard) or [NQ](#saved-nq-scorecards) scorecard
 asks which walls deserve a Watch. The [two-pass scorecard](#two-pass-es-scorecard)
 measures what you gained or lost by changing those selections after seeing GEX.
 
@@ -523,53 +525,72 @@ level to see the observations behind that result.*
 
 ## Saved ES or NQ Level Watchlist
 
-At one saved net-GEX flip, which price earns your one Watch slot? Open one completed capture with the flag for its market. The window starts at its first reproducible flip. Add `--flip-sequence N` to select a particular flip.
+Which wall earns one Watch slot at a saved net-GEX flip? Open a completed capture with its market flag. Wind Tunnel selects the first reproducible flip. Add `--flip-sequence N` to open a specific flip.
 
 ```sh
-gex-terminal wind-tunnel serve --level-watchlist --saved-es-capture es.gex-session.jsonl
-gex-terminal wind-tunnel serve --level-watchlist --saved-nq-capture nq.gex-session.jsonl
+gex-terminal wind-tunnel serve --level-watchlist --saved-es-capture monday-es.gex-session.jsonl
 ```
 
-Launch with both files to open **Compare ES and NQ**. Each column shows its own flip, contract drivers, and score against its closest wall. Use **Saved market** to focus on either column or return to the comparison. Each market has one Watch slot. You can leave ES on its driver view, lock and score NQ, then return to the same ES pick with its outcome still hidden. With both files, `--flip-sequence` selects the ES flip and `--comparison-flip-sequence` selects the NQ flip. Omit either flag to use that capture’s first reproducible flip.
+For one NQ flip, use `--saved-nq-capture monday-nq.gex-session.jsonl` in the same command.
+
+1. **Pick by distance.** Each card gives a distinct wall price and its distance from spot in ticks. The closest-wall baseline gets one Watch too. Equal distances favor the lower strike.
+2. **Review the drivers.** Lock the distance pick to see each wall’s gamma, call, and put roles. Open **Contract drivers** for the signed GEX of each contract and its change at the flip. The removal result shows which roles survive without the driving update. Roles at the same strike share one card.
+3. **Lock Watch and reveal.** Keep the distance pick or choose another wall. The chart shows the observed price path and first tests. A wall tests when an observed futures price comes within one tick (0.25 points for ES and NQ) after the cutoff and through minute 30. A tested wall scores 1. A wall can score 0 only when same-contract observations cover the horizon with gaps of at most five minutes. If either scored wall is unresolved, the comparison with closest is unresolved.
+4. **Save receipt.** For one flip, use **Save receipt**, then **Download receipt** for a portable JSON file. Open the original capture and flip in the same workspace, select the receipt, and choose **Reopen and verify**. [Receipt kinds and verification](exports.md#level-watchlist-receipts)
+
+To verify a downloaded single-flip receipt on a compatible build, supply its original capture.
 
 ```sh
-gex-terminal wind-tunnel serve --level-watchlist \
-  --saved-es-capture es.gex-session.jsonl --saved-nq-capture nq.gex-session.jsonl
+gex-terminal wind-tunnel verify es-level-watchlist.json --saved-es-capture monday-es.gex-session.jsonl
+gex-terminal wind-tunnel verify nq-level-watchlist.json --saved-nq-capture monday-nq.gex-session.jsonl
 ```
 
-For two **ES** sessions or two **NQ** sessions, repeat the same market flag with two distinct completed captures. The first file opens as **Session A**, the second as **Session B**. Each panel identifies its capture hash, flip sequence, and UTC cutoff. Use `--flip-sequence` for A and `--comparison-flip-sequence` for B, or omit them to open each session’s first reproducible flip.
+### Compare two saved flips in Level Watchlist
+
+Supply two distinct saved captures. Repeat a market flag for an ES/ES or NQ/NQ comparison, or use one flag of each kind for ES/NQ.
 
 ```sh
 gex-terminal wind-tunnel serve --level-watchlist \
   --saved-es-capture monday-es.gex-session.jsonl --saved-es-capture tuesday-es.gex-session.jsonl
+
+gex-terminal wind-tunnel serve --level-watchlist \
+  --saved-nq-capture monday-nq.gex-session.jsonl --saved-nq-capture tuesday-nq.gex-session.jsonl
+
+gex-terminal wind-tunnel serve --level-watchlist \
+  --saved-es-capture monday-es.gex-session.jsonl --saved-nq-capture monday-nq.gex-session.jsonl
 ```
 
-1. **Pick by distance.** Choose one price using spot and distance in ticks. The closest-wall baseline uses the same candidates and Watch slot. Equal distances favor the lower strike.
-2. **Review the drivers.** Lock the distance pick to see each price’s gamma, call, and put wall roles. Roles at the same price share a card. Inspect each contract’s signed GEX at the cutoff and its change on the flip. Check which roles remain when the driving update is removed, then keep your first pick or switch.
-3. **Lock Watch and reveal.** See every frozen wall on the same 30-minute futures price path. Both ES and NQ use a quarter-point tick. A test requires an observed price within one tick of the wall after the cutoff, up to and including the horizon. The results table records the first qualifying observation. A missed wall scores zero only with identified same-contract prices, coverage through the horizon, and gaps of at most five minutes. If either scored wall is unresolved, the comparison stays unresolved.
-4. **Save receipt.** Reopen the same capture and flip in the same workspace, select the receipt, and choose **Reopen and verify**. The saved picks, drivers, outcomes, and closest-wall score are reproduced before display. Blind windows list saved receipts by time and ID to keep user-written names hidden.
+| Pair | Left column · `--flip-sequence` | Right column · `--comparison-flip-sequence` | Focus one column |
+| --- | --- | --- | --- |
+| ES/ES or NQ/NQ | Session A, first file | Session B, second file | **Saved session** |
+| ES/NQ | ES capture | NQ capture | **Saved market** |
 
-Use **Download receipt** for a portable JSON file. Verify it from another workspace with the original capture and matching calculation build.
+Omit either sequence to use that file’s first reproducible flip. The header on each panel identifies its capture hash, flip sequence and UTC cutoff. Switching from the comparison to one column preserves the other column’s pick and driver view.
 
-```sh
-gex-terminal wind-tunnel verify es-level-watchlist.json --saved-es-capture es.gex-session.jsonl
-gex-terminal wind-tunnel verify nq-level-watchlist.json --saved-nq-capture nq.gex-session.jsonl
-```
+![Mixed synthetic ES and NQ flips. ES shows the contracts behind the selected put wall. NQ still shows prices and distances.](../assets/wind-tunnel-level-watchlist-es-nq.png)
 
-In the side-by-side view, **Save comparison** becomes available after both Watches are locked and scored. The single receipt includes both capture hashes, flip sequences, locked picks, wall drivers, price paths, and scores. Launch the same flips in the same workspace and choose **Reopen and verify comparison** to restore both recorded Watches. A new window stays blind until you make your picks or explicitly reopen a saved comparison.
+Locking a distance pick opens only that flip’s drivers. Locking the final Watch opens only its tests. In the NQ example below, Session A has gained one test. Session B can still inspect the put contract at 20,024 before deciding whether to keep its distance pick at 20,025.
 
-To verify a downloaded comparison from another workspace, supply both original captures.
+![Two synthetic NQ sessions. Session A has scored against closest while Session B is inspecting a contract driver with its outcome still hidden.](../assets/wind-tunnel-level-watchlist-nq-nq.png)
 
-```sh
-gex-terminal wind-tunnel verify es-nq-level-watchlist-comparison.json \
-  --saved-es-capture es.gex-session.jsonl --saved-nq-capture nq.gex-session.jsonl
-```
+In this completed ES comparison, Session A switched from 5,000 to 4,999 and gained one observed test. Session B switched from 5,025 to 5,024 and lost one. The path and table in each column show which observation settled that session’s score.
 
-For a same-market comparison, supply both original files with their market flag. Files can be selected in either order. When reopening in the browser, select the original flip for each file.
+![Two locked synthetic ES Watches with separate 30-minute price paths, first tests, and closest-wall scores.](../assets/wind-tunnel-level-watchlist-es-es.png)
+
+#### Save and reopen the comparison
+
+After both Watches are scored, choose **Save comparison**. By default, Wind Tunnel stores the receipt in `./wind_tunnel_watchlists`. Use **Download comparison receipt** to export both decisions as one JSON file.
+
+To reopen, launch both original captures and flips in the same workspace, select the saved comparison, and choose **Reopen and verify comparison**. A fresh blind window lists receipts by time and ID. Reopening explicitly restores the two recorded Watches and reveals their reproduced results. If you reverse the file order, assign the original flip sequence to each file. The picks and scores follow the capture checksums.
+
+To verify an export in another workspace, use a compatible calculation build and both original capture files. These examples use the download names for a same-market pair and a mixed pair.
 
 ```sh
 gex-terminal wind-tunnel verify es-es-level-watchlist-comparison.json \
   --saved-es-capture tuesday-es.gex-session.jsonl --saved-es-capture monday-es.gex-session.jsonl
+
+gex-terminal wind-tunnel verify es-nq-level-watchlist-comparison.json \
+  --saved-es-capture monday-es.gex-session.jsonl --saved-nq-capture monday-nq.gex-session.jsonl
 ```
 
 ## Saved NQ scorecards

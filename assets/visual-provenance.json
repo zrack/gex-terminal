@@ -238,6 +238,39 @@
       "width": 1500
     },
     {
+      "bytes": 209260,
+      "capture_batch": "level-watchlist-comparisons-2026-12-05",
+      "format": "png",
+      "height": 1338,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-level-watchlist-es-es.png",
+      "settings": "Two synthetic saved ES sessions with both Watches locked. Switching from 5,000 to 4,999 gained one observed test in Session A. Switching from 5,025 to 5,024 lost one in Session B.",
+      "sha256": "a787a79972e8664d3fddb9f641db538d88c57063a2a925e628efd5b98650f49a",
+      "width": 1440
+    },
+    {
+      "bytes": 179595,
+      "capture_batch": "level-watchlist-comparisons-2026-12-05",
+      "format": "png",
+      "height": 1168,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-level-watchlist-nq-nq.png",
+      "settings": "Two synthetic saved NQ sessions. Session A has revealed its score and path. Session B is inspecting the 20,024 put driver before locking its Watch.",
+      "sha256": "d0421ed4f90d7e2eae13939580c9f2c1d2e3246176df0ccd22528992fd256acf",
+      "width": 1440
+    },
+    {
+      "bytes": 127673,
+      "capture_batch": "level-watchlist-comparisons-2026-12-05",
+      "format": "png",
+      "height": 775,
+      "kind": "runtime_capture",
+      "path": "assets/wind-tunnel-level-watchlist-es-nq.png",
+      "settings": "Synthetic ES and NQ captures. ES has locked its distance pick and opened a put driver. NQ is still choosing by distance. Both outcomes are hidden.",
+      "sha256": "3f7086f2b3130853a77a3858b5a48227184aea2ec663eb4b17dd42c0d06a7bf7",
+      "width": 1440
+    },
+    {
       "bytes": 7448,
       "format": "svg",
       "height": "860",
@@ -555,6 +588,50 @@
         "wind_tunnel_watch_server.py": "19a928925abdaa42547e08d3e262fb2cf76968359e8a6514647afa19528c9831",
         "wind_tunnel_cli.py": "4f6c0e83aa6ae82c0ac5feb4a34d351078456b104687ca6c3045eac40bd0b9bb",
         "wind_tunnel_server.py": "106d4d9a73761b7f2939f571566a1a1ebc518bf095277b7aaec0980c400f943e"
+      }
+    },
+    "level-watchlist-comparisons-2026-12-05": {
+      "browser": "Chromium 159.0.8154.6",
+      "capture_date_local": "2026-12-05",
+      "offline": {
+        "application_network": "IPv4 loopback only",
+        "credits_used": 0,
+        "market_downloads": 0,
+        "provider_requests": 0
+      },
+      "pixel_policy": "Native Chromium pixels at a 1440-pixel viewport width. ES/ES includes both complete wall-test tables, NQ/NQ ends after the revealed chart legend, and ES/NQ includes both blind forms.",
+      "playwright_cli": "0.1.25",
+      "python": "3.12.16",
+      "runtime_application_version": "0.6.0",
+      "runtime_source_commit": "859ac6b685bb7d556f6f3ac1877bc6768f28683f",
+      "script_sha256": {
+        "refresh_wind_tunnel_watchlist_comparisons.py": "1fd9211111ba8b74c19db6423d56611f62a91c886c210a5f0f602353dbfead3c",
+        "refresh_wind_tunnel_scorecard_previews.py": "b4219aa8741c017b48f390c2143159158b7726a4653dd1831762d7fdc7d46947",
+        "refresh_wind_tunnel_review_previews.py": "8c254a2c3110455b87ff270540a935a3487ce63c5c588f040bc18a2ea94fc07f",
+        "refresh_previews.py": "08a2c655d9ad3d4560f2f01a8e42f9fe2b54f73ea6cb9443b12c0859391fe2fd"
+      },
+      "synthetic_capture_sha256": {
+        "ES-5000.gex-session.jsonl": "25179ea87185969ac6a5512541f37f8f4aaa590cc39affef1e10badaed78ca22",
+        "ES-5025.gex-session.jsonl": "0a315f58f6e70aad317fa19bcd2357886c4c30f4c9005b8a89ae95701292ce60",
+        "NQ-20000.gex-session.jsonl": "664f8cceb98a999611be398a01bcb622b37122708bcdfbb8f8a815209e00071f",
+        "NQ-20025.gex-session.jsonl": "37d1075008aa7534e92981366753c0b763f3d73d6d832f6b7070b5ea487a6321"
+      },
+      "timezone": "America/Los_Angeles",
+      "web_source_sha256": {
+        "app.css": "03b71121d062aa84496b0940042da98df9e9bd51edeac29d6cef79577b12c07b",
+        "level-watchlist.css": "e727181fbe2abbc433788967c156cc2e24b589d8860ba83ed8eb636f8cb7f487",
+        "level-watchlist.html": "90a2d1e5bcb11c68d5a19604781cf5ef88ffce639d069959fc00661aa86e4606",
+        "level-watchlist-panel.html": "9858829d9c23837fe1abbcb87f2da28b9d7012d33d2d63dd607deb6824fd05c0",
+        "level-watchlist.js": "dffd70caea6a1b01174e02d72e719ea2eb53e5ca625d46d85922e4259dae3c3d",
+        "vendor/plotly.min.js": "3b6e15d45dbb7fca5bd2094291e961ddc5472cd887009e6009a56dab668d721f"
+      },
+      "level_watchlist_source_sha256": {
+        "wind_tunnel_level_watchlist.py": "6c65e19c0e249122fbc5001b0045d87e4416b879fbfa1bfa0218e8a170f3b14d",
+        "wind_tunnel_level_comparison.py": "8596aff7cbaa389aae40067e6e2e49ce55c7fbb9c0a27c1339c27605fee983a5",
+        "wind_tunnel_level_session_comparison.py": "64c45a415d8e437a730b922a0ab15e3d7f0fdbbdad33fcd8f871befa4e5ca411",
+        "wind_tunnel_level_server.py": "d4d3aeb9a152ab712fd13b6d91cd2cc5c28870dd7c0ed4712ef6b4d145af1b1c",
+        "wind_tunnel_cli.py": "ede4f6f068beae9919c068f71b47254ace20a8eef22c6ff44ba485cfb90f7fe5",
+        "wind_tunnel_server.py": "e37ec392b5857d8ee7419306c92c4f3e5a58725fc847e7bb7cd97c5eb2d773f0"
       }
     }
   }
