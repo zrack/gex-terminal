@@ -6,6 +6,15 @@ paths. This guide owns local setup, wheel installation and the guided
 Today → Explain → Compare → Replay → Review journey. Detailed pack contracts
 belong in [Demo Lab](demo-lab.md).
 
+## Start a chart-first review
+
+With the 0.9.0 command installed, run `gex-terminal wind-tunnel workspace`
+from a private, writable folder. This opens the [research workspace](workspace.md)
+with a chart-first exercise and a [decision ledger](decision-ledger.md).
+For a first run, leave all sessions unselected and try the
+[synthetic ES example](personal-baseline.md#follow-a-synthetic-decision).
+The starter's Wind Tunnel shortcut opens the scenario tool directly.
+
 ## Choose Terminal, Wind Tunnel or Both
 
 In a fresh setup folder whose reviewed wheel includes Wind Tunnel, open

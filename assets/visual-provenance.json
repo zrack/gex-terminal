@@ -335,6 +335,78 @@
       "sha256": "41413cc0c67867faec4c27694fd6fce47333ccd52af989cd52202eb6d3673958",
       "width": 1280,
       "renderer": "Chromium 158.0.8127.18"
+    },
+    {
+      "bytes": 240799,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "png",
+      "height": 1364,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/workspace.png",
+      "settings": "Two registered synthetic ES sessions selected. NQ remains available.",
+      "sha256": "de91a9b73ac8d2d8413981608bb91932ff798e185ecda74b211fcd0f8de5b2fd",
+      "viewBox": null,
+      "width": 1360
+    },
+    {
+      "bytes": 115145,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "png",
+      "height": 775,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/baseline-chart.png",
+      "settings": "Synthetic ES before locking a first Watch of 5,000.",
+      "sha256": "fc8af0275e28b67640316cd08db054427d8ff789e38595bcdcb08f61f718c9bb",
+      "viewBox": null,
+      "width": 1250
+    },
+    {
+      "bytes": 145527,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "png",
+      "height": 896,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/baseline-review.png",
+      "settings": "Gamma second look. First Watch of 5,000 and revised Watch of 5,002.50 both tested.",
+      "sha256": "9f06edfd09e20bf2232842547255a9cabe8dbdf6a5d00ede66775d3b0f902d7c",
+      "viewBox": null,
+      "width": 1250
+    },
+    {
+      "bytes": 126879,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "png",
+      "height": 903,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/ledger.png",
+      "settings": "Weekly ES synthetic view with one paired decision and one journal entry.",
+      "sha256": "4b90aeea8d2aec2f38f1142e49982bf31cadcf4dd49c748773b25d952e9c8c8b",
+      "viewBox": null,
+      "width": 1250
+    },
+    {
+      "bytes": 10862,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "svg",
+      "height": 632,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/replay.svg",
+      "settings": "Wide chart of all 61 synthetic prices with first qualifying samples highlighted.",
+      "sha256": "63a94363805a5e37174f1d98612181e2a18cdab78afd29282ebbbb11f1b1f249",
+      "viewBox": "0 0 1280 632",
+      "width": 1280
+    },
+    {
+      "bytes": 10451,
+      "capture_batch": "workspace-2026-12-12",
+      "format": "svg",
+      "height": 806,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/replay-mobile.svg",
+      "settings": "Narrow chart of the same prices and decision with a stacked layout.",
+      "sha256": "dd39013d7bec46936615a76a480c3fdb34df290e2f8fb32265070ce9b25fc6b7",
+      "viewBox": "0 0 720 806",
+      "width": 720
     }
   ],
   "browser": {
@@ -633,6 +705,23 @@
         "wind_tunnel_cli.py": "ede4f6f068beae9919c068f71b47254ace20a8eef22c6ff44ba485cfb90f7fe5",
         "wind_tunnel_server.py": "e37ec392b5857d8ee7419306c92c4f3e5a58725fc847e7bb7cd97c5eb2d773f0"
       }
+    },
+    "workspace-2026-12-12": {
+      "browser": "Chrome 158.0.8127.88",
+      "capture_date_local": "2026-12-12",
+      "timezone": "America/Los_Angeles",
+      "runtime_application_version": "0.9.0",
+      "runtime_source_commit": "58250800a8315158a3cd82a991b284f1c83d1bce",
+      "workflow_run": 49011563603,
+      "artifact_id": 16632612594,
+      "archive_sha256": "a05ffebd54d6650a55d7f9afc960d1cfdf06510009571fdd755c51189cd07912",
+      "capture_manifest": "assets/workspace/workspace-capture.json",
+      "manifest_sha256": "9818033f60df5d5db4d5240b6aab2cbad194d8e3591d724d03f6c2b675bb4a85",
+      "synthetic_baseline_sha256": "a39db404ef8af8472eb29e0a23d53b04d620630e62db4784c59300d5ac34e669",
+      "script_sha256": {
+        "refresh_workspace_preview.py": "4f87030db8af3b21c84f885177918959ae82bc1df2b5c452c61b0d5177affc42"
+      },
+      "pixel_policy": "Original PNGs from the synthetic walkthrough. The two separate SVG charts are explanatory artwork using the same synthetic ES input."
     }
   }
 }

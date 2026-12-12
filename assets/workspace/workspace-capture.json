@@ -1,0 +1,16 @@
+{
+  "version": "0.9.0",
+  "browser": "158.0.8127.88",
+  "synthetic_baseline_sha256": "a39db404ef8af8472eb29e0a23d53b04d620630e62db4784c59300d5ac34e669",
+  "synthetic_capture_sha256": {
+    "synthetic-ES-1.gex-session.jsonl": "22fa46014f328d1b2bd2df00dde21aa8a1dda6e65f0f21a8bd0731a80cb19fd7",
+    "synthetic-ES-2.gex-session.jsonl": "8bd23f7a8453d464c541ab5646c92b49a4343f5afc8b50f0232c270d089ebf81",
+    "synthetic-NQ-3.gex-session.jsonl": "9aef1efdfdc5b5a9284314427e2b8d97d4016e6f6e77219a151447c936afc4bc"
+  },
+  "images": {
+    "baseline-chart.png": "fc8af0275e28b67640316cd08db054427d8ff789e38595bcdcb08f61f718c9bb",
+    "baseline-review.png": "9f06edfd09e20bf2232842547255a9cabe8dbdf6a5d00ede66775d3b0f902d7c",
+    "ledger.png": "4b90aeea8d2aec2f38f1142e49982bf31cadcf4dd49c748773b25d952e9c8c8b",
+    "workspace.png": "de91a9b73ac8d2d8413981608bb91932ff798e185ecda74b211fcd0f8de5b2fd"
+  }
+}

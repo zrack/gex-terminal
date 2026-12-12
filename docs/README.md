@@ -103,6 +103,12 @@ offline live-population contract that supports that later external gate.
 
 ## Start Here By Goal
 
+### Review a decision
+
+1. [Open the workspace](workspace.md) with bundled practice or saved sessions.
+2. [Try a chart-first decision](personal-baseline.md#follow-a-synthetic-decision) and see how both levels scored.
+3. [Review your week](decision-ledger.md) and save your notes.
+
 ### Understand The System
 
 - [Architecture](architecture.md) — layers, data flow, state ownership, and

@@ -21,6 +21,23 @@ options data? Did revisiting that choice add an observed price test?
    decision record. A record includes private reasoning and derived chart
    data. Keep it local and confirm your rights before any sharing.
 
+## Follow a synthetic decision
+
+At 7:00 a.m. Pacific, the last recorded ES price is 4,999.50. The trader
+locks 5,000, a round number that is also the high of the opening 15 minutes.
+
+![The chart stops at the cutoff. The first Watch and rationale are ready to lock.](../assets/workspace/baseline-chart.png)
+
+In this run, the second look shows gamma evidence. The trader switches
+to 5,002.50, where the modeled gamma and call walls coincide. You may get
+the chart-only second look instead.
+
+![Completed comparison showing both choices, their first test times and a tie](../assets/workspace/baseline-review.png)
+
+The first qualifying prices are 4,999.75 at 7:02 and 5,002.25 at 7:22.
+Each is one tick below its respective level. Both choices score one test.
+The [weekly ledger](decision-ledger.md) records a tie after a change.
+
 ## Reading the result
 
 A price test requires an accepted observation within one tick of the Watch,

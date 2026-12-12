@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="632" viewBox="0 0 1280 632" role="img" aria-labelledby="title desc">
+<title id="title">Market Wind Tunnel · a change of level in a synthetic ES replay</title>
+<desc id="desc">At 7:00 Pacific, switch from 5,000 to the gamma wall at 5,002.50. The recorded price comes within one tick of the first level at 7:02 and the second at 7:22. Both choices score a test.</desc>
+<defs>
+  <linearGradient id="sky" x2=".95" y2="1">
+    <stop stop-color="#14283c"/><stop offset=".5" stop-color="#0a1725"/><stop offset="1" stop-color="#08131f"/>
+  </linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#9bd8ff" stop-opacity=".18"/><stop offset="1" stop-color="#5783a3" stop-opacity=".01"/>
+  </linearGradient>
+  <linearGradient id="air">
+    <stop stop-color="#3ad9ed" stop-opacity="0"/><stop offset=".58" stop-color="#3ad9ed"/><stop offset="1" stop-color="#f7c261" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="bounds"><rect width="1280" height="632" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#bounds)" font-family="Arial, Helvetica, sans-serif">
+<rect width="1280" height="632" fill="url(#sky)"/>
+<path d="M455 16 C683 6 743 100 995 -44" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 21 C683 8 743 93 995 -40" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 26 C683 10 743 86 995 -36" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 31 C683 12 743 79 995 -32" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 36 C683 14 743 72 995 -28" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 41 C683 16 743 65 995 -24" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 46 C683 18 743 58 995 -20" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 51 C683 20 743 51 995 -16" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 56 C683 22 743 44 995 -12" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 61 C683 24 743 37 995 -8" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 66 C683 26 743 30 995 -4" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 71 C683 28 743 23 995 0" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 76 C683 30 743 16 995 4" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 81 C683 32 743 9 995 8" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 86 C683 34 743 2 995 12" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 91 C683 36 743 -5 995 16" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 96 C683 38 743 -12 995 20" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 101 C683 40 743 -19 995 24" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<path d="M455 106 C683 42 743 -26 995 28" stroke="url(#air)" stroke-width="1.5" opacity="0.26" fill="none"/>
+<g transform="translate(42 30)" fill="none" stroke-width="5" stroke-linecap="round">
+ <path d="M0 11 H16 Q24 11 29 5 T44 0 H53" stroke="#ffc45c"/>
+ <path d="M0 23 H21 Q29 23 34 17 T49 12 H59" stroke="#53e4f2"/>
+ <path d="M6 35 H26 Q34 35 39 29 T54 24 H59" stroke="#53e4f2"/>
+</g>
+<text x="126" y="58" text-anchor="start" font-size="36" fill="#f3f8ff" font-weight="700" letter-spacing="-1">Market Wind Tunnel</text>
+<text x="1236" y="56" text-anchor="end" font-size="20" fill="#adbed1" font-weight="700" letter-spacing="2.1">SYNTHETIC ES   /   PACIFIC TIME</text>
+<path d="M0 96 L1280 96" stroke="#2a4156" stroke-width="2" />
+<rect x="756" y="138" width="480" height="364" fill="#95bce7" opacity=".048"/>
+<path d="M276 138 L276 502" stroke="#587a94" stroke-width="1" opacity=".39"/>
+<path d="M356 138 L356 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M436 138 L436 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M516 138 L516 502" stroke="#587a94" stroke-width="1" opacity=".39"/>
+<path d="M596 138 L596 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M676 138 L676 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M756 138 L756 502" stroke="#587a94" stroke-width="1" opacity=".39"/>
+<path d="M836 138 L836 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M916 138 L916 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M996 138 L996 502" stroke="#587a94" stroke-width="1" opacity=".39"/>
+<path d="M1076 138 L1076 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M1156 138 L1156 502" stroke="#587a94" stroke-width="1" opacity=".16"/>
+<path d="M1236 138 L1236 502" stroke="#587a94" stroke-width="1" opacity=".39"/>
+<path d="M276 474 L1236 474" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 446 L1236 446" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 418 L1236 418" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 390 L1236 390" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 362 L1236 362" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 334 L1236 334" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 306 L1236 306" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 278 L1236 278" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 250 L1236 250" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 222 L1236 222" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 194 L1236 194" stroke="#567288" stroke-width="1" opacity=".34"/>
+<path d="M276 166 L1236 166" stroke="#567288" stroke-width="1" opacity=".14"/>
+<path d="M276 138 L1236 138" stroke="#567288" stroke-width="1" opacity=".34"/>
+<text x="42" y="342" text-anchor="start" font-size="18" fill="#53e4f2" font-weight="700" letter-spacing="2.1">FIRST CHOICE</text>
+<text x="41" y="383" text-anchor="start" font-size="42" fill="#f3f8ff" font-weight="700" letter-spacing="-1.2">5,000.00</text>
+<rect x="756" y="348" width="480" height="28" fill="#53e4f2" opacity=".115"/>
+<path d="M276 362 L756 362" stroke="#53e4f2" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/>
+<path d="M756 362 L1236 362" stroke="#53e4f2" stroke-width="2.5" />
+<path d="M226 362 L265 362" stroke="#53e4f2" stroke-width="3" />
+<text x="42" y="202" text-anchor="start" font-size="18" fill="#ffc45c" font-weight="700" letter-spacing="2.1">GAMMA WALL</text>
+<text x="41" y="243" text-anchor="start" font-size="42" fill="#f3f8ff" font-weight="700" letter-spacing="-1.2">5,002.50</text>
+<rect x="756" y="208" width="480" height="28" fill="#ffc45c" opacity=".115"/>
+<path d="M276 222 L756 222" stroke="#ffc45c" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/>
+<path d="M756 222 L1236 222" stroke="#ffc45c" stroke-width="2.5" />
+<path d="M226 222 L265 222" stroke="#ffc45c" stroke-width="3" />
+<path d="M756 138 L756 502" stroke="#9fb4c7" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="276" y="124" text-anchor="start" font-size="19" fill="#adbed1" font-weight="700" letter-spacing="2.1">BEFORE CUTOFF</text>
+<text x="774" y="124" text-anchor="start" font-size="19" fill="#f3f8ff" font-weight="700" letter-spacing="2.1">NEXT 30 MINUTES</text>
+<path d="M276 418 L292 404 L308 474 L324 460 L340 446 L356 432 L372 404 L388 390 L404 376 L420 460 L436 432 L452 418 L468 404 L484 390 L500 362 L516 348 L532 432 L548 418 L564 390 L580 376 L596 362 L612 348 L628 320 L644 404 L660 390 L676 376 L692 348 L708 334 L724 320 L740 306 L756 390 L772 390 L788 376 L804 376 L820 362 L836 362 L852 348 L868 348 L884 334 L900 334 L916 320 L932 320 L948 306 L964 306 L980 292 L996 292 L1012 278 L1028 278 L1044 264 L1060 264 L1076 250 L1092 250 L1108 236 L1124 236 L1140 222 L1156 222 L1172 208 L1188 208 L1204 194 L1220 194 L1236 180 V502 H276 Z" fill="url(#shade)"/>
+<path d="M276 418 L292 404 L308 474 L324 460 L340 446 L356 432 L372 404 L388 390 L404 376 L420 460 L436 432 L452 418 L468 404 L484 390 L500 362 L516 348 L532 432 L548 418 L564 390 L580 376 L596 362 L612 348 L628 320 L644 404 L660 390 L676 376 L692 348 L708 334 L724 320 L740 306 L756 390" stroke="#97b7d6" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" fill="none"/>
+<path d="M756 390 L772 390 L788 376 L804 376 L820 362 L836 362 L852 348 L868 348 L884 334 L900 334 L916 320 L932 320 L948 306 L964 306 L980 292 L996 292 L1012 278 L1028 278 L1044 264 L1060 264 L1076 250 L1092 250 L1108 236 L1124 236 L1140 222 L1156 222 L1172 208 L1188 208 L1204 194 L1220 194 L1236 180" stroke="#f3f8ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" fill="none"/>
+<circle cx="756" cy="390" r="6" fill="#091420" stroke="white" stroke-width="3"/>
+<path d="M788 376 L812 416" stroke="#53e4f2" stroke-width="2.5" />
+<path d="M812 416 L836 416" stroke="#53e4f2" stroke-width="2.5" />
+<circle cx="788" cy="376" r="22" fill="#53e4f2" opacity=".17"/><circle cx="788" cy="376" r="12" fill="#0d1c2c" stroke="#53e4f2" stroke-width="4"/><circle cx="788" cy="376" r="5" fill="#53e4f2"/>
+<text x="845" y="425" text-anchor="start" font-size="28" fill="#53e4f2" font-weight="700">07:02</text>
+<path d="M1108 236 L1084 196" stroke="#ffc45c" stroke-width="2.5" />
+<path d="M1084 196 L1060 196" stroke="#ffc45c" stroke-width="2.5" />
+<circle cx="1108" cy="236" r="22" fill="#ffc45c" opacity=".17"/><circle cx="1108" cy="236" r="12" fill="#0d1c2c" stroke="#ffc45c" stroke-width="4"/><circle cx="1108" cy="236" r="5" fill="#ffc45c"/>
+<text x="1051" y="205" text-anchor="end" font-size="28" fill="#ffc45c" font-weight="700">07:22</text>
+<text x="276" y="536" text-anchor="start" font-size="22" fill="#adbed1" >06:30</text>
+<text x="516" y="536" text-anchor="middle" font-size="22" fill="#adbed1" >06:45</text>
+<text x="756" y="536" text-anchor="middle" font-size="22" fill="#f3f8ff" font-weight="700">07:00</text>
+<text x="996" y="536" text-anchor="middle" font-size="22" fill="#adbed1" >07:15</text>
+<text x="1236" y="536" text-anchor="end" font-size="22" fill="#adbed1" >07:30</text>
+<path d="M0 554 L1280 554" stroke="#2a4156" stroke-width="2" />
+<g transform="translate(44 593)"><rect y="-20" width="74" height="40" rx="8" fill="#244051"/><path d="M12 -5 H30 M12 5 H30" stroke="#53e4f2" stroke-width="3.5"/><text x="37" y="7" font-weight="700" font-size="20" fill="#f3f8ff">Tie</text></g>
+<text x="140" y="602" text-anchor="start" font-size="30" fill="#f3f8ff" font-weight="700" letter-spacing="-.4">Both levels tested, 20 minutes apart.</text>
+<text x="1236" y="601" text-anchor="end" font-size="22" fill="#adbed1" >Within one tick of each level</text>
+</g>
+</svg>
