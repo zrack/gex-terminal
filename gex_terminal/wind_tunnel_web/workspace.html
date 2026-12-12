@@ -17,6 +17,7 @@
     <nav aria-label="Workspace">
       <a href="#sources">Sessions</a>
       <a href="#tools">Research</a>
+      <a href="#baseline">Baseline</a>
       <a href="#recent">History</a>
     </nav>
     <span class="local">Local · Offline</span>
@@ -26,7 +27,7 @@
   <div class="intro">
     <div>
       <h1>Research workspace</h1>
-      <p>Select your sessions, then open a tool in a separate local tab.</p>
+      <p>Select your sessions to open a research tool or <a href="#baseline">test your own levels</a>.</p>
     </div>
     <div class="actions"><button id="refresh" type="button">Refresh workspace</button><button id="close" type="button" disabled>End sessions</button></div>
   </div>
@@ -50,6 +51,62 @@
       <div id="modes"></div>
     </section>
   </div>
+  <section id="baseline" aria-labelledby="baseline-title" data-stage="idle">
+    <div class="heading">
+      <h2 id="baseline-title">Personal baseline</h2>
+      <span class="eyebrow">One Watch · 30 minutes · Pacific time</span>
+    </div>
+    <p>Choose one level from price alone. Take a second look with or without gamma evidence, then compare both choices on the same path.</p>
+    <div class="base-start">
+      <div>
+        <div class="eyebrow">Source</div>
+        <strong id="baseline-source">Loading…</strong>
+        <a href="#sources">Change selection</a>
+      </div>
+      <label for="baseline-cutoff">Cutoff (Pacific)
+        <input id="baseline-cutoff" type="datetime-local" disabled>
+      </label>
+      <button id="baseline-start" class="primary" type="button" disabled>Start or resume</button>
+    </div>
+    <p id="baseline-hint" class="fine"></p>
+    <p id="baseline-status" role="status" aria-live="polite"></p>
+    <div id="baseline-review" hidden>
+      <div class="base-steps" aria-label="Review progress">
+        <span data-step="chart">01 · Price only</span>
+        <span data-step="second">02 · Second look</span>
+        <span data-step="revealed">03 · Outcome</span>
+      </div>
+      <div class="base-grid">
+        <div class="base-plot">
+          <div class="heading">
+            <strong id="baseline-asof"></strong>
+            <span id="baseline-spot"></span>
+          </div>
+          <div id="baseline-chart"></div>
+          <p class="fine" id="baseline-chart-note"></p>
+          <div id="baseline-levels" class="choices"></div>
+          <details class="fine" id="baseline-missing" hidden><summary></summary><ul></ul></details>
+        </div>
+        <div class="base-lock">
+          <h3 id="baseline-step-title" tabindex="-1"></h3>
+          <p id="baseline-original"></p>
+          <div id="baseline-evidence"></div>
+          <form id="baseline-form">
+            <label for="baseline-price">Watch level</label>
+            <input id="baseline-price" type="number" step="0.25" min="0.25" max="1000000" inputmode="decimal" required placeholder="Enter a price in 0.25 steps">
+            <label for="baseline-reason">Rationale</label>
+            <textarea id="baseline-reason" rows="2" maxlength="240" required placeholder="Why watch this level?"></textarea>
+            <button id="baseline-lock" type="submit" class="primary">Lock first choice</button>
+          </form>
+          <div id="baseline-result" hidden>
+            <div id="baseline-outcome"></div>
+            <button type="button" id="baseline-download">Download decision record</button>
+          </div>
+        </div>
+      </div>
+      <p class="fine">A test means a recorded price came within one tick of the level during the next 30 minutes. A test alone says nothing about a bounce, a fill or profit.</p>
+    </div>
+  </section>
   <section id="recent" aria-labelledby="history-title">
     <div class="heading">
       <h2 id="history-title">Recent receipts</h2>

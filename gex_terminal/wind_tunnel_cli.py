@@ -47,6 +47,9 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="gex-terminal wind-tunnel",
                                      description="Explore bundled scenarios or an explicit frozen Terminal checkpoint in a local browser.")
     commands = result.add_subparsers(dest="command")
+    verify = commands.add_parser("verify-baseline", help="Reproduce both personal Watches from a decision record.")
+    verify.add_argument("record", type=Path)
+    verify.add_argument("--capture", type=Path, help="Original capture, omit for the built-in practice case.")
     hub = commands.add_parser("workspace", help="Choose a research mode and saved sessions in one local browser workspace.")
     hub.add_argument("--port", type=int, default=8765, help="Loopback port, 0 for automatic.")
     hub.add_argument("--no-browser", action="store_true", help="Print the launch URL without opening a browser.")
@@ -529,6 +532,10 @@ async def serve_scorecards(args) -> int:
 
 
 async def run(args) -> int:
+    if args.command == "verify-baseline":
+        from .personal_baseline import verify_record
+        print(json.dumps(await verify_record(read_artifact(args.record), args.capture)))
+        return 0
     if args.command == "workspace":
         from .wind_tunnel_workspace import start_workspace
 

@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import tempfile
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from refresh_previews import ROOT, sha256
 from refresh_wind_tunnel_scorecard_previews import write_capture
@@ -72,6 +73,70 @@ async def check_workspace(page, output):
     await scorecard.close()
 
 
+def check_receipt(receipt):
+    from gex_terminal.wind_tunnel_server import digest
+
+    fields = {"schema", "chart", "first", "final", "arm", "outcome", "sha256", "capture_sha256", "calculation"}
+    if (not isinstance(receipt, dict) or not fields.issubset(receipt)
+            or receipt["schema"] != "gex-terminal.personal-baseline.v1"
+            or receipt["first"]["price"] != 5000 or receipt["final"]["price"] != 5002.5):
+        raise RuntimeError("Downloaded baseline does not match the two locked Watches.")
+    if receipt["sha256"] != digest({key: value for key, value in receipt.items() if key != "sha256"}):
+        raise RuntimeError("Downloaded decision failed its integrity check.")
+    chart = receipt["chart"]
+    cutoff = datetime.fromisoformat(chart["cutoff"])
+    if (chart["symbol"] != "ES" or chart["synthetic"] is not True
+            or cutoff.astimezone(ZoneInfo("America/Los_Angeles")).strftime("%H:%M") != "07:00"
+            or not chart["prices"] or any(datetime.fromisoformat(row["time"]) > cutoff for row in chart["prices"])):
+        raise RuntimeError("Expected the synthetic ES price prefix through 07:00 Pacific.")
+
+
+async def check_baseline(page, output):
+    """Use the real built-in demo. Both assignment arms must support a manual revision."""
+    from playwright.async_api import expect
+    from gex_terminal.wind_tunnel_server import decode_json
+
+    panel = page.locator("#baseline")
+    price = page.locator("#baseline-price")
+    reason = page.locator("#baseline-reason")
+    lock = page.locator("#baseline-lock")
+    result = page.locator("#baseline-result")
+    download = page.locator("#baseline-download")
+    await page.locator("#clear").click()
+    await expect(page.locator("#captures input:checked")).to_have_count(0)
+    await page.locator("#baseline-start").click()
+    await expect(panel).to_have_attribute("data-stage", "chart")
+    await expect(page.locator("#baseline-chart svg")).to_be_visible()
+    await expect(page.locator("#baseline-evidence")).to_be_empty()
+    await expect(result).to_be_hidden()
+    await expect(download).to_be_hidden()
+    await price.fill("5000")
+    await reason.fill("Watch the round number on the first read.")
+    await reason.blur()
+    await check_width(page, 390)
+    await check_width(page, 1360)
+    await panel.screenshot(path=output / "baseline-chart.png", animations="disabled")
+    await lock.click()
+    await expect(panel).to_have_attribute("data-stage", "second")
+    await expect(result).to_be_hidden()
+    await expect(download).to_be_hidden()
+    await price.fill("5002.5")
+    await reason.fill("Move my Watch 10 ticks higher for the second read.")
+    await lock.click()
+    await expect(result).to_be_visible()
+    await expect(download).to_be_visible()
+    await check_width(page, 390)
+    await check_width(page, 1360)
+    await panel.screenshot(path=output / "baseline-review.png", animations="disabled")
+    async with page.expect_download() as pending:
+        await download.click()
+    artifact = await pending.value
+    receipt = decode_json((await artifact.path()).read_bytes())
+    check_receipt(receipt)
+    await artifact.delete()
+    return receipt["capture_sha256"]
+
+
 async def loopback_only(route):
     if urlsplit(route.request.url).hostname == "127.0.0.1":
         await route.continue_()
@@ -104,11 +169,13 @@ async def refresh(output):
                     page = await context.new_page()
                     await page.goto(url)
                     await check_workspace(page, output)
+                    baseline_id = await check_baseline(page, output)
                     if errors:
                         raise RuntimeError(f"Unexpected browser errors: {errors}")
                     manifest = {
                         "version": __version__,
                         "browser": browser.version,
+                        "synthetic_baseline_sha256": baseline_id,
                         "synthetic_capture_sha256": {path.name: sha256(path) for _, path in sessions},
                         "images": {path.name: sha256(path) for path in sorted(output.glob("*.png"))},
                     }

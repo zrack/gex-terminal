@@ -12,6 +12,9 @@ strike structure, or **Blind replay study** to make calls before revealing
 synthetic outcomes. Keep the first tab open. Each tool opens in its own local
 tab. Allow new tabs for this local site if the browser blocks them.
 
+For a chart-first review, use [Personal baseline](personal-baseline.md) in
+the workspace itself. Clear all sessions for practice or select one saved day.
+
 ## Review saved sessions
 
 Only register completed, authorized, normalized ES or NQ captures. Supply the
