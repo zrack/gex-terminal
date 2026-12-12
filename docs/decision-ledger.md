@@ -20,6 +20,12 @@ chart-only group visible when evaluating a gamma-assisted second look.
    ledger** downloads all completed personal decisions and notes across
    filters and sources. Keep exports private and respect data permissions.
 
+![Weekly synthetic ES review showing one paired decision, zero net tests and a journal entry](../assets/workspace/ledger.png)
+
+*In the [worked example](personal-baseline.md#follow-a-synthetic-decision),
+the trader moved the Watch ten ticks. Both levels were tested. The ledger
+records one tie and zero net tests. The chart-only group has no observations.*
+
 ## Read the counts
 
 A test is a matching recorded price within one tick of a Watch in the next

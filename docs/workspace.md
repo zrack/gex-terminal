@@ -20,6 +20,11 @@ Select **Synthetic practice** to find the bundled review. Reopen a decision,
 append a note and export the private history. Older pending decisions need
 the environment that created them.
 
+![Workspace with two synthetic ES sessions selected, a third NQ session available and seven research tools](../assets/workspace/workspace.png)
+
+*Two selected ES sessions enable comparisons. Clear the selection for the
+bundled Personal baseline example.*
+
 ## Review saved sessions
 
 Only register completed, authorized, normalized ES or NQ captures. Supply the

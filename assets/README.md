@@ -195,6 +195,34 @@ unaided usability, live access, predictive validity or trading performance.
 
 ## Workspace browser evidence
 
+The [0.9.0 run](https://github.com/zrack/gex-terminal/actions/runs/49011563603)
+at [5825080](https://github.com/zrack/gex-terminal/commit/58250800a8315158a3cd82a991b284f1c83d1bce)
+produced the four original Chrome screenshots below. The repository retains
+the unmodified PNGs and [capture manifest](workspace/workspace-capture.json)
+after the temporary CI archive expires.
+
+| Screen | What to look for |
+| --- | --- |
+| [Workspace](workspace/workspace.png) | Two selected ES sessions and the available research tools |
+| [Chart](workspace/baseline-chart.png) | First Watch before the second look |
+| [Reveal](workspace/baseline-review.png) | Gamma evidence, both Watches and first qualifying times |
+| [Ledger](workspace/ledger.png) | Weekly synthetic review with the saved note |
+
+The README [wide](workspace/replay.svg) and [narrow](workspace/replay-mobile.svg)
+charts illustrate that decision. The application shows the pre-cutoff chart
+and result separately. The illustration puts them on one time axis for
+retrospective review. The dotted lines extend the two prices back for
+reference. Gamma evidence was hidden during the first choice.
+
+To check the drawing, generate the bundled capture with
+[`personal_baseline.demo`](../gex_terminal/personal_baseline.py) and compare
+its digest to `synthetic_baseline_sha256` in the manifest. Plot the 61
+underlying ticks in order from 6:30 to 7:30 a.m. Pacific at one-minute
+intervals. Mark the first observation within 0.25 points of each choice
+strictly after 7:00. The [worked example](../docs/personal-baseline.md#follow-a-synthetic-decision)
+lists both prices and times. The second look is randomized, so another
+run can show only the chart. Lock times and journal times also vary.
+
 The Ubuntu Python 3.12 CI job generates the **workspace-previews** artifact
 with a fresh desktop screenshot and a checksum manifest. It uses generated
 ES/NQ captures, checks selection persistence, narrow screens and an isolated
