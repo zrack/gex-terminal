@@ -6,60 +6,61 @@ This file contains planned and deferred work only. Shipped work belongs in
 [Product Vision](docs/product-vision.md), and the evidence behind the strategy
 belongs in [Competitive Landscape](docs/market-analysis.md).
 
-The October 19, 2026 reconciliation used the `0.6.0` baseline, the refreshed
-[Competitive Landscape](docs/market-analysis.md), and the
-[Application Review](docs/application-review.md). The checkpoint handoff,
-guided native captured-session intake and separately frozen current-build
-study kit are merged. The implemented demo/replay handoff and its
-integration gates belong to [GEX-WIND-HANDOFF-001](docs/work-packets/GEX-WIND-HANDOFF-001.md);
-it is not repeated as future feature work here. [Wind Tunnel](docs/wind-tunnel.md)
-owns its user contract. [GEX-INTAKE-STUDY-001](docs/work-packets/GEX-INTAKE-STUDY-001.md)
-owns intake and study preparation. Broader features below remain demand-gated;
-[Changelog](CHANGELOG.md) and the routed work packet own shipped acceptance.
+## Release sequence
 
-Saved-data startup for full ES/NQ sessions, qualified IV/American-option
-pricing, paired default/directionalized comparisons, accepted-IV age, price
-markers and focused strike views are implemented. They belong to the
-[current guides](docs/README.md), not the future-feature queue. Saved historical
-validation and local performance measurements do not complete a live-provider,
-participant, predictive or commercial gate.
+[0.7.0 workspace](docs/work-packets/GEX-07-WORKSPACE.md) is the starting
+point. Next implement an independent chart-first plan in 0.8.0 and a persistent
+weekly decision ledger in 0.9.0. These engineering releases run alongside
+customer discovery. They do not satisfy the separate research, customer,
+provider or commercial gates below.
 
-Wind Tunnel now explains saved ES/NQ net-GEX sign changes with contract
-changes ranked by contract or strike and a driving-update counterfactual. It supports paired saved
-flip investigations, [Blind Replay Review](docs/wind-tunnel.md#review-a-saved-flip-blind)
-and [Blind Replay Study](docs/wind-tunnel.md#blind-replay-study). The study
-scores a complete set of calls against an always-holds baseline and can compare
-two saved ES or NQ studies with independent reveals and one receipt. A
-[saved decision brief](docs/wind-tunnel.md#saved-es-or-nq-decision-brief) freezes
-the gamma wall and its drivers before the operator calls the 30-minute price test.
-Across saved sessions from either ES or NQ, a fixed Watch budget lets an operator compare levels
-chosen by distance alone with levels chosen after seeing contract evidence. The
-scorecard records which swaps gained or lost an observed test and which had
-insufficient coverage. Both scorecards can compare two saved sets from the same
-market or different markets with independent reads and one reproducible receipt.
-[Saved scorecard comparisons](docs/wind-tunnel.md#compare-two-saved-scorecard-sets).
+## Direction as of December 12, 2026
 
-Level Watchlist now supports one Watch per saved flip. Two sessions can be
-compared side by side with independent driver inspection, 30-minute reveals,
-and scores against closest. A single receipt binds both decisions to their
-original captures. [Level Watchlist session comparisons](docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
+**Find out when gamma deserves space on a trader's chart.** Start with
+self-directed ES traders who already mark levels, retain authorized history
+and review missed opportunities. The first product to test is a weekly
+Market Wind Tunnel review that shows the original choice, what changed it,
+which opportunity was given up and what happened to both levels. The trader
+should leave knowing what to investigate next, even when the simpler plan won.
 
-The [changelog](CHANGELOG.md) records the delivered scope. Participant observation of these workflows needs its own
-reviewed build and task record.
+The [December source review](docs/application-review.md) and
+[competitive analysis](docs/market-analysis.md) support a change in emphasis.
+The two-pass scorecard already measures swaps among gamma-selected cases.
+The missing comparison is with the trader's ordinary process **before any
+gamma information enters the decision**. A second missing comparison is with
+simply spending more time looking at the chart.
+
+| Horizon | Product decision | Evidence that earns the next investment |
+| --- | --- | --- |
+| Now · Phase 0 | Will a trader come back to review decisions, including passes? | Observe the existing workflow and a separate current-build task. Identify what users give up, how they bring data and why they return. |
+| Next · Phases 1 and 3 | Can one local review replace the weekly screenshot or spreadsheet ritual? | One authorized ES input, a repeatable review, original receipts reopened and the existing activation, replacement and retention gates. |
+| Evidence · Phase 4 | Does showing the additional information help under a predeclared rule? | Independent chart baseline, second-look control, unseen sessions, adequate coverage and uncertainty, including null and adverse results. |
+| Scale · Phases 5 and 6 | Is there a paid individual workflow or a stronger team or developer use case? | Conversion and support economics for the selected branch. Fund one [longer-term experiment](#big-bets) at a time. |
+
+[Market-fit experiments](#market-fit-experiments) define the next decisions.
+[Changelog](CHANGELOG.md) records merged scope through Level Watchlist
+comparisons. [Wind Tunnel](docs/wind-tunnel.md) owns behavior and receipt
+contracts. This plan changes priorities without changing release status,
+frozen protocols, provider readiness or authority to collect data.
 
 ## Current Work Order
 
-Defer broad feature expansion until the chosen research job has been observed
+Treat setup and product usefulness as separate questions. The October study
+measures setup and the original research workflow. Prepare the separate
+decision-review task in parallel so the older build never stands in for the
+new experience.
+
+Outside the approved 0.7–0.9 release sequence, defer broad feature expansion until the chosen research job has been observed
 with real users. Correctness regressions still interrupt product work. Permit
-bounded engineering that removes a concrete obstacle to testing that job. The
-shipped guided intake and current-build study preparation remove that testing
-obstacle; broader feature candidates still need their own owner decision.
+bounded engineering that removes a concrete obstacle to testing that job.
+The October kit is ready for its original study. The decision-review task
+still needs its own build and case set.
 
 Prepared protocols are ready to use, but preparation is not a passed gate.
 Preserve the exact repaired build and frozen September 20 materials identified
 through [Study Build](docs/study-build.md). The
 [October guided-intake cohort](docs/studies/guided-intake-2026-10-18.md) now
-identifies the exact source, wheel, runtime and materials for the current
+identifies the exact source, wheel, runtime and materials for that
 workflow. Use its separately identified
 [participant delivery](docs/studies/participant-delivery-2026-10-18.md) and
 [recruitment procedure](docs/study-recruitment.md) for the six observations.
@@ -69,14 +70,15 @@ results to imply that the newer experience was observed.
 
 | Order | Work | Why now | Completion evidence |
 | --- | --- | --- | --- |
-| 1 — Observe the current workflow | Run six observed offline task sessions on the new guided-intake study kit, including local session intake and the explicit checkpoint handoff | Tests cannot establish whether a non-developer understands or trusts the result | Unaided outcomes, timing, non-starts, intervention log, recurring job and reproduced trust defects |
+| 1a — Observe the frozen intake workflow | Run six observed offline task sessions on the October guided-intake study kit, including local session intake and the explicit checkpoint handoff | Tests cannot establish whether a non-developer understands or trusts the result | Unaided outcomes, timing, non-starts, intervention log, recurring job and reproduced trust defects |
+| 1b — Test weekly review | Freeze a separate ES decision task and build. Observe first and repeat use with unfamiliar cases | The original study predates the scorecards | Score unaided use, correct interpretation, voluntary return and named replacement separately from the October cohort |
 | 2 — Qualify user input and the offer | Test one rights-authorized historical/capture path, recruit design partners, compare concepts and obtain price/cost evidence | The research job and commercial path can be tested without recurring live operation | Phase 0 gates plus input lineage, quality limits, repeat use and a lawful historical research offer |
 | 3 — Choose the narrow beta | Enter the historical-research branch of Phase 3 when its gates pass; run live ES only under separately accepted authority | Historical research and a live cockpit have different operating obligations | Branch-specific activation, use, replacement, trust and product-path decision |
 
 Two tracks can progress alongside that order:
 
 - **Customer evidence — Phase 0:** use the frozen guided supplement in
-  [Product Validation](docs/product-validation.md) for the named current-build
+  [Product Validation](docs/product-validation.md) for the named October
   study while retaining the old materials;
   use comparable paper concepts, scorecard, rights questions and cost worksheet. Recruitment,
   interviews, commitments, and provider answers require real participants or
@@ -127,15 +129,12 @@ Evidence at one level does not promote the next.
 
 ## Strategic Choice
 
-The working lead hypothesis is a packaged **bring-your-own-data professional
-desktop** built around model provenance, dissent, replay, and evidence receipts.
-It is not yet a chosen commercial product. The strongest recurring-job
-hypothesis is: inspect what produced a structural read, identify assumptions
-that change it, and reproduce the explanation later. Native futures coverage,
-Black-76, scenario charts, APIs and receipts individually already have market
-substitutes. The MIT research kernel remains useful and open; a paid layer, if
-customer evidence supports one, sells a completed workflow, convenience,
-supported inputs, automation, integrations, governed storage and support.
+Test a **local, bring-your-own-data decision review** first. A trader keeps
+their chart and journal. Wind Tunnel supplies the missing record of what they
+passed over and why. ES is the first discovery population to keep the input
+and task consistent. Preserve saved NQ functionality and validate it separately.
+Keep the MIT research kernel useful. Test paid convenience in session setup,
+repeat review, preserved builds and support.
 
 The strongest alternative is a **hosted ES/NQ tactical cockpit** with simple
 levels, explanations, push alerts, and chart delivery. It has a clearer retail
@@ -145,6 +144,94 @@ live comparator pilot. Phase 3 is the authoritative product-path decision for
 the branch actually tested; an authorized historical-research beta can reach
 that decision without passing a live certification gate. It cannot establish
 that a live cockpit is supported or that an unrun alternative is inferior.
+
+## Market-fit experiments
+
+These are proposed tests as of December 12, 2026. Time boxes start when
+participants and appropriate inputs are available. They guide prioritization
+and leave the formal phase exits below intact. Freeze the protocol, build,
+case set, thresholds and exclusions before measurement. No results are assumed.
+
+### First 30 days of discovery
+
+1. **Find the existing habit.** Within the Phase 0 interviews, ask each trader
+   to reconstruct the last time two levels competed for attention. Identify
+   how they marked them, the evidence they ignored and the record they kept.
+   Include people who stopped using gamma. Collect no account or position data.
+   Run the six October intake observations under their original protocol.
+2. **Test the current experience separately.** Prepare a distinct source,
+   wheel, synthetic ES case set, answer key and task record. Observe six
+   decision-review users. Give each six unfamiliar captures and two Watches.
+   Have them lock choices, inspect drivers, keep or change their picks, reveal
+   and reopen the receipt. Include a tie and an unscored example in the
+   interpretation task. Record non-starts, help and incorrect explanations.
+3. **Offer a second set within seven days.** Count a return only when the
+   participant independently completes a fresh review without a facilitated
+   session. Record starts and completions separately. Synthetic cases test
+   usability. Only authorized personal inputs can demonstrate replacement.
+4. **Decide.** Proposed discovery screen: at least 4 of 6 complete unaided in
+   15 minutes after setup and correctly distinguish a visit from a hold or
+   profit, and at least 3 of 6 complete the optional second set. If setup
+   fails, fix the dominant obstacle and retest with a fresh cohort. If users
+   understand the score but do not return, pause dashboard work and test the
+   facilitator or developer job. Six people cannot validate predictive value.
+
+### Days 31–90 if discovery passes
+
+- **First product slice.** Assemble a single local “Review my week” flow from
+  the existing capture selector, scorecards, receipts and journal. Start with
+  a paper or manually assembled report. Show eligible days, exclusions,
+  unchanged picks, swaps gained/lost/tied/unknown, closest comparison and a
+  link to each replay. Reopening a receipt must never count as a new decision.
+  Automate only the step users repeatedly perform.
+- **Test one offer.** For a self-directed ES user, test $39 per month for
+  guided weekly review, local history, updates and setup support. This is a
+  price hypothesis in USD. The user supplies authorized data separately.
+  Record all-in cost, support minutes, explicit acceptance and refusals using
+  [Product Validation](docs/product-validation.md). Set cancellation, refund
+  and support terms before presenting it. No charge or launch is proposed
+  during discovery. If users want the review but the data bill blocks them,
+  test a permitted synthetic practice product with educators separately.
+- **Make the comparison credible.** Prototype the independent baseline below
+  with manual level entry and fixed cutoffs. Do not build a charting platform
+  or connect a broker for this experiment. Use the Phase 0 partner and rights
+  gates, Phase 1 setup evidence and Phase 3 four-week beta criteria for the
+  actual investment decision.
+
+### The comparison that matters
+
+Keep two questions separate. The existing two-pass scorecard tests disclosure
+of extra drivers for preselected gamma walls. The proposed study tests whether
+adding gamma to a normal chart improves the allocation of attention.
+
+1. Pick one time and market rule independently of flips. For example, freeze
+   ES at 7:00 a.m. Pacific after the opening 30 minutes on eligible regular
+   sessions. Use the session calendar, contract and information available at
+   that cutoff. Include no-flip days. Register missing or stale inputs.
+2. Before showing GEX levels or using them to select cases, lock the user's
+   own price-only candidates, one Watch and its rationale. The opening range,
+   prior-session high/low or a premarked pivot are examples. Keep the chart,
+   information cutoff, observation time and Watch budget fixed. For example,
+   a trader initially watches the opening-range high. A nearer gamma wall
+   then wins the Watch. A visit to that wall may simply reflect its shorter
+   distance, so keep the original level and distance comparison in view.
+3. Randomly assign unseen sessions within each user to an equal-time second
+   look with either the same chart alone or the chart plus gamma evidence.
+   Allow the original choice to stand. Hide dates and filenames where practical,
+   flag familiar cases and block overlapping sessions across training and test.
+   Score both choices against the same subsequent path. Use a separate
+   matched-candidate study if isolating explanations from new levels.
+4. Primary comparison: for each scorable pair, subtract the original Watch's
+   30-minute test indicator from the final Watch's indicator. Compare mean
+   changes between the gamma and chart-only groups. Retain unchanged picks
+   as zero when observable. Report all assigned cases, missingness by group,
+   distances, gains, losses and ties. Predeclare coverage floors, minimum useful
+   difference, sample size and uncertainty accounting for repeated users and
+   shared sessions. Suppress conclusions if coverage or precision fails.
+5. Keep nearest-level and distance-matched comparisons visible. Use a separate
+   protocol for reactions after touch, forecast calibration or execution.
+   If the result is flat or worse, show it. Test whether time saved or a
+   simpler process still sustains paid use. Never infer P&L from a visit.
 
 ## Priority And Gate Map
 
@@ -181,12 +268,13 @@ capabilities before adding parallel systems.
 
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
+| P1 | Make one weekly review repeatable | First test the manually assembled report. Reuse receipts and the journal, retain exclusions and prevent duplicate or familiar cases from inflating results |
+| P1 | Compare the trader’s own levels | Independent cutoff and chart-only plan, equal-time control, locked rationale and preserved unknowns. Require the observed job and Phase 4 gates for any empirical claim |
 | P1 | Qualify real-user session input | Bounded native captured-session intake is shipped; remaining gates are authorized real-user inputs, source/rights and quality qualification, and a user completing and repeating the named investigation; any additional format needs its own demand and contract decision |
 | P1 | Quote freshness and chain bootstrap | Captured health, pricing coverage and accepted-IV ages are shipped. Extend evidence to quote age/spreads and provider bootstrap only when those inputs and an explicit IV policy are available; do not infer quote freshness from an accepted IV timestamp |
-| P1 | Attribute multiple input changes | Extend the shipped one-update flip investigation to decompose how expiry, quantity, IV, time and price act together across a selected interval. Require a repeat research task and make interactions explicit |
+| P2 | Attribute multiple input changes | Extend the shipped one-update flip investigation to decompose how expiry, quantity, IV, time and price act together across a selected interval. Require a repeat research task and make interactions explicit |
 | P1 | Preserve and compare builds | Retain the executable environment for an old receipt; separately identify original-model reproduction and intentional current-model restatement; fail clearly if unavailable |
 | P1 | Contract/session conventions | Declare exercise style, expiry timezone, session/holiday rules, futures linkage and supported approximations; validate authoritative metadata independently |
-| P2 | Review investigations across days | Test repeated use of individual and paired blind reviews. Connect retained receipts to journal/corpus workflows when the observed task warrants it. Preserve null, failed-data and unresolved cases |
 | P2 | Skew and term-structure stresses | Require usable IV inputs and an explicit surface policy; distinguish observed and assumed regions before moving beyond uniform IV shifts |
 | P2 | Quality-aware alerts and one chart handoff | Require observed workflow demand and recurring live scope for live alerts; existing static TradingView export is not a new feature |
 | P2/P3 | Small SDK/read-only API, then MCP | Demonstrated developer job and versioned domain semantics; the internal Wind loopback service is a starting point, not a supported public API |
@@ -207,6 +295,8 @@ phase does not make the final product-path decision.
 
 ### Questions to answer
 
+- Which level did the trader stop watching the last time extra information
+  changed a plan? How did they later decide whether that change helped?
 - Does the strongest user want to interrogate and reproduce a structural model,
   or mainly want trusted ES/NQ levels delivered with minimal effort?
 - Will that user connect an existing provider account, or do they require data
@@ -231,6 +321,8 @@ rebuild its templates or concepts.
    delivery, using its synthetic ES/NQ inputs.
    Ask users to reach a trusted view, explain one level, compare models, save a
    receipt, and replay the session without developer help.
+   Run the [separate decision-review task](#first-30-days-of-discovery) on its
+   own identified build. Keep outcomes and denominators distinct.
 3. Test the prepared comparable-fidelity product concepts:
    - professional local instrument: Today, Explain, Compare, Replay, Review;
    - hosted tactical cockpit: current levels, simple explanation, alert, and
@@ -285,7 +377,7 @@ Current command and compatibility contracts live in [First Run](docs/first-run.m
 ### Remaining acceptance
 
 - Preserve both frozen [study builds](docs/study-build.md) and observe the
-  current starter, terminal and Wind workflow using the October cohort's
+  original starter, terminal and Wind workflow using the October cohort's
   exact build and frozen [Product Validation](docs/product-validation.md)
   scoring supplement. Record the actual participant environment, assistance, refusals
   and non-starts. Treat subsequent build changes as separately identified
@@ -596,11 +688,31 @@ Expansion is a sequence of separate gates, not a bundle:
 10. **Hosted delivery:** centralize derived or raw data only after written
     rights, privacy, support, reliability, and unit economics justify it.
 
+## Big bets
+
+These are options for discovery, ordered by proximity to the proposed job.
+Each has a low-cost way to disprove demand before investing in infrastructure.
+
+| Bet | What the user could do | Smallest test and reason to stop |
+| --- | --- | --- |
+| 1 · Blind indicator challenge | Put personal pivots, opening range, native gamma and an authorized mapped level into a common format. Choose a level before the source is named. Reveal which label changed the decision when the price stayed the same. | Use anonymous, manually entered levels on synthetic cases. Randomize label disclosure with honest source labels. Stop if users cannot act on the distinction. Keep source attribution separate from the chart-plus-GEX experiment. |
+| 2 · Personal counterexamples | Select a conviction such as “agreement makes a wall more useful.” Reopen similar past setups where it failed, alongside cases where it worked. See the full eligible denominator. | Hand-curate matched examples using only cutoff features. Ask users to specify what would change their rule and test it on unseen days. Stop if matching requires future information or users only want anecdotes. |
+| 3 · Replay a model change across my history | Compare the original calculation with a new build or IV policy at every retained cutoff. Show which levels move and which recorded choices lose their original rationale. | Recompute a small authorized set under two pinned builds. Keep the original untouched. Ask a researcher to resolve a real discrepancy. Stop if few decisions are sensitive or no review time is saved. Never invent a revised human choice. |
+| 4 · A shared blind session for a desk | A coach assigns identical cases. Everyone commits privately before the group sees where decisions diverged. Each participant can reproduce the case locally. | Use synthetic cases and a facilitator with a simple comparison sheet. Require a second independently scheduled session and a named buyer before building collaboration. Share licensed derivatives only with explicit rights. |
+| 5 · Cross-market replication network | Independent researchers run the same signed study locally on separately entitled datasets. Compare permitted aggregate results, including failures, without centralizing raw feeds. | Start with two operators reproducing one synthetic study. Require independent demand, reproducibility, privacy review and explicit output rights before a real pilot. Stop if results cannot be reconciled or legally shared. |
+
+The long-term ambition is to let someone test **any piece of market context**
+against the decisions they would otherwise make. Earn that extension with one
+credible ES comparison first. Further markets and integrations keep their
+Phase 6 prerequisites.
+
 ## Cross-Cutting Product Metrics
 
 | Dimension | Measure | Why it matters |
 | --- | --- | --- |
 | Activation | Time to first replay insight or user checkpoint; time to trusted live view, reported separately | Separates feature completion from user access |
+| Decision review | Unique users completing a fresh locked review and revisiting a prior decision in a week, divided by enrolled users that week | Separates repeat learning from reopening the same receipt |
+| Information value | Change in observed tests versus the equal-time control, with coverage, distances and uncertainty | Keeps descriptive choices distinct from usefulness and profitability |
 | Repeated value | Weekly completion of the chosen recurring job | A product needs habit or repeated workflow replacement |
 | Trust | Provenance/staleness defects, suppressed alerts, unresolved data incidents | One silent wrong state can destroy the core promise |
 | Research integrity | Reproducibility rate, corpus coverage, split violations, null-result retention | Measures whether the evidence moat is real |
@@ -650,6 +762,11 @@ to qualify the shipped native captured-session path and choose the next bounded
 engineering slice; neither the rest of the candidate list nor a commercial launch is
 implicitly authorized. Product selection remains in the applicable Phase 3
 branch.
+
+In parallel, prepare the [separate weekly decision task](#first-30-days-of-discovery).
+Keep the original build and study materials intact. The first deliverable is
+an observed comparison of the current workflow with the user's own review
+routine, including reasons to abandon the product.
 
 Separately, obtain owner approval for the prepared ES observation population
 and use [Live Population Preparation](docs/live-population-prep.md) to validate

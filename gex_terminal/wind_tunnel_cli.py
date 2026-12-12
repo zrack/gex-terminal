@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from contextlib import ExitStack
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,12 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="gex-terminal wind-tunnel",
                                      description="Explore bundled scenarios or an explicit frozen Terminal checkpoint in a local browser.")
     commands = result.add_subparsers(dest="command")
+    hub = commands.add_parser("workspace", help="Choose a research mode and saved sessions in one local browser workspace.")
+    hub.add_argument("--port", type=int, default=8765, help="Loopback port, 0 for automatic.")
+    hub.add_argument("--no-browser", action="store_true", help="Print the launch URL without opening a browser.")
+    hub.add_argument("--workspace", type=Path, default=Path("wind_tunnel_workspace"),
+                     help="Empty or existing hub folder for preferences and per-mode receipts.")
+    add_saved_capture_options(hub, "Register a completed {symbol} session in the picker. Repeat for additional sessions.")
     serve = commands.add_parser("serve", help="Open the local offline workbench (default command).")
     serve.add_argument("--port", type=int, default=8765, help="Loopback port; 0 selects a free port (default: 8765).")
     serve.add_argument("--no-browser", action="store_true", help="Print the local launch URL without opening a browser.")
@@ -167,6 +174,7 @@ async def serve(workspace: Path, *, port: int, no_browser: bool, checkpoint: Pat
                 specs = []
                 for index, (symbol, path) in enumerate(captures, start=1):
                     plan = await asyncio.to_thread(prepare_saved_workspace, path, symbol, directory / str(index))
+                    registered_digest(path, plan["capture_sha256"])
                     prepared = Path(plan["checkpoint_path"])
                     if checkpoint is None:
                         checkpoint = prepared
@@ -200,9 +208,34 @@ async def serve(workspace: Path, *, port: int, no_browser: bool, checkpoint: Pat
     return 0
 
 
+# A workspace child runs the regular CLI lifecycle without printing a second
+# capability or opening a browser on the server's behalf. Task-local binding
+# leaves independent server launches untouched.
+child_ready = ContextVar("wind_tunnel_child_ready", default=None)
+
+
+def registered_digest(path, observed):
+    """Pin lazy replays and reject changes during initial checkpoint preparation."""
+    binding = child_ready.get()
+    if binding is None:
+        return observed
+    expected = binding[1][path]
+    if observed is not None and observed != expected:
+        raise ReceiptError("The registered capture changed. Reopen the original session.")
+    return expected
+
+
 async def serve_window(workspace: Path, port: int, no_browser: bool, source: str, **options) -> None:
     runner, url = await start_server(workspace, port=port, **options)
+    await wait_for_window(runner, url, no_browser, source)
+
+
+async def wait_for_window(runner, url, no_browser, source):
     try:
+        binding = child_ready.get()
+        if binding is not None:
+            binding[0].set_result(url)
+            await asyncio.Event().wait()
         print("Wind Tunnel is running locally with " + source, flush=True)
         print(url, flush=True)
         print("Keep this terminal open. Press Ctrl+C to stop. Save receipts to preserve research.", flush=True)
@@ -255,7 +288,7 @@ async def serve_level_watchlists(args) -> int:
     with ExitStack() as resources:
         watchlists = {}
         for slot, (symbol, path), sequence, digest in zip(slots, captures, sequences, digests):
-            replay = SavedReplay(path, digest, symbol=symbol)
+            replay = SavedReplay(path, registered_digest(path, digest), symbol=symbol)
             resources.callback(replay.close)
             watchlists[slot] = LevelWatchlist(replay, sequence)
         source = f"two saved {symbols[0]} Level Watchlists." if same_market else f"a saved {' and '.join(symbols)} Level Watchlist."
@@ -287,7 +320,7 @@ async def serve_decision_brief(args) -> int:
     with ExitStack() as resources:
         decisions = {}
         for index, (symbol, path) in enumerate(captures):
-            replay = SavedReplay(path, digests[index], symbol=symbol)
+            replay = SavedReplay(path, registered_digest(path, digests[index]), symbol=symbol)
             resources.callback(replay.close)
             slot = SIDES[index] if same_market else symbol
             decisions[slot] = DecisionBrief(replay, sequences[index])
@@ -324,7 +357,7 @@ async def serve_blind_review(args) -> int:
     with ExitStack() as resources:
         reviews = {}
         for index, (symbol, path) in enumerate(captures):
-            replay = SavedReplay(path, digests[index], symbol=symbol)
+            replay = SavedReplay(path, registered_digest(path, digests[index]), symbol=symbol)
             resources.callback(replay.close)
             key = SIDES[index] if same_market else symbol
             reviews[key] = BlindReview(replay, sequence=args.flip_sequence if index == 0 else None)
@@ -406,6 +439,7 @@ async def saved_study_captures(captures: list[tuple[str, Path]], symbol: str, *,
             checksum = await asyncio.to_thread(saved_capture_digest, path)
         except (ValueError, OSError) as exc:
             raise ReceiptError(f"The saved {symbol} file for case {index} could not be read.") from exc
+        registered_digest(path, checksum)
         if checksum in inputs:
             raise ReceiptError(f"Choose distinct saved {symbol} captures for the study.")
         inputs[checksum] = path
@@ -495,6 +529,13 @@ async def serve_scorecards(args) -> int:
 
 
 async def run(args) -> int:
+    if args.command == "workspace":
+        from .wind_tunnel_workspace import start_workspace
+
+        captures = capture_inputs(args.saved_es_capture, args.saved_nq_capture)
+        runner, url = await start_workspace(args.workspace, captures, port=args.port)
+        await wait_for_window(runner, url, args.no_browser, "the unified research workspace.")
+        return 0
     if args.command == "serve":
         if args.comparison_flip_sequence is not None and not (args.decision_brief or args.level_watchlist):
             raise ReceiptError("--comparison-flip-sequence requires two saved decision briefs or Level Watchlists.")

@@ -7,12 +7,14 @@ import shutil
 import tempfile
 import unittest
 
+from gex_terminal import __version__
 from gex_terminal.config import GexConfig
 from gex_terminal.demo_lab import build_demo_lab, reproduce_demo_lab, verify_demo_lab
 from gex_terminal.demo_lab_receipt import file_sha256, stable_json_sha256
 from scripts.verify_prior_research import (
     EPHEMERAL_RUNTIME_FIELDS,
     EXPECTED_CURRENT_PROVIDER_SCORECARD,
+    EXPECTED_READER_VERSION,
     EXPECTED_PRIOR_PROVIDER_SCORECARD,
     PRIOR_NQ_PROFILE_SHA256,
     EXPECTED_PRICING_ASSUMPTIONS,
@@ -67,12 +69,24 @@ def _comparison_fixture(root):
     session["timeline"][0]["put_wall"] = None
     for name, payload in updated.items():
         _write(current, name, payload)
-    receipt["application"]["version"] = "0.6.0"
+    receipt["application"]["version"] = __version__
     _write(current, "review-receipt.json", receipt)
     return previous, current
 
 
 class PriorResearchDiffTests(unittest.TestCase):
+    def test_migration_exception_requires_the_exact_candidate_reader(self):
+        self.assertEqual(EXPECTED_READER_VERSION, __version__)
+        with tempfile.TemporaryDirectory() as directory:
+            previous, current = _comparison_fixture(Path(directory))
+            receipt = json.loads((current / "review-receipt.json").read_text())
+            for version in ("0.5.0", "0.6.0", "9.9.9"):
+                with self.subTest(version=version):
+                    receipt["application"]["version"] = version
+                    _write(current, "review-receipt.json", receipt)
+                    with self.assertRaisesRegex(AssertionError, "source/model identity changed"):
+                        verify_known_prior_output_changes(previous, current)
+
     def test_known_corrections_are_reviewed_without_claiming_exact_reproduction(self):
         with tempfile.TemporaryDirectory() as directory:
             previous, current = _comparison_fixture(Path(directory))
@@ -204,7 +218,7 @@ class PriorResearchReceiptTests(unittest.IsolatedAsyncioTestCase):
             source = base / "source"
             await build_demo_lab(_config(), source, replay_session_name="nq-research-loop",
                                  screenshot_width=140, screenshot_height=42)
-            for version in ("0.5.0", "0.6.0"):
+            for version in ("0.5.0", "0.6.0", __version__):
                 for field in ("pricing", "coverage"):
                     with self.subTest(version=version, field=field):
                         pack = base / (version + field)

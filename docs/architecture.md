@@ -34,6 +34,15 @@ The diagrams describe shipped source; roadmap items and product concepts are
 not deployed components. The [visual asset guide](../assets/README.md) records
 the source and purpose of the derived SVGs.
 
+## Workspace lifecycle
+
+The [workspace](workspace.md) runs in one Python process. A loopback coordinator
+registers capture digests, validates a selection and starts the existing mode
+handler in a task with its own origin, capability and session lifetime.
+The shared root keeps preferences and one receipt directory per mode. Root
+selection is explicit, and user paths never enter launch requests. Existing
+standalone commands keep their original storage. [ADR 004](decisions/ADR-004-research-workspace.md).
+
 ## C4 Views
 
 ### System Context

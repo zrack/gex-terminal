@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Research workspace · GEX / Wind Tunnel</title>
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script defer src="/static/workspace.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><b>GEX</b> <span>/</span> WIND TUNNEL</div>
+    <nav aria-label="Workspace">
+      <a href="#sources">Sessions</a>
+      <a href="#tools">Research</a>
+      <a href="#recent">History</a>
+    </nav>
+    <span class="local">Local · Offline</span>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="intro">
+    <div>
+      <h1>Research workspace</h1>
+      <p>Select your sessions, then open a tool in a separate local tab.</p>
+    </div>
+    <div class="actions"><button id="refresh" type="button">Refresh workspace</button><button id="close" type="button" disabled>End sessions</button></div>
+  </div>
+  <noscript>This local workspace requires JavaScript.</noscript>
+  <div class="notice" id="status" role="status" aria-live="polite">Loading local sessions…</div>
+  <div class="columns">
+    <section id="sources" aria-labelledby="source-title">
+      <div class="heading">
+        <h2 id="source-title">Session library</h2>
+        <button id="clear" type="button" class="link" disabled>Clear</button>
+      </div>
+      <div id="selection" class="muted" role="status"></div>
+      <div id="captures"></div>
+      <div id="help"></div>
+    </section>
+    <section id="tools" aria-labelledby="tool-title">
+      <div class="heading">
+        <h2 id="tool-title">Research tools</h2>
+        <span class="eyebrow" id="context"></span>
+      </div>
+      <div id="modes"></div>
+    </section>
+  </div>
+  <section id="recent" aria-labelledby="history-title">
+    <div class="heading">
+      <h2 id="history-title">Recent receipts</h2>
+      <span class="eyebrow">Pacific time</span>
+    </div>
+    <div id="history"></div>
+  </section>
+  <footer>Research only · Gamma exposure is a modeled proxy. A level test does not establish a trade outcome.</footer>
+</main>
+</body>
+</html>
