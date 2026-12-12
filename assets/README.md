@@ -203,3 +203,6 @@ days. Regenerate in an installed checkout with Google Chrome and the CI test
 dependency `playwright==1.55.0` using
 `python scripts/refresh_workspace_preview.py /tmp/new-workspace-previews`.
 The output directory must be new. No customer data is used.
+
+The 0.8 walkthrough adds `baseline-chart.png` and `baseline-review.png` and
+verifies the downloaded decision against its checksum.

@@ -9,8 +9,9 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 ## Release sequence
 
 [0.7.0 workspace](docs/work-packets/GEX-07-WORKSPACE.md) is the starting
-point. Next implement an independent chart-first plan in 0.8.0 and a persistent
-weekly decision ledger in 0.9.0. These engineering releases run alongside
+point. [0.8.0 personal baseline](docs/work-packets/GEX-08-BASELINE.md) supplies
+the independent chart task. Next connect these decisions to the 0.9.0 weekly
+review. These engineering releases run alongside
 customer discovery. They do not satisfy the separate research, customer,
 provider or commercial gates below.
 
@@ -26,9 +27,9 @@ should leave knowing what to investigate next, even when the simpler plan won.
 The [December source review](docs/application-review.md) and
 [competitive analysis](docs/market-analysis.md) support a change in emphasis.
 The two-pass scorecard already measures swaps among gamma-selected cases.
-The missing comparison is with the trader's ordinary process **before any
-gamma information enters the decision**. A second missing comparison is with
-simply spending more time looking at the chart.
+The independent baseline now permits a chart-first choice and a chart-only
+second look. Measure how people use both arms, control time spent and test
+the comparison on an independently selected population.
 
 | Horizon | Product decision | Evidence that earns the next investment |
 | --- | --- | --- |
@@ -192,8 +193,8 @@ case set, thresholds and exclusions before measurement. No results are assumed.
   and support terms before presenting it. No charge or launch is proposed
   during discovery. If users want the review but the data bill blocks them,
   test a permitted synthetic practice product with educators separately.
-- **Make the comparison credible.** Prototype the independent baseline below
-  with manual level entry and fixed cutoffs. Do not build a charting platform
+- **Make the comparison credible.** Evaluate the independent baseline below
+  with fixed cutoffs, registered rules and fresh sessions. Do not build a charting platform
   or connect a broker for this experiment. Use the Phase 0 partner and rights
   gates, Phase 1 setup evidence and Phase 3 four-week beta criteria for the
   actual investment decision.
@@ -269,7 +270,7 @@ capabilities before adding parallel systems.
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
 | P1 | Make one weekly review repeatable | First test the manually assembled report. Reuse receipts and the journal, retain exclusions and prevent duplicate or familiar cases from inflating results |
-| P1 | Compare the trader’s own levels | Independent cutoff and chart-only plan, equal-time control, locked rationale and preserved unknowns. Require the observed job and Phase 4 gates for any empirical claim |
+| P1 | Evaluate the independent baseline | Measure time per arm, prior exposure and outcomes on predeclared sessions. Require the observed job and Phase 4 gates for any empirical claim |
 | P1 | Qualify real-user session input | Bounded native captured-session intake is shipped; remaining gates are authorized real-user inputs, source/rights and quality qualification, and a user completing and repeating the named investigation; any additional format needs its own demand and contract decision |
 | P1 | Quote freshness and chain bootstrap | Captured health, pricing coverage and accepted-IV ages are shipped. Extend evidence to quote age/spreads and provider bootstrap only when those inputs and an explicit IV policy are available; do not infer quote freshness from an accepted IV timestamp |
 | P2 | Attribute multiple input changes | Extend the shipped one-update flip investigation to decompose how expiry, quantity, IV, time and price act together across a selected interval. Require a repeat research task and make interactions explicit |

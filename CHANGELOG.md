@@ -3,9 +3,19 @@
 All notable project changes should be recorded here so the README and roadmap
 can stay focused on current usage and future direction.
 
-The source/package version is `0.7.0`. Release tags identify verified merged
+The source/package version is `0.8.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
+
+## 0.8.0 — 2026-12-12 — Personal baseline
+
+- [Lock a personal Watch](docs/personal-baseline.md) on a price-only chart
+  at a Pacific cutoff selected independently of gamma. Use calculated price
+  references or a manually chosen level.
+- Reconsider with a chart-only or gamma-assisted second look. Preserve both
+  rationales, score the same half-hour path and keep incomplete cases unknown.
+- Reopen durable decisions and run `wind-tunnel verify-baseline` on their
+  original inputs. Existing flip review semantics remain separate.
 
 ## 0.7.0 — 2026-12-12 — Research workspace
 

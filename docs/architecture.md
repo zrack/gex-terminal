@@ -43,6 +43,14 @@ The shared root keeps preferences and one receipt directory per mode. Root
 selection is explicit, and user paths never enter launch requests. Existing
 standalone commands keep their original storage. [ADR 004](decisions/ADR-004-research-workspace.md).
 
+### Personal baseline
+
+The hub also owns a [two-lock experiment](decisions/ADR-005-independent-baseline.md).
+A detached replay supplies a fixed price prefix. Price levels and the optional
+gamma disclosure are computed separately. The controller withholds the latter
+until a first choice and assignment are durable. Only the final lock permits
+scoring. Local JSON records are separate from older flip-based receipts.
+
 ## C4 Views
 
 ### System Context

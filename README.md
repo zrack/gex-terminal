@@ -20,6 +20,9 @@ After installing, run `gex-terminal wind-tunnel workspace`. Choose bundled
 practice or register your own completed ES and NQ captures. Switch tools
 without restarting the application. [Workspace guide](docs/workspace.md).
 
+Try [Personal baseline](docs/personal-baseline.md) to lock a chart-only Watch
+and compare it with a second decision over the next 30 recorded minutes.
+
 ## Two Components, One Installation
 
 | Component | What you do | What you see |
@@ -295,7 +298,7 @@ advanced traders who want an inspectable local workflow. See
 
 ## Current Status
 
-Version **0.7.0 — Research workspace** is a research alpha. The current source
+Version **0.8.0 — Personal baseline** is a research alpha. The current source
 supports saved ES and NQ flip investigations, blind reviews, studies and decision
 briefs. On either market, the Watch/Pass scorecards measure which 30-minute
 wall tests you caught and what changed after you saw the GEX evidence.

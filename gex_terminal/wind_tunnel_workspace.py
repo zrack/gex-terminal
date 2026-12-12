@@ -181,6 +181,8 @@ def create_workspace_app(workspace, catalog, *, origin):
         app.router.add_get("/api/workspace", summary)
         for route in ("launch", "preferences", "close"):
             app.router.add_post("/api/" + route, update)
+        from .personal_baseline import add_routes
+        add_routes(app, history, catalog)
         app.on_cleanup.append(cleanup)
     except BaseException:
         history.close()

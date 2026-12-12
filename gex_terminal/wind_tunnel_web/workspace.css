@@ -104,3 +104,57 @@ code {color: #c9d9ee; font: 12px var(--mono)}
   .heading {margin-bottom: 9px}
 }
 #history .warning {color: var(--amber); font-weight: 550}
+
+/* Personal baseline shares the workspace selection without opening a tool tab. */
+#baseline {margin-top: 32px; border-top: 1px solid var(--line); padding-top: 22px; overflow-wrap: anywhere}
+#baseline .heading {margin-bottom: 7px}
+#baseline p {font-size: 14px}
+#baseline .fine {font-size: 12px; margin-top: 10px; line-height: 1.6}
+#baseline a {font-size: 13px; white-space: nowrap}
+#baseline input, #baseline textarea {display: block; margin-top: 5px; background: #08131e; color: var(--text); font: 14px/1.45 var(--mono); border: 1px solid #395169; border-radius: 5px; padding: 9px; width: 100%; min-width: 0}
+#baseline textarea {font-family: inherit; resize: vertical; min-height: 68px}
+#baseline textarea:focus-visible {outline: 2px solid var(--amber); outline-offset: 3px}
+#baseline label {font-size: 13px; font-weight: 550; display: block; color: #c7d7e9}
+#baseline .primary {background: var(--cyan); border-color: var(--cyan); color: #04141c; font-weight: 680; min-height: 42px}
+#baseline .primary:hover:enabled {background: #8ee7f8}
+#baseline :disabled {opacity: .55}
+.base-start {display: grid; grid-template-columns: minmax(0,1fr) minmax(240px,280px) auto; gap: 16px; align-items: end; padding: 16px 18px; margin: 16px 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px}
+.base-start > div {align-self: center}
+#baseline-source {display: inline-block; font-size: 16px; margin: 4px 12px 0 0}
+#baseline-status:not(:empty) {margin: 12px 0; color: var(--cyan)}
+#baseline-status.error:not(:empty) {color: #ffacb3}
+.base-steps {display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 20px 0}
+.base-steps span {padding: 10px 2px; font: 13px/1.5 var(--mono); color: var(--muted)}
+.base-steps [aria-current=step] {color: var(--cyan); box-shadow: inset 0 -2px var(--cyan)}
+.base-grid {display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 32%); gap: 24px; align-items: start}
+.base-plot, .base-lock {min-width: 0}
+#baseline-asof {font-size: 14px}
+#baseline-spot {font: 600 15px var(--mono); color: var(--cyan)}
+#baseline-chart svg {display: block; width: 100%; height: 216px; font: 11px var(--mono)}
+#baseline-chart text {fill: var(--muted)}
+.choices {display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px}
+.choices button, .choices span {font: 12px/1.5 var(--mono); text-align: left; max-width: 100%; padding: 7px 10px}
+.choices span {background: #112437; border-radius: 5px}
+.choices b {color: var(--cyan)}
+.base-lock {padding: 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 7px}
+.base-lock h3 {font-size: 18px; letter-spacing: -.35px}
+#baseline-original:not(:empty), #baseline-evidence:not(:empty) {border-top: 1px solid var(--line); padding-top: 9px; margin-top: 9px; font-size: 13px}
+#baseline-evidence .choices b, #baseline-original b {color: var(--amber)}
+#baseline-form > *, #baseline-download {margin-top: 12px}
+#baseline-lock, #baseline-download {width: 100%}
+#baseline-result p {padding: 9px 0; font-size: 13px; border-bottom: 1px solid var(--line)}
+#baseline-result strong {color: var(--cyan)}
+@media(max-width: 910px) {
+  .base-grid {grid-template-columns: minmax(0, 1fr); gap: 16px}
+  .base-start {grid-template-columns: minmax(0,1fr) auto}
+  .base-start > div {grid-column: 1/-1}
+}
+@media(max-width: 720px) {
+  nav {flex-wrap: wrap; gap: 4px 16px}
+  .base-start {grid-template-columns: minmax(0,1fr)}
+  .base-steps {gap: 9px; justify-content: space-between}
+  .base-steps span {font-size: 11px}
+}
+#baseline-missing {color: var(--muted)}
+#baseline-missing summary {cursor: pointer; color: #ddc898}
+#baseline-missing ul {padding-left: 20px}

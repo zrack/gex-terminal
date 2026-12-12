@@ -47,13 +47,13 @@ class History:
             self.close()
             raise
 
-    def _read(self, name):
+    def _read(self, name, *, limit=4096):
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
         with os.fdopen(fd, "rb") as stream:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise ReceiptError("Invalid workspace file.")
-            data = stream.read(4097)
-            if len(data) > 4096:
+            data = stream.read(limit + 1)
+            if len(data) > limit:
                 raise ReceiptError("Oversized workspace file.")
             return decode_json(data)
 
