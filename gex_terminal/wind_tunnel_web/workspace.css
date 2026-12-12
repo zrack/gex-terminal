@@ -158,3 +158,54 @@ code {color: #c9d9ee; font: 12px var(--mono)}
 #baseline-missing {color: var(--muted)}
 #baseline-missing summary {cursor: pointer; color: #ddc898}
 #baseline-missing ul {padding-left: 20px}
+
+/* Decisions and notes load only on request, after blind practice. */
+#ledger {border-top: 1px solid var(--line); margin-top: 30px; padding-top: 20px; font-size: 14px; overflow-wrap: anywhere}
+#ledger :disabled {opacity: .6}
+#ledger-open {font-weight: 650; color: var(--cyan)}
+#ledger-status:not(:empty), #ledger-warning:not(:empty), #baseline-archived:not([hidden]) {margin: 12px 0; padding: 9px 13px; border-left: 3px solid var(--cyan); background: var(--panel)}
+#ledger-status.error:not(:empty), #ledger-warning:not(:empty), #baseline-archived:not([hidden]) {border-color: var(--amber); color: #f2d394}
+.ledger-filters {display: grid; grid-template-columns: repeat(auto-fit, minmax(151px, 1fr)); margin: 16px 0; gap: 12px}
+#ledger label {font-size: 12px; font-weight: 550; color: #b7ccdf}
+.ledger-filters select {display: block; margin-top: 5px; padding: 9px 6px; width: 100%; font-size: 13px}
+#ledger-overview {background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 16px 18px}
+#ledger h3 {font-size: 16px}
+#ledger-caption[data-source="synthetic"] {color: var(--amber)}
+#ledger-metrics, #ledger-groups {display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin: 16px 0}
+#ledger-metrics span, #ledger-groups span {display: block; color: var(--muted); font-size: 13px}
+#ledger-metrics strong {display: block; font: 600 clamp(18px,2vw,26px)/1.5 var(--mono)}
+#ledger-metrics progress {display: block; width: 100%; height: 6px; accent-color: var(--cyan); margin: 4px 0 0}
+#ledger-groups {grid-template-columns: repeat(2, minmax(0,1fr)); border-top: 1px solid var(--line); padding-top: 13px}
+#ledger-groups b {color: var(--cyan)}
+#ledger-groups b, #ledger-groups span {margin: 2px 0}
+#ledger-coverage {color: var(--text); font: 13px/1.6 var(--mono)}
+.ledger-fine {font-size: 12px; color: var(--muted); line-height: 1.6; margin: 10px 0}
+#ledger-rows {max-height: 420px; overflow-y: auto; margin: 18px 0}
+.ledger-row {border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.25fr 1.1fr .85fr auto; align-items: center; gap: 8px; padding: 12px 2px}
+.ledger-row small {display: block; color: var(--muted); margin-top: 3px}
+.ledger-row .gain {color: var(--cyan)}
+.ledger-row .loss {color: #ffa0a4}
+.ledger-row .duplicate {color: var(--amber)}
+.ledger-row button {padding: 6px 10px; font-size: 13px}
+#ledger-journal {border-left: 3px solid var(--cyan); padding: 16px; background: var(--panel); margin: 12px 0 18px}
+#ledger-notes {padding: 0; list-style: none}
+#ledger-notes li {margin: 12px 0}
+#ledger-notes time {display: block; font: 12px/1.6 var(--mono); color: var(--muted)}
+#ledger-note-form > div {display: flex; gap: 10px; margin-top: 6px}
+#ledger-note {flex: 1; min-width: 0; background: var(--panel); border: 1px solid #395169; padding: 9px; border-radius: 5px}
+@media(max-width: 845px) {
+  .bar {flex-wrap: wrap; padding: 12px 0; gap: 9px}
+  nav {width: 100%; order: 3; gap: 6px 14px; flex-wrap: wrap}
+  #ledger-metrics, .ledger-row {grid-template-columns: repeat(2, minmax(0,1fr))}
+}
+@media(max-width: 520px) {
+  #ledger-groups, .ledger-row {grid-template-columns: minmax(0,1fr)}
+  .ledger-filters {grid-template-columns: repeat(2, minmax(0,1fr))}
+  #ledger-note-form > div {flex-direction: column}
+}
+@media print {
+  :root {color-scheme: light; --text: #000; --muted: #333; --panel: white; --line: #999; --cyan: #15556d; --amber: #704410; background: white}
+  body:has(#ledger-panel:not([hidden])) :is(header,.skip,main > :not(#ledger),#ledger-help,#ledger-status,#ledger-rows,#ledger-journal,.actions,.ledger-filters) {display: none}
+  #ledger {margin: 0; border: 0}
+  #ledger-warning:not(:empty) {color: #704410}
+}

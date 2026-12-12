@@ -3,9 +3,20 @@
 All notable project changes should be recorded here so the README and roadmap
 can stay focused on current usage and future direction.
 
-The source/package version is `0.8.0`. Release tags identify verified merged
+The source/package version is `0.9.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
+
+## 0.9.0 — 2026-12-12 — Decision ledger
+
+- [Review completed personal decisions](docs/decision-ledger.md) across weeks
+  and months. Compare chart-only and gamma-assisted second looks. Separate
+  synthetic practice, repeats, pending choices and unknown outcomes.
+- Reopen 0.8 receipts in place and append private notes. Export completed
+  decisions and notes with `wind-tunnel ledger` and recover them in a new
+  workspace with `wind-tunnel restore-ledger`.
+- Validate stored chart and observation consistency, withhold incomplete net
+  counts and release open case slots after incompatible resume attempts.
 
 ## 0.8.0 — 2026-12-12 — Personal baseline
 

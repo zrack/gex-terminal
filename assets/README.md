@@ -206,3 +206,7 @@ The output directory must be new. No customer data is used.
 
 The 0.8 walkthrough adds `baseline-chart.png` and `baseline-review.png` and
 verifies the downloaded decision against its checksum.
+
+The 0.9 walkthrough adds `ledger.png` after a synthetic weekly review and
+journal reload. It checks filtering, archive recovery, and the original
+receipt opened from the ledger. All images are regenerated on each CI run.

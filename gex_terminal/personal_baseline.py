@@ -91,8 +91,11 @@ def read_lock(history, name):
     return row["data"]
 
 
-def commit(history, name, value):
+def commit(history, key, stage, value):
     """First writer wins across tabs and processes. Identical retries are safe."""
+    from .decision_ledger import check_capacity
+    check_capacity(history, key)
+    name = f"{stage}-{key}.json"
     try:
         history._write(name, {"data": value, "sha256": digest([name, value])}, create=True)
     except FileExistsError:
@@ -111,6 +114,8 @@ def record_name(key):
 
 
 def validate_record(record):
+    if not isinstance(record, dict) or not isinstance(record.get("chart"), dict):
+        raise ReceiptError("Missing decision or chart.")
     fields = {"id", "schema", "capture_sha256", "chart", "calculation", "rule", "arm",
               "first", "final", "outcome", "sha256"}
     if record.get("arm") == "gamma":
@@ -180,6 +185,8 @@ class Baselines:
         try:
             if record_name(key) in os.listdir(self.history.fd):
                 return self.revealed(load_record(self.history, key))
+            from .decision_ledger import check_capacity
+            check_capacity(self.history, key)
             if key not in self.open:
                 if len(self.open) >= MAX_OPEN:
                     raise ReceiptError("Complete a review before opening more cases.")
@@ -190,6 +197,10 @@ class Baselines:
                 return await self.submit("final", {"id": key, "price": locked["price"],
                                                    "rationale": locked["rationale"]})
             return self.status(key)
+        except BaseException:
+            if self.open.get(key) is model:
+                del self.open[key]
+            raise
         finally:
             if self.open.get(key) is not model:
                 model.close()
@@ -225,7 +236,7 @@ class Baselines:
         model = self.open[key]
         state = self.status(key)
         if action == "first":
-            first = commit(self.history, f"first-{key}.json", {
+            first = commit(self.history, key, "first", {
                 "choice": {**choice, "locked_at": choice_time()}, "arm": secrets.choice(("chart", "gamma")),
                 "calculation": digest(identity()), "chart": digest(model.chart)})
             if any(first["choice"][field] != val for field, val in choice.items()):
@@ -233,7 +244,7 @@ class Baselines:
             return self.status(key)
         if state["stage"] != "second":
             raise ReceiptError("Lock your chart-only plan first.")
-        final = commit(self.history, f"final-{key}.json", {
+        final = commit(self.history, key, "final", {
             "choice": {**choice, "locked_at": choice_time()}, "first": digest(state["first"])})
         if final["first"] != digest(state["first"]):
             raise ReceiptError("The second Watch belongs to a different first choice.")
@@ -249,6 +260,8 @@ class Baselines:
         validate_record(record)
         if len(canonical_bytes(record)) > 2**20:
             raise ReceiptError("Review is too large to preserve.")
+        from .decision_ledger import check_capacity
+        check_capacity(self.history, key, bytes_needed=len(canonical_bytes(record)))
         try:
             self.history._write(filename, record, create=True)
         except FileExistsError:

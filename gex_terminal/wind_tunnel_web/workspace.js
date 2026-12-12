@@ -59,6 +59,7 @@
 
   function update() {
     updateBaseline();
+    ledgerControls();
     const count = selected.length;
     const markets = new Set(captures.filter(c => selected.includes(c.id)).map(c => c.symbol));
     $('#selection').textContent = count ? count + ' of ' + captures.length + ' selected' : 'Bundled examples selected';
@@ -228,6 +229,8 @@
   function resetReview() {
     review = null;
     base.dataset.stage = 'idle';
+    delete base.dataset.recordId;
+    $('#baseline-archived').hidden = true;
     $('#baseline-review').hidden = true;
     $('#baseline-result').hidden = true;
     field.value = reason.value = '';
@@ -339,6 +342,8 @@
     const {chart, stage, first, final, arm, evidence, outcome} = data;
     const revealed = stage === 'revealed';
     review = data;
+    $('#baseline-archived').hidden = true;
+    base.dataset.recordId = data.id;
     $('#baseline-review').hidden = false;
     for (const step of base.querySelectorAll('[data-step]')) {
       if (step.dataset.step === stage) step.setAttribute('aria-current', 'step');
@@ -400,12 +405,13 @@
       } catch (error) { baselineNotice(error.message, true); }
     });
   }
-  cutoff.addEventListener('input', resetReview);
+  cutoff.addEventListener('input', () => { resetReview(); ledgerControls(); });
   field.addEventListener('input', drawChart);
   reason.addEventListener('input', () => reason.setCustomValidity(''));
   if (window.ResizeObserver) new ResizeObserver(drawChart).observe(plot);
   $('#baseline-start').addEventListener('click', () => {
     if (!cutoff.reportValidity()) return;
+    hideLedger();
     submitBaseline('start', {capture: selected[0] || null, cutoff: cutoff.value});
   });
   $('#baseline-form').addEventListener('submit', event => {
@@ -424,13 +430,267 @@
     if (review?.stage !== 'revealed') return;
     try {
       const bytes = await api('baseline/receipt/' + encodeURIComponent(review.id), undefined, true);
-      const link = node('a');
-      link.href = URL.createObjectURL(bytes);
-      link.download = 'baseline-' + review.id + '.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      download(bytes, 'baseline-' + review.id + '.json');
       baselineNotice('Decision record downloaded. Keep your original capture to reproduce it.');
     } catch (error) { baselineNotice(error.message, true); }
+  }));
+
+  function download(bytes, name) {
+    const link = node('a');
+    link.href = URL.createObjectURL(bytes);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+
+  const ledger = $('#ledger');
+  const ledgerPanel = $('#ledger-panel');
+  const sourceFilter = $('#ledger-source');
+  const period = $('#ledger-period');
+  const range = $('#ledger-range');
+  let decisions = [], journal = null, incomplete = false;
+
+  function ledgerNotice(message, error = false) {
+    $('#ledger-status').textContent = message;
+    $('#ledger-status').classList.toggle('error', error);
+    if (error) $('#ledger-status').scrollIntoView({block: 'nearest'});
+  }
+  function ledgerControls() {
+    const blind = review && review.stage !== 'revealed';
+    $('#ledger-open').disabled = busy || !buttons.size || Boolean(blind);
+    $('#ledger-open').textContent = ledgerPanel.hidden ? 'Review decisions' : 'Refresh decisions';
+    $('#ledger-help').textContent = blind ? 'Finish your active baseline before opening prior decisions.' :
+      'Open completed baseline decisions after practice. The dashboard reveals earlier outcomes.';
+    $('#ledger-close').hidden = ledgerPanel.hidden;
+    for (const input of ledger.querySelectorAll('#ledger-close, #ledger-panel button, select, input')) {
+      input.disabled = busy;
+    }
+  }
+  function hideJournal() {
+    journal = null;
+    $('#ledger-journal').hidden = true;
+    $('#ledger-note').value = '';
+    $('#ledger-notes').replaceChildren();
+  }
+  function hideLedger() {
+    hideJournal();
+    decisions = [];
+    ledgerPanel.hidden = true;
+    $('#ledger-rows').replaceChildren();
+    ledgerNotice('');
+    ledgerControls();
+  }
+
+  function periodKey(day) {
+    if (period.value === 'month') return day.slice(0, 7);
+    // Use UTC only for date arithmetic on the already assigned Pacific session day.
+    const date = new Date(day + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+    return date.toISOString().slice(0, 10);
+  }
+  function condition(row) {
+    if (row.delta === null) return 'unknown';
+    if (row.first === row.final) return 'unchanged';
+    return row.delta > 0 ? 'gain' : row.delta < 0 ? 'loss' : 'tie';
+  }
+  function timeBucket(row) {
+    const pt = shortTime.format(new Date(row.cutoff));
+    return pt < '06:30' ? 'early' : pt < '09:00' ? 'open' : pt < '13:00' ? 'mid' : 'late';
+  }
+  function matchesFilters(row) {
+    const market = $('#ledger-market').value;
+    const time = $('#ledger-time').value;
+    const arm = $('#ledger-arm').value;
+    const result = $('#ledger-condition').value;
+    return (period.value === 'all' || periodKey(row.session_day) === range.value)
+      && (market === 'all' || market === row.symbol)
+      && (time === 'all' || time === timeBucket(row))
+      && (arm === 'all' || arm === row.arm || (arm === 'available' && row.gamma_available === true)
+        || (arm === 'missing' && row.gamma_available === false))
+      && (result === 'all' || condition(row) === result || (result === 'changed' && row.first !== row.final));
+  }
+
+  function counts(rows) {
+    const scored = rows.filter(row => row.delta !== null);
+    const tally = key => rows.filter(row => condition(row) === key).length;
+    return {
+      total: rows.length, paired: scored.length,
+      first: scored.filter(row => row.first_actual === 'tests').length,
+      final: scored.filter(row => row.final_actual === 'tests').length,
+      net: scored.reduce((sum, row) => sum + row.delta, 0),
+      gains: tally('gain'), losses: tally('loss'), ties: tally('tie'),
+      unchanged: tally('unchanged'), unknown: tally('unknown'),
+    };
+  }
+  function netLabel(values) {
+    if (incomplete || values.unknown || !values.paired) return '—';
+    return values.net > 0 ? '+' + values.net : String(values.net);
+  }
+  function metric(label, value, denominator) {
+    const item = node('div');
+    item.append(node('span', label), node('strong', denominator ? value + ' / ' + denominator : value));
+    if (denominator) {
+      const bar = node('progress');
+      bar.max = denominator;
+      bar.value = value;
+      bar.setAttribute('aria-label', label);
+      item.append(bar);
+    }
+    return item;
+  }
+  function groupSummary(rows, arm) {
+    const group = rows.filter(row => row.arm === arm);
+    const values = counts(group);
+    const block = node('div');
+    block.append(node('b', arm === 'gamma' ? 'Gamma assigned' : 'Chart only'));
+    const availability = arm === 'gamma' ? ' · ' + group.filter(r => r.gamma_available).length + ' with levels' : '';
+    block.append(node('span', values.paired + ' of ' + values.total + ' paired' + availability));
+    if (values.paired) {
+      block.append(node('span', 'First ' + values.first + ' → final ' + values.final + ' · Net ' + netLabel(values)));
+    }
+    return block;
+  }
+  function showTotals(rows) {
+    const included = rows.filter(row => !row.duplicate);
+    const totals = counts(included);
+    const caption = $('#ledger-caption');
+    caption.dataset.source = sourceFilter.value;
+    const filters = [...ledger.querySelectorAll('.ledger-filters select')].filter(el =>
+      el !== sourceFilter && el !== period && (el !== range || period.value !== 'all') && el.value !== 'all');
+    const summary = filters.map(el => el.selectedOptions[0]?.textContent).filter(Boolean);
+    caption.textContent = [sourceFilter.value === 'synthetic' ? 'Synthetic practice only' : 'Saved captures only',
+      ...(summary.length ? summary : ['All decisions']), 'Pacific time'].join(' · ');
+    $('#ledger-metrics').replaceChildren(
+      metric('Distinct sessions', totals.total),
+      metric('First tests / paired', totals.paired ? totals.first : '—', totals.paired),
+      metric('Final tests / paired', totals.paired ? totals.final : '—', totals.paired),
+      metric('Net tests', netLabel(totals)));
+    $('#ledger-groups').replaceChildren(groupSummary(included, 'chart'), groupSummary(included, 'gamma'));
+    $('#ledger-coverage').textContent = [totals.gains + ' gained', totals.losses + ' lost',
+      totals.ties + ' tied', totals.unchanged + ' unchanged', totals.unknown + ' unknown',
+      (rows.length - totals.total) + ' repeat sessions excluded'].join(' · ');
+  }
+
+  function showJournal(row) {
+    journal = row;
+    $('#ledger-journal').hidden = false;
+    $('#ledger-journal-title').textContent = 'Journal · ' + row.symbol + ' · ' + clock.format(new Date(row.cutoff)) + ' PT';
+    $('#ledger-notes').replaceChildren(...row.notes.map(note => {
+      const entry = node('li');
+      entry.append(node('time', clock.format(new Date(note.at)) + ' PT'), note.text);
+      return entry;
+    }));
+    $('#ledger-note').value = '';
+    $('#ledger-note').focus();
+  }
+  function ledgerTask(task) {
+    return perform(async () => {
+      ledgerNotice('');
+      try { await task(); }
+      catch (error) { ledgerNotice(error.message, true); }
+    });
+  }
+  function openRecord(row) {
+    return ledgerTask(async () => {
+      const record = await api('baseline/receipt/' + encodeURIComponent(row.id));
+      if (record.id !== row.id || record.sha256 !== row.sha256) throw new Error('Record changed. Refresh decisions before opening it.');
+      renderBaseline({...record, stage: 'revealed'});
+      const label = $('#baseline-archived');
+      label.hidden = false;
+      label.textContent = 'Archived decision · v' + row.version + ' · ' + (row.synthetic ? 'Synthetic' : 'Saved') +
+        ' · ' + row.contract + ' · Capture ' + record.capture_sha256.slice(0, 12) +
+        '. The session selector above applies only to a new review. ';
+      const back = node('a', 'Back to ledger');
+      back.href = '#ledger';
+      label.append(back);
+      label.scrollIntoView({block: 'start'});
+    });
+  }
+  function renderDecision(row) {
+    const item = node('div', null, 'ledger-row');
+    item.dataset.key = row.id;
+    const session = node('div', row.symbol + ' · ' + clock.format(new Date(row.cutoff)) + ' PT');
+    session.append(node('small', row.contract + ' · v' + row.version + ' · ' + row.id.slice(0, 8)));
+    if (row.duplicate) session.append(node('small', 'Repeat session · excluded', 'duplicate'));
+    const choices = node('div', price(row.first) + ' → ' + price(row.final));
+    choices.append(node('small', row.arm === 'chart' ? 'Chart only' :
+      row.gamma_available ? 'Gamma with levels' : 'Gamma without levels'));
+    const status = condition(row);
+    const labels = {gain: 'Gained a test', loss: 'Lost a test', tie: 'Tied', unchanged: 'Unchanged', unknown: 'Unknown'};
+    const verdict = node('div', labels[status], status);
+    const closest = row.closest_actual === 'tests' ? 'tested' : row.closest_actual === 'no_test' ? 'no test' : 'unknown';
+    verdict.append(node('small', 'Closest · ' + closest));
+    const actions = node('div', null, 'actions');
+    const inspect = node('button', 'Review', 'review');
+    inspect.addEventListener('click', () => openRecord(row));
+    const notes = node('button', 'Journal (' + row.notes.length + ')', 'journal');
+    notes.addEventListener('click', () => showJournal(row));
+    actions.append(inspect, notes);
+    item.append(session, choices, verdict, actions);
+    return item;
+  }
+
+  function showLedger(resetRange) {
+    hideJournal();
+    const sourceRows = decisions.filter(row => row.synthetic === (sourceFilter.value === 'synthetic'));
+    $('#ledger-range-label').hidden = period.value === 'all';
+    if (resetRange && period.value !== 'all') {
+      const keys = [...new Set(sourceRows.map(row => periodKey(row.session_day)))].sort().reverse();
+      range.replaceChildren(...keys.map(key => {
+        const option = node('option', period.value === 'week' ? 'Week of ' + key : key);
+        option.value = key;
+        return option;
+      }));
+    }
+    const rows = sourceRows.filter(matchesFilters);
+    showTotals(rows);
+    const list = $('#ledger-rows');
+    list.replaceChildren(...rows.map(renderDecision));
+    if (!rows.length) list.append(node('p', 'No completed decisions match these filters. Try another source or date.'));
+  }
+
+  sourceFilter.value = 'saved';
+  ledger.querySelector('.ledger-filters').addEventListener('change', event => {
+    ledgerNotice('');
+    showLedger(event.target === period || event.target === sourceFilter);
+  });
+  $('#ledger-close').addEventListener('click', hideLedger);
+  $('#ledger-open').addEventListener('click', () => ledgerTask(async () => {
+    const previous = range.value;
+    hideLedger();
+    ledgerNotice('Checking decision records…');
+    const data = await api('ledger');
+    decisions = data.rows;
+    incomplete = Boolean(data.invalid);
+    $('#ledger-warning').textContent = [
+      data.pending ? data.pending + ' unfinished reviews' : '',
+      data.invalid ? data.invalid + ' invalid items excluded. History is incomplete.' : '',
+    ].filter(Boolean).join(' · ');
+    showLedger(true);
+    if (period.value !== 'all' && [...range.options].some(option => option.value === previous)) {
+      range.value = previous;
+      showLedger(false);
+    }
+    ledgerPanel.hidden = false;
+    ledgerNotice('');
+  }));
+  $('#ledger-note-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!journal) return;
+    ledgerTask(async () => {
+      const row = journal;
+      const note = await api('ledger/note', {id: row.id, text: $('#ledger-note').value.trim()});
+      row.notes.push(note);
+      const line = [...$('#ledger-rows').children].find(item => item.dataset.key === row.id);
+      if (line) line.querySelector('.journal').textContent = 'Journal (' + row.notes.length + ')';
+      showJournal(row);
+      ledgerNotice('Note saved locally.');
+    });
+  });
+  $('#ledger-print').addEventListener('click', () => window.print());
+  $('#ledger-export').addEventListener('click', () => ledgerTask(async () => {
+    download(await api('ledger/export', undefined, true), 'decision-ledger.json');
+    ledgerNotice('Full private export downloaded. Protect records and notes according to your data permissions.');
   }));
 
   function refresh() {

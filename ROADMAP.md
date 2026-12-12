@@ -10,9 +10,10 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 
 [0.7.0 workspace](docs/work-packets/GEX-07-WORKSPACE.md) is the starting
 point. [0.8.0 personal baseline](docs/work-packets/GEX-08-BASELINE.md) supplies
-the independent chart task. Next connect these decisions to the 0.9.0 weekly
-review. These engineering releases run alongside
-customer discovery. They do not satisfy the separate research, customer,
+the independent chart task. [0.9.0 decision ledger](docs/work-packets/GEX-09-LEDGER.md)
+connects the choices to a local weekly review. Next observe whether traders
+complete a second review unaided and retire a named manual step. These
+engineering releases run alongside customer discovery. They do not satisfy the separate research, customer,
 provider or commercial gates below.
 
 ## Direction as of December 12, 2026
@@ -162,9 +163,10 @@ case set, thresholds and exclusions before measurement. No results are assumed.
    Run the six October intake observations under their original protocol.
 2. **Test the current experience separately.** Prepare a distinct source,
    wheel, synthetic ES case set, answer key and task record. Observe six
-   decision-review users. Give each six unfamiliar captures and two Watches.
-   Have them lock choices, inspect drivers, keep or change their picks, reveal
-   and reopen the receipt. Include a tie and an unscored example in the
+   decision-review users. Give each six unfamiliar sessions on distinct
+   days. Ask for one Watch, then a second locked choice for each session.
+   Have them open the ledger, explain a lost or gained test, annotate the
+   decision and reopen the original receipt. Include a tie and an unscored example in the
    interpretation task. Record non-starts, help and incorrect explanations.
 3. **Offer a second set within seven days.** Count a return only when the
    participant independently completes a fresh review without a facilitated
@@ -179,12 +181,11 @@ case set, thresholds and exclusions before measurement. No results are assumed.
 
 ### Days 31–90 if discovery passes
 
-- **First product slice.** Assemble a single local “Review my week” flow from
-  the existing capture selector, scorecards, receipts and journal. Start with
-  a paper or manually assembled report. Show eligible days, exclusions,
-  unchanged picks, swaps gained/lost/tied/unknown, closest comparison and a
-  link to each replay. Reopening a receipt must never count as a new decision.
-  Automate only the step users repeatedly perform.
+- **Observe the weekly review.** Compare the 0.9 dashboard with each
+  participant's existing journal or screenshot routine. Record time to find
+  the original rationale, correctly identify an exclusion, and name one
+  change to investigate. Preserve abandonment and manual workarounds.
+  Automate only a remaining step users repeatedly perform.
 - **Test one offer.** For a self-directed ES user, test $39 per month for
   guided weekly review, local history, updates and setup support. This is a
   price hypothesis in USD. The user supplies authorized data separately.
@@ -269,7 +270,7 @@ capabilities before adding parallel systems.
 
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
-| P1 | Make one weekly review repeatable | First test the manually assembled report. Reuse receipts and the journal, retain exclusions and prevent duplicate or familiar cases from inflating results |
+| P1 | Make one weekly review repeatable | Observe a second unaided dashboard review on fresh sessions. Require correct interpretation of repeat exclusions and evidence of a named workflow replaced |
 | P1 | Evaluate the independent baseline | Measure time per arm, prior exposure and outcomes on predeclared sessions. Require the observed job and Phase 4 gates for any empirical claim |
 | P1 | Qualify real-user session input | Bounded native captured-session intake is shipped; remaining gates are authorized real-user inputs, source/rights and quality qualification, and a user completing and repeating the named investigation; any additional format needs its own demand and contract decision |
 | P1 | Quote freshness and chain bootstrap | Captured health, pricing coverage and accepted-IV ages are shipped. Extend evidence to quote age/spreads and provider bootstrap only when those inputs and an explicit IV policy are available; do not infer quote freshness from an accepted IV timestamp |
