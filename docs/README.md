@@ -28,6 +28,7 @@ screenshots and diagram provenance are indexed in [Visual Assets](../assets/READ
 | Recruitment and scheduling | [Study Recruitment](study-recruitment.md) | Blank sources, participant-only delivery, consent choices and private organizer workflow |
 | Dated participant delivery | [October 18 delivery amendment](studies/participant-delivery-2026-10-18.md) | Exact participant/organizer archive identities and packaging evidence; no observed outcomes |
 | Install and first use | [First Run](first-run.md) | Reviewed wheel setup, Terminal/Wind Tunnel/Both starter, guided journey and package lifecycle |
+| Research workspace | [Workspace guide](workspace.md) | One launch, saved sessions and recent decisions |
 | Market Wind Tunnel | [Wind Tunnel](wind-tunnel.md) | Browser scenarios, frozen Terminal checkpoint handoff, sampled search and reproducible experiments |
 | Saved flip investigations | [Saved Session Flips](wind-tunnel.md#investigate-saved-session-flips) | Timeline markers, contract contributions, driving-update removal and paired investigations |
 | Blind Replay Review | [Blind Replay Review](wind-tunnel.md#review-a-saved-flip-blind) | Committed reads, 30-minute outcomes, independent paired reviews and receipt reproduction |

@@ -3,18 +3,33 @@
 All notable project changes should be recorded here so the README and roadmap
 can stay focused on current usage and future direction.
 
-The source/package version is `0.6.0`. Release tags identify verified merged
+The source/package version is `0.7.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
-## Unreleased — Level Watchlist Session Comparisons
+## 0.7.0 — 2026-12-12 — Research workspace
+
+- Open [one local workspace](docs/workspace.md) for seven research tools.
+  Register completed captures once, select by digest and reuse active tools.
+- Persist selection preferences and read recent receipts across separate tool
+  stores. Preserve independent blind locks and private local origins.
+- Existing standalone commands remain available. Keep prior builds to
+  reproduce their version-bound Wind Tunnel receipts.
+
+### Included since 0.6.0
+
+<a id="unreleased--level-watchlist-session-comparisons"></a>
+
+### Level Watchlist Session Comparisons
 
 - Choose one wall at a saved ES or NQ flip, inspect its contract drivers, then lock the Watch to reveal 30-minute wall tests and score against closest.
 - Compare two distinct captures side by side, including two from the same market. Each Watch reveals independently. One receipt reproduces both decisions from the original captures in either order. [Walkthrough and screenshots](docs/wind-tunnel.md#compare-two-saved-flips-in-level-watchlist)
 
 <a id="unreleased--saved-nq-scorecards"></a>
 
-## Unreleased — Saved Scorecard Comparisons
+<a id="unreleased--saved-scorecard-comparisons"></a>
+
+### Saved Scorecard Comparisons
 
 - Compare two saved session sets in either scorecard, including ES/ES and NQ/NQ.
   Each set has its own blind reads, Watch budget and closest-wall baseline.
@@ -32,7 +47,9 @@ Release is claimed.
   budget and closest-wall baseline. Reopen one receipt to inspect each swap
   and its original 30-minute prices. [Saved NQ scorecards](docs/wind-tunnel.md#saved-nq-scorecards)
 
-## Unreleased — ES Watch/Pass Scorecard
+<a id="unreleased--es-watchpass-scorecard"></a>
+
+### ES Watch/Pass Scorecard
 
 - Commit an ES distance-only read, revise it after inspecting GEX evidence and
   score each Watch swap against the same 30-minute observations. Both reads
@@ -44,7 +61,9 @@ Release is claimed.
   disagreements and unscored coverage, and reproduce the study from one receipt.
   [Watch/Pass scorecard](docs/wind-tunnel.md#saved-es-watchpass-scorecard)
 
-## Unreleased — Wind Tunnel Decision Briefs
+<a id="unreleased--wind-tunnel-decision-briefs"></a>
+
+### Wind Tunnel Decision Briefs
 
 - Compare the frozen gamma wall, spot price, and effect of removing the driving
   update across two saved ES or NQ sessions. Each brief reveals its observed
@@ -56,7 +75,9 @@ Release is claimed.
 - Inspect signed GEX changes by contract or strike in flip investigations, both
   comparison panes, and saved decision briefs before committing a call.
 
-## Unreleased — ES And NQ Blind Replay Studies
+<a id="unreleased--es-and-nq-blind-replay-studies"></a>
+
+### ES And NQ Blind Replay Studies
 
 - Compare two saved studies from the same or different markets. Study A and
   Study B use separate capture sets, submissions, and baseline scores with
@@ -81,7 +102,9 @@ Release is claimed.
   receipt reproduction. Add synthetic browser captures of the call gate and
   the two-study result. [Visual Assets](assets/README.md)
 
-## Unreleased — ES And NQ Flip Investigations
+<a id="unreleased--es-and-nq-flip-investigations"></a>
+
+### ES And NQ Flip Investigations
 
 - Review two saved flips side by side in blind review. Pair two ES captures, two
   NQ captures, or one of each. Commit each read and reveal its outcome
@@ -112,7 +135,9 @@ Release is claimed.
   update removed. Save, reopen and reproduce the investigation as a local
   receipt. See [the Wind Tunnel guide](docs/wind-tunnel.md#investigate-the-synthetic-es-flip).
 
-## Unreleased — Documentation And Visual Refresh
+<a id="unreleased--documentation-and-visual-refresh"></a>
+
+### Documentation And Visual Refresh
 
 - Reconcile setup, saved full sessions, pricing models, IV age, comparisons,
   private artifacts and contributor guidance with the current source.
@@ -124,7 +149,9 @@ Release is claimed.
 - Correct stale security/package and fixture-result examples. This refresh
   changes documentation and visuals, with no pricing or runtime changes.
 
-## Unreleased — Wind Tunnel Model Comparisons
+<a id="unreleased--wind-tunnel-model-comparisons"></a>
+
+### Wind Tunnel Model Comparisons
 
 - Compare the default and aggressor-directionalized proxies side by side from
   one frozen checkpoint, with shared price, IV and time assumptions, matched
@@ -149,7 +176,9 @@ Release is claimed.
   Save full portable receipts from the original input, preserving deterministic
   reproduction and separate model cohorts without provider requests.
 
-## Unreleased — Full Historical Sessions
+<a id="unreleased--full-historical-sessions"></a>
+
+### Full Historical Sessions
 
 - Stream and verify explicit local captures up to 1 GiB / 2 million events,
   replay only a detached verified disk copy, and keep browser intake bounded
@@ -173,7 +202,9 @@ Release is claimed.
   [Full-day instructions](docs/databento-credit-trial.md#full-trading-day-es-and-nq)
   define the sampled BBO, matched-future and trade-volume scope.
 
-## Unreleased — Saved Data Starter
+<a id="unreleased--saved-data-starter"></a>
+
+### Saved Data Starter
 
 - Add **Saved data — Both** to fresh reviewed setup choosers, with ES/NQ
   selection and explicit CLI launch or registration-only commands.
@@ -189,7 +220,9 @@ Release is claimed.
   the new saved-data choice. [First Run](docs/first-run.md#open-saved-es-or-nq-data)
   owns startup and source-registration instructions.
 
-## Unreleased — Pricing Coverage Displays
+<a id="unreleased--pricing-coverage-displays"></a>
+
+### Pricing Coverage Displays
 
 - Add visible Terminal and Wind Tunnel coverage panels with priced/selected
   contract and quantity counts, percentages, and explicit complete, partial,
@@ -201,7 +234,9 @@ Release is claimed.
   IV, empty selections, rounding and stale-source clearing. Pricing calculations
   and portable result formats are unchanged.
 
-## Unreleased — IV Resolution And American Futures Pricing
+<a id="unreleased--iv-resolution-and-american-futures-pricing"></a>
+
+### IV Resolution And American Futures Pricing
 
 - Replace new Databento 15% IV defaults with qualified earlier same-contract
   observations or explicit unavailable IV. Preserve raw quantity, exclude
@@ -214,7 +249,9 @@ Release is claimed.
   Historical captures retain their selected model and strict receipt behavior;
   numerical discretization and empirical pricing accuracy remain qualified.
 
-## Unreleased — Databento Trade Reconciliation
+<a id="unreleased--databento-trade-reconciliation"></a>
+
+### Databento Trade Reconciliation
 
 - Preserve a deterministic native trade fingerprint so distinct Databento fills
   sharing a venue sequence accumulate correctly. Continue suppressing exact
@@ -227,7 +264,9 @@ Release is claimed.
   quarterly expirations; IV fallbacks and American pricing approximation remain
   explicitly qualified.
 
-## Unreleased — Sparse-Side Displays And Pricing Assumptions
+<a id="unreleased--sparse-side-displays-and-pricing-assumptions"></a>
+
+### Sparse-Side Displays And Pricing Assumptions
 
 - Show calls-only, puts-only and empty selected quantities explicitly. Export an
   absent-side wall and an undefined call/put ratio as `null`; omit unavailable
@@ -245,7 +284,9 @@ Release is claimed.
   evidence, checks only documented corrections and metadata additions, and
   requires exact reproduction of the corrected current pack.
 
-## Unreleased — Databento Historical Credit Trial
+<a id="unreleased--databento-historical-credit-trial"></a>
+
+### Databento Historical Credit Trial
 
 - Add checkout helpers for private key setup, bounded historical cost previews
   and explicitly acknowledged ES/NQ downloads within declared credits.
@@ -256,7 +297,9 @@ Release is claimed.
   See [the operator guide](docs/databento-credit-trial.md) and
   [GEX-DATABENTO-TRIAL-001](docs/work-packets/GEX-DATABENTO-TRIAL-001.md).
 
-## Unreleased — Read-Only Tradovate Raw Collector
+<a id="unreleased--read-only-tradovate-raw-collector"></a>
+
+### Read-Only Tradovate Raw Collector
 
 - Add `tradovate-capture` for bounded private contract REST and market-data
   WebSocket evidence before normalization. Require explicit network
@@ -273,7 +316,9 @@ Release is claimed.
   owns acceptance. Issue #4 remains open until actual ES/NQ payloads are captured
   and validated; Tradovate readiness stays `scaffold`.
 
-## Unreleased — Tradovate Offline Verification
+<a id="unreleased--tradovate-offline-verification"></a>
+
+### Tradovate Offline Verification
 
 - Rework PR #10 into explicitly synthetic ES/NQ discovery and quote coverage
   through the production adapter, consumer and engine. Replace fixture-only
@@ -287,7 +332,9 @@ Release is claimed.
 - [GEX-TRADOVATE-OFFLINE-010](docs/work-packets/GEX-TRADOVATE-OFFLINE-010.md)
   owns acceptance and integration of [PR #10](https://github.com/zrack/gex-terminal/pull/10).
 
-## Unreleased — Documentation And Recruitment Source Closeout
+<a id="unreleased--documentation-and-recruitment-source-closeout"></a>
+
+### Documentation And Recruitment Source Closeout
 
 - Reconcile architecture and component diagrams with guided capture intake and
   immutable Terminal handoff, including the Terminal-owned listener lifetime.
@@ -298,7 +345,9 @@ Release is claimed.
   Actual participant sessions and issue #4's payload gate remain open.
 - [GEX-DOC-CLOSEOUT-001](docs/work-packets/GEX-DOC-CLOSEOUT-001.md) owns acceptance.
 
-## Unreleased — Guided Session Intake And Current-Build Study
+<a id="unreleased--guided-session-intake-and-current-build-study"></a>
+
+### Guided Session Intake And Current-Build Study
 
 - Open a local complete capture in Wind Tunnel, verify integrity, inspect source,
   time and model assumptions, and freeze a selected capture prefix. Use the
@@ -313,7 +362,9 @@ Release is claimed.
 - [GEX-INTAKE-STUDY-001](docs/work-packets/GEX-INTAKE-STUDY-001.md) owns acceptance.
   Issue #4 stays open for actual Tradovate payloads.
 
-## Unreleased — Terminal Checkpoint Handoff
+<a id="unreleased--terminal-checkpoint-handoff"></a>
+
+### Terminal Checkpoint Handoff
 
 - Press `w` in Terminal to freeze demo/replay state and open Wind Tunnel on
   that exact checkpoint. Capture effective assumptions, the expiry filter,
@@ -327,7 +378,9 @@ Release is claimed.
 - Reconcile the roadmap's historical research and live delivery paths, refresh
   the current project/market assessments and retain observed-user gates.
 
-## Unreleased — Tradovate Acknowledgement Frames
+<a id="unreleased--tradovate-acknowledgement-frames"></a>
+
+### Tradovate Acknowledgement Frames
 
 - Preserve market-data events after a successful acknowledgement in the same
   WebSocket frame; process the frame before reporting authorization or
@@ -336,7 +389,9 @@ Release is claimed.
   evidence limits. [GEX-TRADOVATE-ACK-001](docs/work-packets/GEX-TRADOVATE-ACK-001.md)
   owns the repair. Issue #4 remains open pending actual Tradovate ES/NQ payloads.
 
-## Unreleased — Databento Correctness
+<a id="unreleased--databento-correctness"></a>
+
+### Databento Correctness
 
 - Replace Databento's deliverable multiplier with validated dollar contract
   units, retaining a visible configured fallback when metadata is unavailable.

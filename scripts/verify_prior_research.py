@@ -20,6 +20,9 @@ import tempfile
 import venv
 
 
+# Keep the migration review pinned to the exact candidate release. Both the
+# installed reader and the reproduced receipt must agree with this declaration.
+EXPECTED_READER_VERSION = "0.7.0"
 PRIOR_NQ_SOURCE_SHA256 = "1935529bdf4e594c56d26fdc8f5139f78d3eefbada8bbb70d7adb138c67b73c6"
 PRIOR_NQ_PROFILE_SHA256 = "98bd782e1d5b402928449ba9b874f9ec4580ad1035f16994bf28f4f94afdd1a6"
 EXPECTED_REPRODUCTION_ERROR = (
@@ -91,7 +94,7 @@ def verify_known_prior_output_changes(previous: Path, current: Path) -> dict:
     old_receipt = load(previous, "review-receipt.json")
     new_receipt = load(current, "review-receipt.json")
     if (old_receipt["application"]["version"] != "0.5.0"
-            or new_receipt["application"]["version"] != "0.6.0"
+            or new_receipt["application"]["version"] != EXPECTED_READER_VERSION
             or old_receipt["source"]["session_name"] != "nq-research-loop"
             or old_receipt["source"]["sha256"] != PRIOR_NQ_SOURCE_SHA256
             or old_receipt["model"].get("profile_sha256") != PRIOR_NQ_PROFILE_SHA256
@@ -207,8 +210,10 @@ def verify(previous: Path, reader: Path) -> dict:
         run(producer, "-m", "pip", "--isolated", "install", "--no-index", "--no-deps", previous)
         old = run(producer, "-c", "import gex_terminal; print(gex_terminal.__version__)").strip()
         new = run(reader, "-c", "import gex_terminal; print(gex_terminal.__version__)").strip()
-        if old != "0.5.0" or new != "0.6.0":
-            raise ValueError("This gate requires a real 0.5.0 producer and 0.6.0 installed reader")
+        if old != "0.5.0" or new != EXPECTED_READER_VERSION:
+            raise ValueError(
+                f"This gate requires a real 0.5.0 producer and {EXPECTED_READER_VERSION} installed reader"
+            )
         run(producer, "-m", "gex_terminal.cli", "demo-lab", root / "pack", "--replay-session", "nq-research-loop")
         fixture = run(producer, "-c", "from gex_terminal.package_data import provider_fixture_path; print(provider_fixture_path('experiment_spec_example.json'))").strip()
         run(producer, "-m", "gex_terminal.cli", "experiment-run", fixture, root / "experiment")
@@ -260,7 +265,8 @@ def main():
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write("\n")
-    print("Prior 0.5.0 inputs verified unchanged; sparse-side and synthetic fixture corrections reviewed; corrected 0.6.0 pack and prior experiment reproduce exactly.")
+    print("Prior 0.5.0 inputs verified unchanged. Sparse-side and synthetic fixture corrections reviewed. "
+          f"Corrected {EXPECTED_READER_VERSION} pack and prior experiment reproduce exactly.")
 
 
 if __name__ == "__main__":

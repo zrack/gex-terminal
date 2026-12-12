@@ -192,3 +192,14 @@ provider-readiness gates. Do not present them as current application captures.
 Dated September/October study records and participant materials remain frozen.
 A fresh source screenshot is implementation evidence; it does not establish
 unaided usability, live access, predictive validity or trading performance.
+
+## Workspace browser evidence
+
+The Ubuntu Python 3.12 CI job generates the **workspace-previews** artifact
+with a fresh desktop screenshot and a checksum manifest. It uses generated
+ES/NQ captures, checks selection persistence, narrow screens and an isolated
+two-pass launch. Download it from the corresponding Actions run within 14
+days. Regenerate in an installed checkout with Google Chrome and the CI test
+dependency `playwright==1.55.0` using
+`python scripts/refresh_workspace_preview.py /tmp/new-workspace-previews`.
+The output directory must be new. No customer data is used.

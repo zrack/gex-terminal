@@ -14,6 +14,12 @@ opens a completed ES or NQ capture in both views without new provider requests.
 [Install](#install) · [Quick start](#quick-start) ·
 [Architecture](docs/architecture.md#c4-views) · [Roadmap](ROADMAP.md)
 
+## Open the research workspace
+
+After installing, run `gex-terminal wind-tunnel workspace`. Choose bundled
+practice or register your own completed ES and NQ captures. Switch tools
+without restarting the application. [Workspace guide](docs/workspace.md).
+
 ## Two Components, One Installation
 
 | Component | What you do | What you see |
@@ -289,12 +295,12 @@ advanced traders who want an inspectable local workflow. See
 
 ## Current Status
 
-Version **0.6.0 — Market Wind Tunnel** is a research alpha. The current source
+Version **0.7.0 — Research workspace** is a research alpha. The current source
 supports saved ES and NQ flip investigations, blind reviews, studies and decision
 briefs. On either market, the Watch/Pass scorecards measure which 30-minute
 wall tests you caught and what changed after you saw the GEX evidence.
 Level Watchlist compares one wall choice per flip across two saved sessions.
-[Level Watchlist changes](CHANGELOG.md#unreleased--level-watchlist-session-comparisons).
+[Level Watchlist changes](CHANGELOG.md#level-watchlist-session-comparisons).
 The repository and its reviewed Git tags are the release record.
 
 Bundled demo/replay is `offline-certified`. Databento is `live-uncertified`;

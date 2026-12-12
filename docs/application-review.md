@@ -1,5 +1,45 @@
 # Application State And Health Review
 
+## December 12, 2026 review of the decision workflow
+
+Scope covers tracked source at [40303ec](https://github.com/zrack/gex-terminal/commit/40303ecc88931f46c3a2893927a8b02708a9800b)
+and the [changelog](../CHANGELOG.md). The package still says `0.6.0`.
+The features through PR #56 are merged under **Unreleased**. Pin the commit,
+environment and fixtures when comparing builds. The October study cannot
+validate the December experience.
+
+The most consequential change since the October baseline is that the operator
+can now be wrong on the record. A saved flip explains a change in the model.
+A decision brief freezes a level. A watchlist tests a choice between levels at
+one instant. The two-pass scorecard tests reallocations across different
+captures. Those are distinct experiments.
+
+| Priority for product fit | What the implementation establishes | Gap or failure mode |
+| --- | --- | --- |
+| 1 · Comparison | [TwoPassScorecard](../gex_terminal/wind_tunnel_two_pass.py) restricts the first case payload to sequence, cutoff, spot, level and distance. It locks the first calls, enforces the same budget and pairs each addition with a removal. | Even the first pass sees a gamma wall at a modeled flip. The later pass adds evidence **and** another chance to think. A gain describes the selected swaps. It cannot isolate GEX from reconsideration or compare against a normal chart without GEX. |
+| 2 · Selection and blinding | [WatchScorecard](../gex_terminal/wind_tunnel_watch_scorecard.py) takes 2–12 distinct captures per market and calls [the first-flip search](../gex_terminal/wind_tunnel_blind_replay.py) in capture order. [SavedReplay](../gex_terminal/wind_tunnel_saved_replay.py) can separately sample the exploratory timeline. | A user-selected set of flip days excludes no-flip contexts. Different file hashes alone cannot establish independent days. Capture names and cutoffs can cue memory. Local outcome gating is useful practice, with no guarantee a user has never seen the day. Avoid estimating event frequency from the sampled chart. |
+| 3 · Meaning of the score | [Decision brief](../gex_terminal/wind_tunnel_decision_brief.py) checks accepted subsequent same-contract prices within one tick over 30 minutes, before display sampling. A qualifying observation can establish a test early. A negative requires the horizon, observations and gaps no larger than five minutes. A contract switch invalidates the result. | A quote midpoint can qualify. A test says nothing about a fill, bounce, direction, persistence or profit. Missing outcomes can affect the two choices differently. Preserve unknown swaps and suppress a complete net result if any swap is unknown. |
+| 4 · Choice quality | [Level Watchlist](../gex_terminal/wind_tunnel_level_watchlist.py) merges coincident gamma, call and put walls by price, records both picks and scores against closest. [Saved investigation](../gex_terminal/wind_tunnel_saved_investigation.py) replays the cutoff without the driving update. | A single distinct price affords no choice. Report it separately. Removing an update tests model dependence, never how the market would have traded without it. |
+| 5 · Data and repeat use | [Databento adapter](../gex_terminal/adapters/databento.py) distinguishes option trades from underlying quotes. [Review commands](../gex_terminal/wind_tunnel_cli.py) expose separate modes. [Journal](../gex_terminal/research_journal.py), [manifests](../gex_terminal/experiment_manifest.py) and [price-action evaluation](../gex_terminal/price_action_validation.py) provide reusable pieces. | An IV age cannot establish a current two-sided option quote. A reproducible saved case requires its original input and compatible calculation. The operator still has to assemble the weekly review and track prior exposure across runs. Keep touch/cross definitions in separate reports unless validated as equivalent. |
+
+The [market assessment](market-analysis.md) translates those limits into a
+product hypothesis. The [roadmap](../ROADMAP.md) owns proposed work.
+
+### Verification scope
+
+On December 12, a clean archive of the reviewed commit with cached Python
+3.12 dependencies ran 114 focused cases across replay, model comparisons,
+investigation, decision briefs, watchlists, scorecards, price-action
+validation, IV freshness and journal behavior. Of these, 73 passed locally.
+The other 41 stopped when the environment denied binding the loopback HTTP
+listener. They remain locally unverified. The existing [push CI run for
+40303ec](https://github.com/zrack/gex-terminal/actions/runs/47612756067)
+reports a successful test step on Ubuntu and macOS with both Python 3.11
+and 3.12. That run predates these documentation edits. No provider connection,
+participant observation or empirical trading evaluation was part of the review.
+
+## October 2026 baseline
+
 The October 19, 2026 baseline covers the `0.6.0` Market Wind Tunnel workbench,
 saved-data starter, full-session ES/NQ replay, paired-model comparisons,
 explicit pricing/IV-age displays and comparison optimizations. The saved-session

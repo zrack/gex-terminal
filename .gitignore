@@ -47,3 +47,4 @@ graphify-out/
 .idea/
 .vscode/
 *.swp
+/wind_tunnel_workspace/

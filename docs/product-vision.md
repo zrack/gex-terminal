@@ -13,8 +13,14 @@ competitive conclusions belong in
 
 ## North Star
 
-> Show me the current structural proxy, tell me exactly why it looks that way,
-> show where credible models disagree, and let me replay the same state later.
+> Did seeing gamma change which level I watched? Was that change useful?
+> Let me replay the decision with only what I could have known at the time.
+
+Market Wind Tunnel should help a futures trader decide which information
+earns a place on the chart. The user brings a way of marking levels and a
+limited amount of attention. The product preserves the original plan,
+shows what changed it, then compares both choices under the same rule.
+Finding that the original plan worked just as well is a valuable result.
 
 The durable product promise is **inspectability before interpretation**. Every
 important output should answer:
@@ -88,6 +94,15 @@ costs, and realized account returns separate. Retain negative, unresolved, and
 failed-source cases alongside successes.
 
 ## Signature Outcomes
+
+### A personal record of changed decisions
+
+Show the original choice, the alternative, the evidence that persuaded the
+user and the later observation together. Keep unchanged decisions, harmful
+switches, ties and unknowns visible. Let users distinguish a familiar practice
+day from an unseen evaluation and ask when their own process needs less
+information. A level being visited, a level holding and an executable trade
+are three different questions.
 
 ### Inspectable Regime View
 

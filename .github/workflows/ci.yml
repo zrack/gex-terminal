@@ -64,6 +64,22 @@ jobs:
         id: previews
         run: python scripts/refresh_previews.py --output-dir "$GEX_CI_ROOT/previews" --include-onboarding
 
+      - name: Check workspace in Chrome with synthetic sessions
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        timeout-minutes: 3
+        run: |
+          python -m pip install playwright==1.55.0
+          python scripts/refresh_workspace_preview.py "$GEX_CI_ROOT/workspace-previews"
+
+      - name: Retain workspace screenshots
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v7
+        with:
+          name: workspace-previews
+          path: ${{ runner.temp }}/gex-ci/workspace-previews/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Check numerical model evidence
         id: numerical
         run: gex-terminal model-evidence "$GEX_CI_ROOT/gex-model-evidence.json"

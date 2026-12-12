@@ -1,6 +1,78 @@
 # Competitive Landscape and Product Strategy
 
-Reviewed October 18, 2026 against the current `0.6.0` source and first-party
+## December 12, 2026 assessment
+
+**Test Market Wind Tunnel as a weekly decision review for ES traders who
+already mark their own levels.** Offer a way to find out whether the extra
+information changed what they watched, and whether that switch helped under
+a rule they chose in advance. Preserve the option to conclude that their
+simpler process was enough. Start alongside the trader's chart and journal.
+The first thing to replace is a folder of screenshots and a manual Sunday
+review.
+
+This refresh compares public product, methodology and price pages with
+[tracked source through PR #56](application-review.md#december-12-2026-review-of-the-decision-workflow)
+and the [changelog](../CHANGELOG.md). These are vendor descriptions, without
+paid trials, interviews or independent performance measurements. Silence on a
+feature means unknown. Prices are USD monthly examples reviewed on this date.
+Plans differ in data, billing, access and support. The older comparison below
+is dated context.
+
+### Where a buyer can already do the job
+
+| Buyer need | Documented alternative | Implication for GEX Terminal |
+| --- | --- | --- |
+| Put levels on my current futures chart | [Quant Data](https://help.quantdata.us/en/articles/17701536-gex-levels-for-es-and-nq-futures-spx-and-ndx-gamma-exposure) maps SPX to ES and NDX to NQ. [GammaTape](https://gammatape.com/methodology) maps same-day index and ETF chains, records minute history and documents historical recalculation. [Plans](https://gammatape.com/pricing) start at $24 with 30 days of replay, $49 buys 90 days. | A low-cost substitute for a trader who wants a line. Explain which chain and basis produced the line and preserve what was originally seen. |
+| Assess whether a level held | MenthorQ describes [options on futures](https://menthorq.com/academy/gamma-levels/lessons/understanding-gamma-levels/) and separately a [backtesting panel](https://menthorq.com/guide/gamma-levels-backtesting-indicator/) with regime-conditioned close, breach and recovery statistics. [Premium](https://menthorq.com/pricing/) shows $129 after month one. [GEX Levels](https://gex-levels.com/level-stats) publishes an NQ touch, bounce and breach study with sensitivity to thresholds. | A generic wall report already has competition. Close, bounce and our 30-minute visit answer different questions. Never rank vendors by these incompatible rates. |
+| Understand intraday positioning | [SpotGamma TRACE](https://spotgamma.com/trace-reloaded-hub/) emphasizes S&P positioning and volatility. [GEXBot](https://docs.gexbot.com/tools/playback/) plays back Classic, State and Orderflow charts. | A new heatmap or timeline has weak switching power. Reconstruct the specific contract update that persuaded the user. |
+| Build a quant workflow | [FlashAlpha](https://flashalpha.com/articles/backtesting-futures-gamma-es-nq-historical-gex) describes live options-on-futures analytics and a historical workflow using cash/ETF proxies. [FinzData](https://finzdata.com/point-in-time-gex) markets end-of-day stock and ETF GEX history. | A developer can buy inputs. Demonstrate the difference between replaying native futures-option observations and translating another book. Whether either is more useful is an experiment. |
+| Practice decisions without hindsight | [Brier](https://brier.app/) hides future bars, requires a commitment and scores judgment and calibration. | The closest substitute for the **learning experience**. Blind replay and a confidence score alone give little reason to switch. Compare the same person's choices before and after a specific piece of evidence. |
+| Review trades or coach a group | [TradeZella](https://www.tradezella.com/trade-replay) replays executions and offers [mentor review](https://www.tradezella.com/mentor-mode). Its [pricing](https://www.tradezella.com/pricing) lists $35 and $59 monthly tiers. | Investigate decisions that never produced an order, including levels dismissed and missed. A team dashboard alone would duplicate an established workflow. |
+| Keep my current process | Trader's own levels, chart replay, notes and spreadsheet. This is a proposed interview comparator. | The buyer may need no additional subscription. Measure setup time, repeat effort and which manual step actually disappears. |
+
+### What is different today
+
+The strongest combination found in this sample is a local, capture-bound
+experiment with **two locked choices, a fixed attention budget, contract-level
+evidence and an explicit cost for the level dropped**. The operator can
+inspect the alternative model, remove the driving update at the same cutoff,
+and reopen the decisions with the original captures. A first-party page
+describing that entire combination did not surface in this review. This
+supports a positioning test, not a claim of exclusivity.
+
+For example, imagine six saved ES sessions and only two Watches. The trader
+chooses A and B by distance, sees the contract evidence and replaces B with E.
+If E is tested and B is not, that swap adds one observed test. If both are
+tested it adds zero. If B is unobservable the change is unknown. The closest
+two walls are a separate mechanical comparison. None of those outcomes
+establishes whether a trade made money. This example illustrates the scoring
+rule and contains no study results.
+
+The current experiment asks whether **additional evidence about gamma-selected
+levels** changed a choice. Even the first round uses gamma to supply candidates
+and timing. It cannot answer the bigger buyer question, “Would I have done as
+well with my own levels?” That requires an independently chosen time, a
+genuine chart-only plan and a control for taking a second look.
+
+### Which market to test first
+
+| Order | User and trigger | What could earn payment | Evidence that would change the choice |
+| --- | --- | --- | --- |
+| 1 | Self-directed ES trader with authorized history, an existing level routine and weekly review | Bring a week of sessions, replay choices and reopen the exact disagreements in one sitting | Users cannot supply inputs, cannot name a step replaced, or do not return after the novelty wears off |
+| 2 | Futures educator or small desk reviewing the same setup with multiple people | Assign unseen cases and compare independent rationales without collecting positions or accounts | Test only if a facilitator repeats the exercise and case distribution or local reconstruction is permitted |
+| 3 | Quant team comparing positioning models | Reproduce a disputed result across builds and data policies with a small supported library | Move up if researchers repeatedly request programmatic reproduction while traders reject the desktop |
+| Defer | Retail buyer seeking continuous alerts and turnkey market data | Hosted delivery with a materially easier workflow | Reconsider only with observed preference, feasible data terms and support economics |
+
+The durable advantage, if earned, would be a **user-owned history of decisions
+and matched counterexamples** that grows more useful each week. A competitor
+can copy a scorecard. Rebuilding a trader's past choices before the outcome
+was known is harder. Keep this history exportable. A private archive has no
+automatic network effect, and the repository shows no evidence of a paying
+market yet. [Roadmap](../ROADMAP.md#market-fit-experiments) owns the tests.
+
+## October 2026 comparison archive
+
+Reviewed October 18, 2026 against the then-current `0.6.0` source and first-party
 vendor materials. Local capability notes were refreshed October 19 for saved
 ES/NQ sessions and the paired-model Wind Tunnel; vendor prices and claims were
 not rechecked during that offline documentation pass. This replaces the
@@ -41,7 +113,9 @@ retained in [Application Review](application-review.md). Current strategy must
 not interpret those results as user acceptance, live-provider certification or
 predictive validity.
 
-## Current Product Truth
+<a id="current-product-truth"></a>
+
+## October product snapshot
 
 | Foundation available | Material boundary |
 | --- | --- |
@@ -85,10 +159,12 @@ No recorded participant activation, tested price, commercial data agreement or
 supported recurring live operating envelope is established by this review.
 `predictive_validity` remains `unmeasured`.
 
-## Current Market Benchmarks
+<a id="current-market-benchmarks"></a>
+
+## October market benchmarks
 
 These are different bundles and jobs. Prices below are the regular public
-monthly offers observed on the review date, not comparable total costs;
+monthly offers observed in October, not comparable total costs;
 professional status, exchange fees, rights and usage limits can change them.
 
 | Product or substitute | Officially documented overlap | Consequence for this project |
