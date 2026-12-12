@@ -15,6 +15,11 @@ tab. Allow new tabs for this local site if the browser blocks them.
 For a chart-first review, use [Personal baseline](personal-baseline.md) in
 the workspace itself. Clear all sessions for practice or select one saved day.
 
+After completing a case, choose [Review decisions](decision-ledger.md).
+Select **Synthetic practice** to find the bundled review. Reopen a decision,
+append a note and export the private history. Older pending decisions need
+the environment that created them.
+
 ## Review saved sessions
 
 Only register completed, authorized, normalized ES or NQ captures. Supply the

@@ -22,7 +22,7 @@ import venv
 
 # Keep the migration review pinned to the exact candidate release. Both the
 # installed reader and the reproduced receipt must agree with this declaration.
-EXPECTED_READER_VERSION = "0.8.0"
+EXPECTED_READER_VERSION = "0.9.0"
 PRIOR_NQ_SOURCE_SHA256 = "1935529bdf4e594c56d26fdc8f5139f78d3eefbada8bbb70d7adb138c67b73c6"
 PRIOR_NQ_PROFILE_SHA256 = "98bd782e1d5b402928449ba9b874f9ec4580ad1035f16994bf28f4f94afdd1a6"
 EXPECTED_REPRODUCTION_ERROR = (

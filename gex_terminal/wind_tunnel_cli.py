@@ -47,6 +47,12 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="gex-terminal wind-tunnel",
                                      description="Explore bundled scenarios or an explicit frozen Terminal checkpoint in a local browser.")
     commands = result.add_subparsers(dest="command")
+    ledger = commands.add_parser("ledger", help="Summarize personal decisions or export a private JSON archive.")
+    ledger.add_argument("--workspace", type=Path, default=Path("wind_tunnel_workspace"))
+    ledger.add_argument("--output", type=Path, help="Write all completed decisions and notes to a new file.")
+    restore = commands.add_parser("restore-ledger", help="Restore a decision archive into a new private workspace.")
+    restore.add_argument("archive", type=Path)
+    restore.add_argument("--workspace", type=Path, required=True)
     verify = commands.add_parser("verify-baseline", help="Reproduce both personal Watches from a decision record.")
     verify.add_argument("record", type=Path)
     verify.add_argument("--capture", type=Path, help="Original capture, omit for the built-in practice case.")
@@ -532,6 +538,24 @@ async def serve_scorecards(args) -> int:
 
 
 async def run(args) -> int:
+    if args.command == "restore-ledger":
+        from .ledger_io import restore
+        print(json.dumps(restore(read_artifact(args.archive), args.workspace)))
+        return 0
+    if args.command == "ledger":
+        from .ledger_io import export_records, report
+        from .workspace_history import History, OWNER
+        if not (args.workspace.expanduser() / OWNER).is_file():
+            raise ReceiptError("Choose an existing research workspace.")
+        history = History(args.workspace)
+        try:
+            if args.output:
+                emit_artifact(export_records(history), args.output)
+            else:
+                print(json.dumps(report(history), indent=2))
+        finally:
+            history.close()
+        return 0
     if args.command == "verify-baseline":
         from .personal_baseline import verify_record
         print(json.dumps(await verify_record(read_artifact(args.record), args.capture)))

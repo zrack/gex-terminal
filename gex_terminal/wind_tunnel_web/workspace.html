@@ -18,7 +18,8 @@
       <a href="#sources">Sessions</a>
       <a href="#tools">Research</a>
       <a href="#baseline">Baseline</a>
-      <a href="#recent">History</a>
+      <a href="#ledger">Ledger</a>
+      <a href="#recent">Receipts</a>
     </nav>
     <span class="local">Local · Offline</span>
   </div>
@@ -70,6 +71,7 @@
     </div>
     <p id="baseline-hint" class="fine"></p>
     <p id="baseline-status" role="status" aria-live="polite"></p>
+    <p id="baseline-archived" hidden></p>
     <div id="baseline-review" hidden>
       <div class="base-steps" aria-label="Review progress">
         <span data-step="chart">01 · Price only</span>
@@ -105,6 +107,98 @@
         </div>
       </div>
       <p class="fine">A test means a recorded price came within one tick of the level during the next 30 minutes. A test alone says nothing about a bounce, a fill or profit.</p>
+    </div>
+  </section>
+  <section id="ledger" aria-labelledby="ledger-title">
+    <div class="heading">
+      <h2 id="ledger-title">Decision ledger</h2>
+      <div class="actions">
+        <button id="ledger-open" type="button" disabled>Review decisions</button>
+        <button id="ledger-close" type="button" hidden>Hide results</button>
+      </div>
+    </div>
+    <p id="ledger-help">Open completed baseline decisions after practice. The dashboard reveals earlier outcomes.</p>
+    <p id="ledger-status" role="status"></p>
+    <div id="ledger-panel" hidden>
+      <div class="ledger-filters">
+        <label>Source
+          <select id="ledger-source">
+            <option value="saved">Saved captures</option>
+            <option value="synthetic">Synthetic practice</option>
+          </select>
+        </label>
+        <label>Period
+          <select id="ledger-period">
+            <option value="all">All dates</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+          </select>
+        </label>
+        <label id="ledger-range-label" hidden>Session dates
+          <select id="ledger-range"></select>
+        </label>
+        <label>Market
+          <select id="ledger-market">
+            <option value="all">All markets</option>
+            <option>ES</option><option>NQ</option>
+          </select>
+        </label>
+        <label>Cutoff (Pacific)
+          <select id="ledger-time">
+            <option value="all">All times</option>
+            <option value="early">Before 06:30</option>
+            <option value="open">06:30–08:59</option>
+            <option value="mid">09:00–12:59</option>
+            <option value="late">13:00 or later</option>
+          </select>
+        </label>
+        <label>Second look
+          <select id="ledger-arm">
+            <option value="all">Both groups</option>
+            <option value="chart">Chart only</option>
+            <option value="gamma">Gamma assigned</option>
+            <option value="available">Gamma with levels</option>
+            <option value="missing">Gamma without levels</option>
+          </select>
+        </label>
+        <label>Decision
+          <select id="ledger-condition">
+            <option value="all">All decisions</option>
+            <option value="changed">Changed price</option>
+            <option value="unchanged">Unchanged</option>
+            <option value="gain">Gained a test</option>
+            <option value="loss">Lost a test</option>
+            <option value="tie">Tied</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+      </div>
+      <p class="ledger-warning" id="ledger-warning"></p>
+      <div id="ledger-overview" aria-live="polite">
+        <h3 id="ledger-caption"></h3>
+        <div id="ledger-metrics"></div>
+        <div id="ledger-groups"></div>
+        <p id="ledger-coverage"></p>
+      </div>
+      <p class="ledger-fine">Each market, session day and source category counts once. We use the earliest first lock among completed decisions before applying filters. Finishing an older review can change which decision counts. Session days roll at 3 p.m. Pacific. Paired counts require two known outcomes. Unknown results override unchanged prices and suppress net totals. Tests measure visits within one tick over 30 minutes. They cannot establish profit or predict future performance.</p>
+      <div id="ledger-rows"></div>
+      <section id="ledger-journal" aria-labelledby="ledger-journal-title" hidden>
+        <h3 id="ledger-journal-title"></h3>
+        <ul id="ledger-notes"></ul>
+        <form id="ledger-note-form">
+          <label for="ledger-note">Add a private note (up to 500 characters)</label>
+          <div>
+            <input type="text" id="ledger-note" maxlength="500" autocomplete="off" required>
+            <button id="ledger-save" type="submit">Save note</button>
+          </div>
+        </form>
+        <p class="ledger-fine">Notes are appended locally and included in the full export. Keep credentials and account details out of notes.</p>
+      </section>
+      <div class="actions">
+        <button id="ledger-print" type="button">Print summary</button>
+        <button id="ledger-export" type="button">Export full private ledger</button>
+        <span class="ledger-fine">JSON includes both sources and all notes regardless of filters. Unfinished reviews are excluded.</span>
+      </div>
     </div>
   </section>
   <section id="recent" aria-labelledby="history-title">

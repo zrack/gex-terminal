@@ -51,6 +51,16 @@ gamma disclosure are computed separately. The controller withholds the latter
 until a first choice and assignment are durable. Only the final lock permits
 scoring. Local JSON records are separate from older flip-based receipts.
 
+### Decision ledger
+
+The [decision ledger](decisions/ADR-006-decision-ledger.md) projects personal
+receipts into a bounded inventory on demand. `decision_ledger.py` validates
+locks, charts and outcomes, assigns eligibility and stores receipt-bound
+notes. `ledger_io.py` exposes the same inventory to the CLI and authenticated
+workspace routes. The browser filters eligible rows and keeps repeats
+inspectable. Archive restore validates a staged copy before creating a fresh
+directory. This path has no provider, account or order dependency.
+
 ## C4 Views
 
 ### System Context

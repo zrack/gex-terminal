@@ -182,7 +182,9 @@ def create_workspace_app(workspace, catalog, *, origin):
         for route in ("launch", "preferences", "close"):
             app.router.add_post("/api/" + route, update)
         from .personal_baseline import add_routes
+        from .ledger_io import add_routes as add_ledger_routes
         add_routes(app, history, catalog)
+        add_ledger_routes(app, history)
         app.on_cleanup.append(cleanup)
     except BaseException:
         history.close()

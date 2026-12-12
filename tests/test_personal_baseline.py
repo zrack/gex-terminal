@@ -70,6 +70,27 @@ class PersonalTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("evidence", result)
         self.assertEqual(result["outcome"]["delta"], 0)
 
+    async def test_capacity_checked_at_each_write(self):
+        with patch("gex_terminal.decision_ledger.MAX_DECISIONS", 0), self.assertRaises(ReceiptError):
+            await self.api.submit("first", self.first)
+        self.assertFalse(list(self.path.glob("first-*")))
+        await self.api.submit("first", self.first)
+        with patch("gex_terminal.decision_ledger.MAX_BYTES", 0), self.assertRaises(ReceiptError):
+            await self.api.submit("final", self.final)
+        self.assertFalse(list(self.path.glob("final-*")))
+        self.assertEqual((await self.api.submit("final", self.final))["stage"], "revealed")
+
+    async def test_incompatible_pending_does_not_consume_open_slot(self):
+        await self.api.submit("first", self.first)
+        self.api.close()
+        fresh = Baselines(self.history, {})
+        self.addCleanup(fresh.close)
+        with patch("gex_terminal.personal_baseline.identity", return_value={"version": "other"}):
+            with self.assertRaisesRegex(ReceiptError, "original build"):
+                await fresh.start(self.inputs)
+        self.assertEqual(fresh.open, {})
+        self.assertEqual((await fresh.start(self.inputs))["stage"], "second")
+
     async def test_corrupt_lock_fails_closed(self):
         await self.api.submit("first", self.first)
         lock = self.path / f"first-{self.key}.json"
