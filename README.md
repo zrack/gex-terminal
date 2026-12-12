@@ -13,8 +13,8 @@ Then replay the same 30 minutes for **both choices**, even if you never placed a
 
 In this synthetic replay, you switch from **5,000** to the **5,002.50** gamma
 wall. At 7:22 a.m. Pacific, price comes within one tick of the new level.
-What would a review of that choice alone miss? **Your original level passed
-the same test 20 minutes earlier.**
+**Your first choice passed the same test 20 minutes earlier.** The ledger
+records a tie.
 
 <details>
 <summary><strong>See the actual replay and weekly review</strong></summary>
@@ -37,11 +37,12 @@ the same test 20 minutes earlier.**
 
 ## Try the demo
 
-From the repository folder on macOS or Linux, use Python 3.11 or 3.12.
-The demo runs offline after installation, without a market data account.
+Run these commands from the repository folder on macOS or Linux. Use
+`python3.11` in the first line if you have Python 3.11. The demo runs
+offline after installation, without a market data account.
 
 ```sh
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 gex-terminal wind-tunnel workspace
