@@ -300,7 +300,7 @@ supports saved ES and NQ flip investigations, blind reviews, studies and decisio
 briefs. On either market, the Watch/Pass scorecards measure which 30-minute
 wall tests you caught and what changed after you saw the GEX evidence.
 Level Watchlist compares one wall choice per flip across two saved sessions.
-[Level Watchlist changes](CHANGELOG.md#unreleased--level-watchlist-session-comparisons).
+[Level Watchlist changes](CHANGELOG.md#level-watchlist-session-comparisons).
 The repository and its reviewed Git tags are the release record.
 
 Bundled demo/replay is `offline-certified`. Databento is `live-uncertified`;
