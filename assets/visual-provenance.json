@@ -407,6 +407,30 @@
       "sha256": "dd39013d7bec46936615a76a480c3fdb34df290e2f8fb32265070ce9b25fc6b7",
       "viewBox": "0 0 720 806",
       "width": 720
+    },
+    {
+      "bytes": 5437,
+      "capture_batch": "gamma-persistence-2026-12-15",
+      "format": "svg",
+      "height": 490,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/persistence.svg",
+      "settings": "Wide gamma persistence heatmap with original and scenario net exposures.",
+      "sha256": "74bc0b9f97d81fcd3c63510c46c571e7c72431230bc92565f4e93723c6bcbed7",
+      "viewBox": "0 0 1200 490",
+      "width": 1200
+    },
+    {
+      "bytes": 5795,
+      "capture_batch": "gamma-persistence-2026-12-15",
+      "format": "svg",
+      "height": 856,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/persistence-mobile.svg",
+      "settings": "Stacked gamma persistence heatmap with original and scenario net exposures.",
+      "sha256": "cbb96377211d8cb7485eba82a725823595cfcff4bfdb0ef584de4eb649c51069",
+      "viewBox": "0 0 640 856",
+      "width": 640
     }
   ],
   "browser": {
@@ -722,6 +746,20 @@
         "refresh_workspace_preview.py": "4f87030db8af3b21c84f885177918959ae82bc1df2b5c452c61b0d5177affc42"
       },
       "pixel_policy": "Original PNGs from the synthetic walkthrough. The two separate SVG charts are explanatory artwork using the same synthetic ES input."
+    },
+    "gamma-persistence-2026-12-15": {
+      "capture_date_local": "2026-12-15",
+      "timezone": "America/Los_Angeles",
+      "runtime_application_version": "0.9.0",
+      "runtime_source_commit": "2c81b3d35997115a9c5dbe3e307d7e195b09c19e",
+      "python": "3.12.16",
+      "source_sha256": "71cd795e19bd89a878013b5ffadb449b9bc59c76dee738c59287240bd1e31525",
+      "checkpoint_sha256": "613757c2384e537df340012ab88b77040cd2e99f32eb9b321ffdcc919c86b279",
+      "script_sha256": {
+        "refresh_persistence_preview.py": "2d6de08f2c21c8d0e29b897a122f371e0ceab833891de7cb58050f18b9b0324d"
+      },
+      "settings": "Bundled synthetic ES Wind Tunnel Lab, checkpoint 33, volume proxy, nearest expiry removed. No other stress.",
+      "pixel_policy": "Illustrative SVG charts from the calculation. Three strikes shown, walls from the full calculation."
     }
   }
 }

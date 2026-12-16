@@ -485,6 +485,7 @@ def packaged_assets() -> dict[str, tuple[bytes, str]]:
     root = resources.files("gex_terminal").joinpath("wind_tunnel_web")
     result = {}
     fixed = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css",
+             "persistence.js": "text/javascript", "persistence.css": "text/css",
              "contributions.js": "text/javascript", "contributions.css": "text/css",
              "vendor/plotly.min.js": "text/javascript", "vendor/plotly-LICENSE.txt": "text/plain",
              "vendor/phosphor-LICENSE.txt": "text/plain", "vendor/manifest.json": "application/json"}

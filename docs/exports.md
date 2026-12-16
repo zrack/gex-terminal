@@ -275,6 +275,12 @@ integrity checksum. Model comparisons retain both quantity proxies, original
 and scenario states, contract contributions, pricing coverage, accepted-IV ages,
 unpriced evidence and the 54-case grid when requested.
 
+In [Persistence](wind-tunnel.md#gamma-persistence-heatmap), **Save scenario**
+records the same calculation as Compare, including the expiry exclusion and
+other stresses. The selected strike, displayed expiry columns and page are
+local display choices. Reopen the receipt and select **Persistence** to
+regenerate the heatmap.
+
 The browser's compact model-comparison response is a separate display projection.
 It omits echoed checkpoint and repeated contribution lists to reduce transport,
 while retaining matrices, summaries, coverage, ages and grid results. Saving

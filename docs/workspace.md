@@ -12,6 +12,12 @@ strike structure, or **Blind replay study** to make calls before revealing
 synthetic outcomes. Keep the first tab open. Each tool opens in its own local
 tab. Allow new tabs for this local site if the browser blocks them.
 
+To try the [gamma persistence heatmap](wind-tunnel.md#gamma-persistence-heatmap),
+open **Explore & investigate** without a selection. In **ES Wind Tunnel Lab**,
+choose **Persistence**, select **6,000** and click **Remove nearest expiry**.
+You can also inspect a saved checkpoint. Exact expiry times and complete
+original pricing coverage are needed to report the nearest share.
+
 For a chart-first review, use [Personal baseline](personal-baseline.md) in
 the workspace itself. Clear all sessions for practice or select one saved day.
 

@@ -1,0 +1,65 @@
+#panel-persistence {padding-top:18px; min-width:0}
+.persistence-message {color:var(--amber); font-size:14px; line-height:1.5; margin:0 0 12px}
+.persistence-message:empty {display:none}
+.persistence-heading,.persistence-key,.persistence-nav,.persistence-readout {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap
+}
+.persistence-heading h2 {font-size:20px; margin:0; letter-spacing:-.4px}
+.persistence-heading select {width:auto; margin-left:auto; padding:7px 32px 7px 12px; min-height:34px}
+.persistence-spot {font:13px var(--mono); color:var(--amber)}
+.persistence-key {margin:12px 0; font-size:12px; color:var(--muted)}
+.persistence-key .gain::before,.persistence-key .loss::before {
+  content:''; display:inline-block; width:10px; height:10px; margin-right:6px;
+  background:#20d6c1; border-radius:2px
+}
+.persistence-key .loss::before {background:#f46a7d}
+.persistence-scale {margin-left:auto}
+.persistence-scroll {overflow:auto; border:1px solid var(--border); border-radius:8px; max-height:500px}
+#panel-persistence table {border-spacing:3px; border-collapse:separate; width:100%; min-width:0; font:13px var(--mono)}
+#panel-persistence th,#panel-persistence td {
+  min-width:106px; text-align:center; padding:9px 6px; background:var(--panel-2);
+  color:var(--text); border:0; border-radius:3px; white-space:nowrap; font-variant-numeric:tabular-nums
+}
+#panel-persistence thead th {
+  position:sticky; top:0; z-index:1; background:var(--panel); color:var(--muted);
+  font:600 12px var(--sans); text-transform:none; letter-spacing:0; white-space:normal; line-height:1.4
+}
+#panel-persistence th:first-child {position:sticky; left:0; z-index:2}
+#panel-persistence thead th:first-child {z-index:3}
+#panel-persistence tbody th {padding:0}
+#panel-persistence th button {
+  background:transparent; border:none; width:100%; justify-content:center;
+  padding:11px 8px; min-height:40px; font:600 13px var(--mono); color:var(--text)
+}
+#panel-persistence th button:focus-visible {outline-offset:-3px}
+#panel-persistence td small {color:var(--amber); margin-left:5px; font:600 10px var(--sans); text-transform:uppercase; display:block; margin:3px 0 0}
+#panel-persistence td.priced {cursor:pointer}
+#panel-persistence td.absent {background:var(--panel); color:var(--muted)}
+#panel-persistence td.intense {color:#04161b; font-weight:700}
+#panel-persistence .persistence-total {font-weight:600; padding:5px 6px}
+#panel-persistence .persistence-total.original {color:var(--cyan)}
+#panel-persistence .persistence-total.scenario {color:var(--amber)}
+#panel-persistence .persistence-total small {color:inherit}
+#panel-persistence tbody tr:hover > * {outline:1px solid var(--quiet); outline-offset:-1px}
+#panel-persistence tr.pinned > * {box-shadow:inset 0 1px var(--cyan),inset 0 -1px var(--cyan)}
+#panel-persistence tr.pinned th {background:#0d3040; box-shadow:inset 3px 0 var(--cyan)}
+#panel-persistence tr.pinned button {color:var(--cyan)}
+.persistence-nav {justify-content:space-between; font-size:12px; color:var(--muted)}
+.persistence-nav button {padding:4px 9px; margin:8px; min-height:30px}
+.persistence-readout {margin-top:14px; padding:15px; background:var(--panel); border:1px solid var(--border); border-radius:8px}
+.persistence-detail {display:grid; flex:1 1 370px; grid-template-columns:repeat(4,1fr); gap:12px}
+.persistence-detail span {display:block; font:12px var(--sans); color:var(--muted); margin-bottom:5px}
+.persistence-detail strong {font:600 15px var(--mono)}
+.persistence-detail div:first-child strong {color:var(--cyan)}
+.persistence-detail div:last-child strong {color:var(--amber)}
+#panel-persistence .persistence-toggle {
+  padding:10px 12px; color:var(--cyan); border:1px solid #237386; background:#0b2937; font-size:13px
+}
+#panel-persistence .persistence-toggle:hover {background:#123b4e}
+#panel-persistence .chart-caption {margin:10px 0 0; font-size:12px; line-height:1.5}
+@media(max-width:600px) {
+  .persistence-detail {grid-template-columns:repeat(2,1fr)}
+  .persistence-heading select,.persistence-scale {margin-left:0}
+  #panel-persistence th,#panel-persistence td {min-width:90px; font-size:12px}
+  #panel-persistence th button {padding:10px 3px}
+}

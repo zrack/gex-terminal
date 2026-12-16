@@ -35,6 +35,19 @@ records a tie.
 
 </details>
 
+## Which expiry holds up the gamma wall?
+
+In this synthetic ES example, **6,000** is the dominant gamma wall. Remove
+the contracts expiring at 7 a.m. Pacific and **6,050** takes its place.
+Exposure at 6,050 barely changes. Most of the exposure at 6,000 disappears.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/workspace/persistence-mobile.svg">
+  <img src="assets/workspace/persistence.svg" width="100%" alt="Synthetic ES gamma heatmap. Removing the 7 a.m. Pacific expiry reduces modeled net exposure at 6,000 from +408.09M to +34.80M USD per 1% move. The dominant wall shifts to 6,050.">
+</picture>
+
+[Try the heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap) in **Explore & investigate → Persistence**.
+
 ## Try the demo
 
 Run these commands from the repository folder on macOS or Linux. Use
@@ -65,7 +78,7 @@ gex-terminal wind-tunnel workspace
 
 ## Current status
 
-**0.9.0 · Research alpha.** Gamma exposure (GEX) is a [modeled estimate](docs/model-assumptions.md).
+**Research alpha · 0.9.0 with [unreleased changes](CHANGELOG.md#unreleased).** Gamma exposure (GEX) is a [modeled estimate](docs/model-assumptions.md).
 Missing coverage leaves a result unknown. A test measures a price visit.
 It says nothing about fills or profit. Predictive validity remains unmeasured. Check
 [provider readiness](docs/adapters.md) before using external data.

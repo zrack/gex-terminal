@@ -16,6 +16,14 @@ interfaces does not synchronize their source, replay checkpoint, model controls
 or scenario selections. An explicit handoff copies one demo/replay checkpoint;
 it never synchronizes the mutable consumer with the browser.
 
+Wind Tunnel's **Persistence** tab groups the current calculation's signed
+contract contributions by strike and exact expiration in the browser. The
+engine owns expiry exclusion, repricing, strike totals and wall selection.
+The tab shares pricing coverage checks and scenario controls with Compare.
+Changing a source or assumption clears the previous grid. The selected strike
+and display mode are local view state and add no fields to saved receipts.
+The tab has no connection to blind selection, ledger scoring or provider APIs.
+
 The starter also offers **Saved data — Both** for explicitly registered ES/NQ
 captures. Terminal loads the selected complete session; Wind Tunnel opens its
 verified final checkpoint. Both registered markets can appear in the browser's

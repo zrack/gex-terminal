@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/static/contributions.css">
   <script defer src="/static/contributions.js"></script>
   <script defer src="/static/vendor/plotly.min.js"></script>
+  <link rel="stylesheet" href="/static/persistence.css">
+  <script defer src="/static/persistence.js"></script>
   <script defer src="/static/app.js"></script>
 </head>
 <body>
@@ -111,6 +113,7 @@
     <div class="tabs" role="tablist" aria-label="Research views">
       <button id="tab-landscape" type="button" role="tab" aria-selected="true" aria-controls="panel-landscape" data-view="landscape"><img src="/static/icons/cube.svg" alt="">Exposure landscape</button>
       <button id="tab-compare" type="button" role="tab" aria-selected="false" aria-controls="panel-compare" data-view="compare" tabindex="-1"><img src="/static/icons/chart-line.svg" alt="">Compare</button>
+      <button id="tab-persistence" type="button" role="tab" aria-selected="false" aria-controls="panel-persistence" data-view="persistence" tabindex="-1"><img src="/static/icons/grid-four.svg" alt="">Persistence</button>
       <button id="tab-fragility" type="button" role="tab" aria-selected="false" aria-controls="panel-fragility" data-view="fragility" tabindex="-1"><img src="/static/icons/grid-four.svg" alt="">Fragility map</button>
       <button id="tab-models" type="button" role="tab" aria-selected="false" aria-controls="panel-models" data-view="models" tabindex="-1"><img src="/static/icons/chart-line.svg" alt="">Model comparison</button>
     </div>
@@ -135,6 +138,36 @@
         <div class="comparison-plots"><div><h3 class="baseline" id="baseline-heading">Original replay state</h3><div id="baseline-plot" class="plot compare-plot" role="img" aria-label="Baseline net gamma exposure by strike"></div></div><div><h3 class="scenario">Recalculated scenario</h3><div id="scenario-plot" class="plot compare-plot" role="img" aria-label="Scenario net gamma exposure by strike"></div></div></div>
         <p class="chart-caption" id="compare-caption">No assumptions changed.</p>
         <details class="data-details"><summary>Inspect strike values</summary><div class="table-scroll"><table id="comparison-table"><caption>Baseline and scenario modeled net GEX by strike</caption><thead><tr><th scope="col">Strike</th><th scope="col">Original</th><th scope="col">Scenario</th><th scope="col">Change</th></tr></thead><tbody></tbody></table></div></details>
+      </section>
+      <section id="panel-persistence" role="tabpanel" aria-labelledby="tab-persistence" class="view-panel" hidden>
+        <p class="persistence-message" role="status">Waiting for a valid calculation.</p>
+        <div class="persistence-content" hidden>
+          <div class="persistence-heading">
+            <h2>Gamma by expiration</h2>
+            <span class="persistence-spot"></span>
+            <select aria-label="Heatmap exposure">
+              <option value="original">Original expiries</option>
+              <option value="scenario">Scenario expiries</option>
+            </select>
+          </div>
+          <div class="persistence-key">
+            <span class="loss">Negative</span><span class="gain">Positive</span>
+            <span>— No priced row</span><span class="persistence-scale"></span>
+          </div>
+          <div class="persistence-scroll" tabindex="0" role="region" aria-label="Exposure by strike and expiration">
+            <table aria-label="Signed net gamma exposure in USD per 1% move, by strike and expiry"></table>
+          </div>
+          <div class="persistence-nav">
+            <div class="persistence-strikes" hidden><button type="button" aria-label="Higher strikes">←</button><span></span><button type="button" aria-label="Lower strikes">→</button></div>
+            <div class="persistence-expiries" hidden><button type="button" aria-label="Earlier expirations">←</button><span></span><button type="button" aria-label="Later expirations">→</button></div>
+          </div>
+          <div class="persistence-readout">
+            <div class="persistence-detail" aria-live="polite"></div>
+            <button type="button" class="persistence-toggle"></button>
+          </div>
+          <p class="chart-caption">Select a strike to compare both nets. Values show modeled USD exposure per 1% move. Color intensity uses the same square-root scale for both views.</p>
+          <p class="chart-caption">¹ Nearest expiry’s share of absolute expiry nets at this strike in the original priced sample. A high share indicates concentration. It cannot predict a price reaction.</p>
+        </div>
       </section>
       <section id="panel-fragility" role="tabpanel" aria-labelledby="tab-fragility" class="view-panel" hidden>
         <div class="chart-heading"><div><h2>How far does the conclusion hold?</h2><p id="tested-claim">Choose a claim and run a bounded search.</p></div></div>
