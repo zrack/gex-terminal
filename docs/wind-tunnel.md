@@ -224,11 +224,21 @@ only tested cells: missing or invalid cells do not mean stability.
 
 ## Gamma persistence heatmap
 
-**Does the dominant wall depend on one expiration?** Start with the bundled
+**Does the dominant wall depend on one expiration?** In the [workspace](workspace.md),
+clear all session selections and open **Explore & investigate**. Start with
 **ES Wind Tunnel Lab** at the last checkpoint. Use **Volume proxy**, reset the
 scenario controls, then open **Persistence**.
 
-1. Select **6,000**. The two expiries on September 4, 2026 close at 7 a.m.
+<picture>
+  <source media="(max-width: 640px)" srcset="../assets/workspace/persistence-mobile.svg">
+  <img src="../assets/workspace/persistence.svg" width="100%" alt="Synthetic ES gamma heatmap. Removing the 7 a.m. Pacific expiry reduces modeled net exposure at 6,000 from +408.09M to +34.80M USD per 1% move. The dominant wall shifts to 6,050.">
+</picture>
+
+*The heatmap above shows the three strikes with priced rows remaining after
+removal. The app also shows strikes with no remaining rows. See the
+[calculation and artwork](../assets/README.md#gamma-persistence-heatmap).*
+
+1. Select **6,000**. The September 4, 2026 contracts expire at 7 a.m.
    and 1 p.m. Pacific. Keeping them separate shows that the earlier one
    accounts for **91.5%** of the absolute expiry nets at this strike.
 2. Choose **Remove nearest expiry**. With the other inputs unchanged, the

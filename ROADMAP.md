@@ -40,8 +40,7 @@ the comparison on an independently selected population.
 | Scale · Phases 5 and 6 | Is there a paid individual workflow or a stronger team or developer use case? | Conversion and support economics for the selected branch. Fund one [longer-term experiment](#big-bets) at a time. |
 
 [Market-fit experiments](#market-fit-experiments) define the next decisions.
-[Changelog](CHANGELOG.md) records merged scope through Level Watchlist
-comparisons. [Wind Tunnel](docs/wind-tunnel.md) owns behavior and receipt
+[Changelog](CHANGELOG.md) tracks releases and changes on the main branch. [Wind Tunnel](docs/wind-tunnel.md) owns behavior and receipt
 contracts. This plan changes priorities without changing release status,
 frozen protocols, provider readiness or authority to collect data.
 
@@ -271,7 +270,7 @@ capabilities before adding parallel systems.
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
 | P1 | Make one weekly review repeatable | Observe a second unaided dashboard review on fresh sessions. Require correct interpretation of repeat exclusions and evidence of a named workflow replaced |
-| P1 | Validate the [gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap) | Built in Wind Tunnel. Compare time and accuracy against Compare on ten unfamiliar replays with balanced presentation order. Ask which wall changes after removing the nearest expiry. Record unknowns separately and keep the independent baseline blind |
+| P1 | Validate the [gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap) | On ten unfamiliar replays, alternate which view traders use first. Measure time and accuracy identifying the new wall after expiry removal in Persistence and Compare. Record unknowns separately and keep the independent baseline blind |
 | P1 | Evaluate the independent baseline | Measure time per arm, prior exposure and outcomes on predeclared sessions. Require the observed job and Phase 4 gates for any empirical claim |
 | P1 | Qualify real-user session input | Bounded native captured-session intake is shipped; remaining gates are authorized real-user inputs, source/rights and quality qualification, and a user completing and repeating the named investigation; any additional format needs its own demand and contract decision |
 | P1 | Quote freshness and chain bootstrap | Captured health, pricing coverage and accepted-IV ages are shipped. Extend evidence to quote age/spreads and provider bootstrap only when those inputs and an explicit IV policy are available; do not infer quote freshness from an accepted IV timestamp |

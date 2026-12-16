@@ -32,6 +32,7 @@ screenshots and diagram provenance are indexed in [Visual Assets](../assets/READ
 | Independent levels | [Personal baseline](personal-baseline.md) | Price-only chart, second look, saved decisions and verification |
 | Research workspace | [Workspace guide](workspace.md) | One launch, saved sessions and recent decisions |
 | Market Wind Tunnel | [Wind Tunnel](wind-tunnel.md) | Browser scenarios, frozen Terminal checkpoint handoff, sampled search and reproducible experiments |
+| Expiry concentration | [Gamma persistence heatmap](wind-tunnel.md#gamma-persistence-heatmap) | Compare modeled strike exposure with and without the nearest expiry |
 | Saved flip investigations | [Saved Session Flips](wind-tunnel.md#investigate-saved-session-flips) | Timeline markers, contract contributions, driving-update removal and paired investigations |
 | Blind Replay Review | [Blind Replay Review](wind-tunnel.md#review-a-saved-flip-blind) | Committed reads, 30-minute outcomes, independent paired reviews and receipt reproduction |
 | Blind Replay Study | [Blind Replay Study](wind-tunnel.md#blind-replay-study) | Locked calls, 30-minute outcomes, baseline scoring, miss evidence and reproducible saved-study comparisons |

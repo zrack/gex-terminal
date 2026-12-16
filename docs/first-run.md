@@ -15,6 +15,11 @@ For a first run, leave all sessions unselected and try the
 [synthetic ES example](personal-baseline.md#follow-a-synthetic-decision).
 The starter's Wind Tunnel shortcut opens the scenario tool directly.
 
+To explore expirations in the current source build, clear the workspace
+selection and choose **Explore & investigate → Persistence**.
+[Try the bundled heatmap](wind-tunnel.md#gamma-persistence-heatmap) without
+a market data account.
+
 ## Choose Terminal, Wind Tunnel or Both
 
 In a fresh setup folder whose reviewed wheel includes Wind Tunnel, open

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="856" viewBox="0 0 640 856" role="img" aria-labelledby="title desc">
+<title id="title">Gamma persistence · synthetic ES replay</title>
+<desc id="desc">The first expiry accounts for 91.5% of absolute expiry nets at 6,000. Removing it shifts the dominant wall from 6,000 to 6,050. Three strikes shown, USD per 1% move.</desc>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#14283c"/><stop offset=".56" stop-color="#0a1827"/><stop offset="1" stop-color="#08131f"/></linearGradient><linearGradient id="move"><stop stop-color="#58def3"/><stop offset="1" stop-color="#ffca63"/></linearGradient></defs>
+<rect width="640" height="856" rx="22" fill="url(#sky)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="30" y="48" fill="#58def3" font-size="20" font-weight="700" text-anchor="start">GAMMA PERSISTENCE</text>
+<text x="610" y="48" fill="#adc2d5" font-size="18" font-weight="600" text-anchor="end">ES   /   SYNTHETIC REPLAY</text>
+<text x="30" y="103" fill="#f1f6fa" font-size="38" font-weight="700" text-anchor="start">Remove the 7 a.m. expiry</text>
+<text x="30" y="144" fill="#adc2d5" font-size="22" font-weight="400" text-anchor="start">Sep 4, 2026   ·   Pacific time   ·   Spot 6,005</text>
+<text x="88" y="184" fill="#adc2d5" font-size="23" font-weight="600" text-anchor="middle">Strike</text>
+<text x="255" y="184" fill="#adc2d5" font-size="23" font-weight="600" text-anchor="middle">7 a.m. expiry</text>
+<text x="493" y="184" fill="#adc2d5" font-size="23" font-weight="600" text-anchor="middle">1 p.m. expiry</text>
+<text x="88" y="507" fill="#adc2d5" font-size="23" font-weight="600" text-anchor="middle">Strike</text>
+<text x="238" y="507" fill="#58def3" font-size="23" font-weight="600" text-anchor="middle">Original net</text>
+<text x="514" y="507" fill="#ffca63" font-size="23" font-weight="600" text-anchor="middle">Scenario net</text>
+<text x="88" y="248" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">6,050</text>
+<rect x="146" y="208" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="146" y="208" width="218" height="64" rx="8" fill="#20d6c1" opacity="0.0905"/>
+<text x="255" y="248" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">+147.59</text>
+<rect x="384" y="208" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="384" y="208" width="218" height="64" rx="8" fill="#20d6c1" opacity="0.3855"/>
+<text x="493" y="248" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">+53.56M</text>
+<text x="88" y="571" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">6,050</text>
+<text x="238" y="571" fill="#adc2d5" font-size="25" font-weight="400" text-anchor="middle">+53.56M</text>
+<rect x="418" y="531" width="192" height="64" rx="8" fill="#352c1d" stroke="#ffca63" stroke-width="2"/>
+<text x="514" y="561" fill="#ffca63" font-size="25" font-weight="700" text-anchor="middle">+53.56M</text>
+<text x="514" y="584" fill="#ffca63" font-size="16" font-weight="700" text-anchor="middle">WALL</text>
+<text x="88" y="322" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">6,000</text>
+<rect x="146" y="282" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="146" y="282" width="218" height="64" rx="8" fill="#20d6c1" opacity="0.8700"/>
+<text x="255" y="322" fill="#04161b" font-size="25" font-weight="600" text-anchor="middle">+373.28M</text>
+<rect x="384" y="282" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="384" y="282" width="218" height="64" rx="8" fill="#20d6c1" opacity="0.3282"/>
+<text x="493" y="322" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">+34.80M</text>
+<text x="88" y="645" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">6,000</text>
+<rect x="142" y="605" width="192" height="64" rx="8" fill="#0c3243" stroke="#58def3" stroke-width="2"/>
+<text x="238" y="635" fill="#58def3" font-size="25" font-weight="700" text-anchor="middle">+408.09M</text>
+<text x="238" y="658" fill="#58def3" font-size="16" font-weight="700" text-anchor="middle">WALL</text>
+<text x="514" y="645" fill="#adc2d5" font-size="25" font-weight="400" text-anchor="middle">+34.80M</text>
+<text x="88" y="396" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">5,950</text>
+<rect x="146" y="356" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="146" y="356" width="218" height="64" rx="8" fill="#f46a7d" opacity="0.0900"/>
+<text x="255" y="396" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">−0.04</text>
+<rect x="384" y="356" width="218" height="64" rx="8" fill="#0b1520" stroke="none" stroke-width="2"/>
+<rect x="384" y="356" width="218" height="64" rx="8" fill="#f46a7d" opacity="0.3502"/>
+<text x="493" y="396" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">−41.53M</text>
+<text x="88" y="719" fill="#f1f6fa" font-size="25" font-weight="600" text-anchor="middle">5,950</text>
+<text x="238" y="719" fill="#adc2d5" font-size="25" font-weight="400" text-anchor="middle">−41.53M</text>
+<text x="514" y="719" fill="#adc2d5" font-size="25" font-weight="400" text-anchor="middle">−41.53M</text>
+<path d="M340 637 C386 637 366 563 406 563" fill="none" stroke="url(#move)" stroke-width="4"/>
+<path d="M399 555l13 8-13 8Z" fill="#ffca63"/>
+<text x="30" y="796" fill="#58def3" font-size="25" font-weight="700" text-anchor="start">7 a.m. share at 6,000   ·   91.5%</text>
+<text x="30" y="831" fill="#adc2d5" font-size="21" font-weight="400" text-anchor="start">Three strikes shown   ·   USD per 1% move</text>
+</g>
+</svg>

@@ -193,6 +193,28 @@ Dated September/October study records and participant materials remain frozen.
 A fresh source screenshot is implementation evidence; it does not establish
 unaided usability, live access, predictive validity or trading performance.
 
+## Gamma persistence heatmap
+
+The [wide](workspace/persistence.svg) and [narrow](workspace/persistence-mobile.svg)
+diagrams use the [synthetic ES walkthrough](../docs/wind-tunnel.md#gamma-persistence-heatmap).
+They show the three strikes that retain priced rows after removing the 7 a.m.
+Pacific expiry. Both walls come from the full calculation. The arrow connects
+the dominant strike in each calculation and represents no movement in price.
+
+With the checkout installed, regenerate both layouts into a new directory.
+
+```sh
+python scripts/refresh_persistence_preview.py /tmp/gex-expiry-charts
+diff assets/workspace/persistence.svg /tmp/gex-expiry-charts/persistence.svg
+diff assets/workspace/persistence-mobile.svg /tmp/gex-expiry-charts/persistence-mobile.svg
+```
+
+The [generator](../scripts/refresh_persistence_preview.py) uses checkpoint 33
+of ES Wind Tunnel Lab and the volume proxy. Only the nearest-expiry exclusion
+changes. The diagram uses the same signed sums and square-root color scale as
+the browser. File hashes, dimensions and input identity are in the
+[visual inventory](visual-provenance.json).
+
 ## Workspace browser evidence
 
 The [0.9.0 run](https://github.com/zrack/gex-terminal/actions/runs/49011563603)
