@@ -59,6 +59,7 @@ gex-terminal wind-tunnel workspace
 | What you want to know | Where to look |
 | --- | --- |
 | Which strikes drive the modeled exposure? | [Terminal](docs/first-run.md) · `gex-terminal --demo` |
+| Does the wall depend on the nearest expiry? | [Gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap) |
 | Would the levels move if volatility changed? | [Market Wind Tunnel](docs/model-comparison.md) |
 | Did switching levels gain or lose a test? | [Personal baseline](docs/personal-baseline.md) |
 | How often did my original choice do just as well? | [Decision ledger](docs/decision-ledger.md) |

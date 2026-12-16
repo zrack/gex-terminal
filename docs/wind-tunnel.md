@@ -213,7 +213,7 @@ failed inspection leaves the current validated research source available.
    volume are separate proxies; the workbench never sums them.
 3. Change spot, IV or elapsed time, or remove the nearest expiry. Inspect the
    original and scenario metrics and contract contributions.
-4. Switch between **Exposure landscape**, **Compare** and **Fragility map**.
+4. Explore **Exposure landscape**, **Compare**, **Persistence**, **Fragility map** or **Model comparison**.
    Save a useful scenario and reopen it from **Saved scenarios**.
 
 The landscape prices a spot/time grid with the selected IV and expiry settings.
@@ -221,6 +221,43 @@ Each plotted value comes from a calculation. A 2D view and inspectable tables
 keep results accessible where WebGL is unavailable. Compare uses matched axes
 so a larger-looking plot cannot come from a different scale. Fragility shows
 only tested cells: missing or invalid cells do not mean stability.
+
+## Gamma persistence heatmap
+
+**Does the dominant wall depend on one expiration?** Start with the bundled
+**ES Wind Tunnel Lab** at the last checkpoint. Use **Volume proxy**, reset the
+scenario controls, then open **Persistence**.
+
+1. Select **6,000**. The two expiries on September 4, 2026 close at 7 a.m.
+   and 1 p.m. Pacific. Keeping them separate shows that the earlier one
+   accounts for **91.5%** of the absolute expiry nets at this strike.
+2. Choose **Remove nearest expiry**. With the other inputs unchanged, the
+   modeled net at 6,000 falls from **+408.09M** to **+34.80M** USD per 1%
+   move. The dominant wall shifts from **6,000 to 6,050**.
+3. Switch from **Original expiries** to **Scenario expiries** to inspect the
+   remaining cells. Both net columns always include all priced expiries,
+   even when some columns are on another page. Restore the nearest expiry
+   before testing a different assumption in isolation.
+
+These values come from synthetic inputs. The comparison measures sensitivity
+to an assumption. It cannot establish whether price will react to a level.
+
+Each cell sums signed modeled GEX across priced contracts at one strike and
+expiry. Teal is positive and coral is negative. Intensity scales with the square
+root of absolute cell exposure relative to the largest cell across both views.
+A dash means no priced contribution is available. Zero means priced rows net
+to zero. Select a strike by keyboard or click a cell. Hover for the unrounded
+value and priced contract count.
+
+**Nearest share** divides the magnitude of the original nearest expiry's net
+by the sum of magnitudes of the original expiry nets at the selected strike.
+Opposing expiries cannot cancel in the denominator. A missing nearest cell,
+zero denominator, incomplete original pricing coverage or undated inputs leave
+the share unknown. **Reported DTE** and **Assumed DTE** pool undated rows
+separately. They are pricing inputs, not verified expiration timestamps.
+
+Use **Save scenario** to retain the calculation inputs. Reopen the scenario
+and choose **Persistence** to inspect it again. Display selections stay local.
 
 ## Investigate The Synthetic ES Flip
 

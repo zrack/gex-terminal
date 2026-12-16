@@ -7,6 +7,13 @@ The source/package version is `0.9.0`. Release tags identify verified merged
 trees; prior `v0.4.0` remains unchanged. No PyPI publication or hosted GitHub
 Release is claimed.
 
+## Unreleased
+
+- [Gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap)
+  compares signed exposure by strike and expiration. Select a level and remove
+  the nearest expiry to see both modeled walls and the remaining exposure.
+  Undated contracts and incomplete pricing are flagged.
+
 ## 0.9.0 — 2026-12-12 — Decision ledger
 
 - [Review completed personal decisions](docs/decision-ledger.md) across weeks

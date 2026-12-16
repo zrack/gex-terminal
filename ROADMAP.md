@@ -271,6 +271,7 @@ capabilities before adding parallel systems.
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
 | P1 | Make one weekly review repeatable | Observe a second unaided dashboard review on fresh sessions. Require correct interpretation of repeat exclusions and evidence of a named workflow replaced |
+| P1 | Validate the [gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap) | Built in Wind Tunnel. Compare time and accuracy against Compare on ten unfamiliar replays with balanced presentation order. Ask which wall changes after removing the nearest expiry. Record unknowns separately and keep the independent baseline blind |
 | P1 | Evaluate the independent baseline | Measure time per arm, prior exposure and outcomes on predeclared sessions. Require the observed job and Phase 4 gates for any empirical claim |
 | P1 | Qualify real-user session input | Bounded native captured-session intake is shipped; remaining gates are authorized real-user inputs, source/rights and quality qualification, and a user completing and repeating the named investigation; any additional format needs its own demand and contract decision |
 | P1 | Quote freshness and chain bootstrap | Captured health, pricing coverage and accepted-IV ages are shipped. Extend evidence to quote age/spreads and provider bootstrap only when those inputs and an explicit IV policy are available; do not infer quote freshness from an accepted IV timestamp |
