@@ -8,15 +8,24 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 
 ## Release sequence
 
-[0.7.0 workspace](docs/work-packets/GEX-07-WORKSPACE.md) is the starting
-point. [0.8.0 personal baseline](docs/work-packets/GEX-08-BASELINE.md) supplies
-the independent chart task. [0.9.0 decision ledger](docs/work-packets/GEX-09-LEDGER.md)
-connects the choices to a local weekly review. Next observe whether traders
-complete a second review unaided and retire a named manual step. These
-engineering releases run alongside customer discovery. They do not satisfy the separate research, customer,
-provider or commercial gates below.
+**December 26, 2026 · Planned only.** The next three releases focus on
+how quickly a trader can read a session, which conclusions depend on the
+model, and whether gamma helps the trader choose a level. Implementation
+has not started. Release numbers set the order and carry no delivery dates.
 
-## Direction as of December 12, 2026
+| Planned release | Trader question | Deployable increments |
+| --- | --- | --- |
+| [0.10.0 · Market Overview](#0100-market-overview) | Where is exposure concentrated, and how current are the inputs? | 10A Session summary → 10B Strike and expiry charts → 10C Persistence drill-down |
+| [0.11.0 · Model Agreement](#0110-model-agreement) | Which conclusions survive a change in positioning assumptions or expiry? | 11A Model comparison → 11B Agreement summary → 11C Expiry comparison |
+| [0.12.0 · Personal Edge Validation](#0120-personal-edge-validation) | Did gamma improve my choice over a second look at price alone? | 12A Opening range → 12B EMA pullback → 12C Paired review → 12D Reaction study |
+
+Build on the [workspace](docs/work-packets/GEX-07-WORKSPACE.md),
+[personal baseline](docs/work-packets/GEX-08-BASELINE.md) and
+[decision ledger](docs/work-packets/GEX-09-LEDGER.md). Keep one path for
+exploration and another for a blind decision. A trader who wants to test a
+first impression must be able to start without seeing gamma for that case.
+
+## Direction as of December 26, 2026
 
 **Find out when gamma deserves space on a trader's chart.** Start with
 self-directed ES traders who already mark levels, retain authorized history
@@ -51,11 +60,12 @@ measures setup and the original research workflow. Prepare the separate
 decision-review task in parallel so the older build never stands in for the
 new experience.
 
-Outside the approved 0.7–0.9 release sequence, defer broad feature expansion until the chosen research job has been observed
-with real users. Correctness regressions still interrupt product work. Permit
-bounded engineering that removes a concrete obstacle to testing that job.
-The October kit is ready for its original study. The decision-review task
-still needs its own build and case set.
+The [release plan](#deployable-increments) sets the next engineering sequence.
+The immediate priority remains observing the current workflow with real
+users. Record where they need help, whether they return and which manual
+step the review replaces. Keep the October kit frozen. The decision-review
+task still needs its own build and case set. Correctness regressions take
+priority over feature work.
 
 Prepared protocols are ready to use, but preparation is not a passed gate.
 Preserve the exact repaired build and frozen September 20 materials identified
@@ -89,12 +99,10 @@ Two tracks can progress alongside that order:
   bounded ES observations when credentials, entitlements, and data-use authority
   are available. NQ needs independent evidence.
 
-Keep each engineering slice reviewable and mergeable on its own. Dependent
-slices land in order; independent work may proceed in isolated contributor
-branches, with integration checks before each merge. This bounded parallelism
-implements the maintainer's September 4 authorization to complete all offline
-priorities. A confirmed correctness issue can interrupt feature work; an
-unvalidated feature request needs an explicit owner decision.
+The September 4 authorization covered the earlier offline priorities.
+The 0.10–0.12 sequence is approved for planning only. Customer discovery,
+provider certification, research validation and commercial decisions retain
+their separate evidence requirements.
 
 Provider queue reconciliation is recorded in [Good First Issues](docs/good-first-issues.md).
 Databento issues #5 and #35 are closed after the merged fixture/provider
@@ -205,9 +213,11 @@ Keep two questions separate. The existing two-pass scorecard tests disclosure
 of extra drivers for preselected gamma walls. The proposed study tests whether
 adding gamma to a normal chart improves the allocation of attention.
 
-1. Pick one time and market rule independently of flips. For example, freeze
-   ES at 7:00 a.m. Pacific after the opening 30 minutes on eligible regular
-   sessions. Use the session calendar, contract and information available at
+1. Pick one time and market rule per study independently of flips. For
+   example, freeze ES at 7:00 a.m. Pacific after the opening 30 minutes on
+   eligible regular sessions. Assign distinct session days to the opening
+   range and EMA studies for each trader to avoid a second look at a known
+   day. Use the session calendar, contract and information available at
    that cutoff. Include no-flip days. Register missing or stale inputs.
 2. Before showing GEX levels or using them to select cases, lock the user's
    own price-only candidates, one Watch and its rationale. The opening range,
@@ -233,6 +243,85 @@ adding gamma to a normal chart improves the allocation of attention.
    protocol for reactions after touch, forecast calibration or execution.
    If the result is flat or worse, show it. Test whether time saved or a
    simpler process still sustains paid use. Never infer P&L from a visit.
+
+## Deployable increments
+
+Each row is a change a trader can use on its own once its prerequisites
+are in place. Ship in the order shown. Each increment must work with the
+bundled offline examples, handle incomplete inputs, and preserve existing
+commands, saved sessions and decision records. Verify the relevant example
+and failure case before release. A rollback must leave earlier workflows
+and their original records usable without rescoring them.
+
+Use authorized historical ES sessions for the first user evaluation.
+Keep synthetic practice separate and preserve existing NQ workflows.
+Record the build, inputs and results for each evaluation. The checks below
+establish software behavior. The [discovery study](#first-30-days-of-discovery)
+and [Phase 4](#phase-4--governed-evidence-moat) determine what conclusions
+the evidence supports.
+
+### 0.10.0 Market Overview
+
+**Goal.** Give a trader one place to read a selected session before
+opening a research tool. Make Overview the default for exploration.
+Keep Personal baseline and blind replay directly accessible from a
+neutral start. Exclude exposure data from blind screens and their payloads
+until the assigned reveal. Flag a previously explored case as familiar.
+
+| ID | Deployable change | Acceptance check |
+| --- | --- | --- |
+| 10A | **Session summary.** Open a labeled demo or a saved checkpoint. Show contract, source, Pacific as-of time, underlying price, selected positioning model, net GEX per 1% move, gamma wall, call wall and put wall. | Match the existing calculation at the same cutoff. Show pricing coverage and IV age separately. Label a replay as historical, distinguish missing data from zero and clear prior values on a failed session switch. |
+| 10B | **Strike and expiry charts.** Add signed exposure by strike with a price marker, then a histogram of net exposure by expiration. Show exact values and units in a table. | Each full chart reconciles to the same priced total in 10A. Keep same-day expiry times distinct, label undated rows and disclose any off-screen strikes. Filtering the display must leave the total unchanged. |
+| 10C | **Persistence drill-down.** Select a strike or expiration to open the existing [heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap). Carry the checkpoint, model and selection into the comparison and back. | In the synthetic ES volume example, 6,000 shows a 91.5% nearest-expiry share. Removing that expiry moves the wall to 6,050. Restoring it reproduces the original values. Withhold the share when coverage is incomplete. |
+
+**User check.** Compare the current workspace and Overview on unfamiliar
+sessions. Measure time and errors when identifying the source, cutoff,
+dominant strike and most influential expiry. Use the existing ten-replay
+Persistence task to check whether the drill-down improves interpretation.
+
+### 0.11.0 Model Agreement
+
+**Goal.** Show when models agree on a level but disagree on the sign of
+exposure. Reuse the [positioning models](docs/model-assumptions.md) on
+the same frozen checkpoint. Keep each model's inputs and coverage visible.
+
+| ID | Deployable change | Acceptance check |
+| --- | --- | --- |
+| 11A | **Model comparison.** Place open interest (OI), raw trade volume and directionalized volume side by side under 10A. Show each model's net GEX, sign, dominant strike, coverage and input date or age where available. | Hold the contract universe, spot, cutoff and pricing assumptions fixed. Reconcile each column to its standalone result. Identify any volume-to-OI fallback in the terminal view separately. Missing OI or trade direction stays visible. |
+| 11B | **Agreement summary.** Compare dominant strike and net sign separately. Show how many models support each result, which differ and which lack usable data. | At synthetic ES Lab checkpoint 33, all three pick 6,000. Raw volume is positive while OI and directionalized volume are negative. If one model is unavailable, show two available out of three and withhold any claim of three-way agreement. Treat zero as a distinct sign state. |
+| 11C | **Expiry comparison.** Combine 10C and 11B. Remove the same nearest dated expiry across models, compare the remaining walls and save the original and scenario assumptions with the result. | At checkpoint 33 the volume and directionalized walls move to 6,050 while OI moves to 5,950. Restore and reopen the comparison to reproduce both states. Explain unavailable comparisons when expiry identity or pricing is insufficient. |
+
+**User check.** Ask traders to explain one agreement, one conflict and one
+missing-input case. Track interpretation errors separately. Agreement is a
+count of model results. It conveys neither a probability of a price reaction
+nor observed dealer inventory.
+
+### 0.12.0 Personal Edge Validation
+
+**Goal.** Use the [personal baseline](docs/personal-baseline.md) and
+[ledger](docs/decision-ledger.md) to test whether gamma changes the value
+of a trader's existing process. Follow [the comparison protocol](#the-comparison-that-matters).
+Choose cases independently of gamma, include no-flip days and lock the first
+Watch and rationale before assigning the equal-time second look.
+
+| ID | Deployable change | Acceptance check |
+| --- | --- | --- |
+| 12A | **Opening-range review.** Offer a saved ES study preset at 7:00 a.m. Pacific with the completed 30-minute opening range, prior-session support and resistance, pivots and a personal level. | Use only information available at cutoff. Mark incomplete references unavailable. Lock both choices and score them on the same next 30 minutes. A coverage gap or contract change leaves the pair unknown under the existing rule. |
+| 12B | **EMA pullback review.** Add a separate preset for the 8 EMA on completed 10-minute regular-session bars. Record cutoff, session convention and bar coverage. | With continuous observations from 6:30 a.m. Pacific, the first eligible value appears at 7:50 a.m. Pacific. Verify it is absent at 7:49 and when required bars are missing. Keep the opening-range and EMA samples separate. |
+| 12C | **Paired review.** Group decisions by preset and second-look assignment. Compare the change in 30-minute visits for chart-plus-gamma versus chart alone. Show distances, nearest-level comparison, repeats, exclusions and missing evidence. | Reconcile gains, losses, ties, unchanged choices and unknowns to original records. Preserve the first eligible decision per session under the ledger rule. Withhold estimates when registered coverage or precision requirements fail. Retain adverse and flat results. |
+| 12D | **Reaction study.** Add a separate optional report after 12C. Predeclare direction, first-touch rule, horizon and thresholds for rejection and continuation. Measure maximum favorable and adverse excursion and the fixed-horizon move. | Replay known paths covering a rejection, continuation, unresolved reaction, no touch and missing observations. Keep the original visit score unchanged. Report excursions only where the declared path and direction support them. |
+
+**User check.** Have traders reopen a prior choice, explain what they
+gained or gave up, and complete a second review on unfamiliar sessions.
+Measure repeat use separately from the outcome comparison. A visit or
+reaction alone cannot establish a fill, profit or predictive edge.
+
+### Follow-on decisions
+
+| Deferred option | When to revisit | Boundary |
+| --- | --- | --- |
+| Strike-by-expiry 3D surface | After 10C, if users still struggle to locate concentrations with the histogram and heatmap | Test an optional view of the same priced cells against the existing two-dimensional views. Keep exact values accessible and distinguish this from the price-by-time scenario landscape. |
+| Execution-cost study | After 12D, with an independently registered rule and suitable authorized data | Model timing, executable prices, unfilled orders, slippage and fees separately. Preserve descriptive results. Brokerage execution remains out of scope. |
 
 ## Priority And Gate Map
 
@@ -261,11 +350,10 @@ collection with a recorded reason.
 The checkpoint handoff, guided native capture intake, saved-session model
 comparisons, flip investigations and blind review are implemented in their
 bounded offline scopes. The guides and work packets record their use and
-evidence. The remaining items
-below are hypotheses ordered by dependency and the inspected workflow gaps,
-not measured demand, promised delivery dates, estimated returns or current
-implementation authority. Reuse existing research, export and lifecycle
-capabilities before adding parallel systems.
+evidence. The [release sequence](#release-sequence) sets delivery order.
+The table below tracks validation priorities and remaining candidates.
+Reuse existing research, export and lifecycle capabilities before adding
+parallel systems.
 
 | Priority | Candidate | Acceptance or demand gate |
 | --- | --- | --- |
@@ -490,8 +578,9 @@ beta. Both require Phase 0 and observed Phase 1 acceptance:
   Replay and Review. Historical research must accept the selected user input
   and preserve an immutable checkpoint; Review can begin with daily evidence
   packs. Bundled synthetic examples alone do not establish recurring value.
-- Show OI, raw-volume, and directionalized-volume agreement or dissent without
-  blending their quantities.
+- Use the [Model Agreement](#0110-model-agreement) checks to verify that
+  users can distinguish agreement on a wall from agreement on sign, spot
+  missing inputs and trace each conclusion to its own quantity source.
 - For a live branch, add local rule-based alerts that carry provider, model, as-of, quality, and
   readiness provenance. A degraded feed suppresses or clearly downgrades an
   alert according to a predeclared rule.
@@ -587,8 +676,9 @@ predictive or execution claims do require their corresponding evidence.
   multiplicity controls, and promotion criteria.
 - Publish descriptive stability and disagreement first. Preserve null,
   negative, unresolved, and failed-data results.
-- Distinguish best favorable excursion, adverse excursion, fixed-horizon move,
-  rule-based execution, and account return.
+- Keep the [paired visit and reaction studies](#0120-personal-edge-validation)
+  separate. Distinguish maximum favorable and adverse excursion, fixed-horizon
+  move, rule-based execution and account return.
 
 ### Exit gate
 
@@ -754,6 +844,12 @@ phase uses them as a gate.
 
 ## Immediate Continuation Point
 
+**Planning checkpoint.** The first planned deployment is
+[10A · Session summary](#0100-market-overview). When implementation begins,
+limit that increment to the summary and protected chart-first entry.
+The charts, agreement comparisons and outcome studies have their own
+acceptance checks. No release is in progress.
+
 Follow the [Current Work Order](#current-work-order): recruit and run six
 consented observations using the prepared October guided-intake cohort and its
 participant-only delivery. Follow [Study Recruitment](docs/study-recruitment.md)
@@ -775,5 +871,5 @@ and use [Live Population Preparation](docs/live-population-prep.md) to validate
 the frozen plan before any authorized live run. Offline product completion
 does not supply credentials, data rights or live-readiness evidence.
 
-Contributor-sized offline tasks remain in
-[Good First Issues](docs/good-first-issues.md), not in this strategic roadmap.
+The [deployable increments](#deployable-increments) define release scope.
+Contributor-sized offline tasks remain in [Good First Issues](docs/good-first-issues.md).
