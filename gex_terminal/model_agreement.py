@@ -43,9 +43,23 @@ async def build(data):
     result = {"source": checkpoint.source, "spot": checkpoint.spot,
               "engine": wind.calculation_identity(), "models": []}
     cache = wind._GammaCache()
+    nearest = []
     for model in MODELS:
         state = wind._state(checkpoint, {**request, "model": model}, gamma_cache=cache)
-        result["models"].append(column(state))
+        c = column(state)
+        result["models"].append(c)
+        rows = state["contracts"]
+        if (state["status"] != "available" or not rows or c["selected"] != c["priced"]
+                or any(row["expiry_authority"] != "exact_timestamp" for row in rows)):
+            continue
+        nearest.append(min(rows, key=lambda r: r["remaining_dte"])["expiry_timestamp"])
+    if len(nearest) == 3 and len(set(nearest)) == 1:
+        result["removed_expiry"] = nearest[0]
+        for c in result["models"]:
+            branch = {**request, "exclude_nearest_expiry": True, "model": c["model"]}
+            c["without_nearest"] = column(wind._state(checkpoint, branch, gamma_cache=cache))
+    else:
+        result["unavailable"] = "Require complete pricing and a shared exact nearest expiry across three models."
     result["walls"] = support(result["models"], "gamma_wall")
     result["signs"] = support(result["models"], "sign")
     return seal("agreement", request, result)

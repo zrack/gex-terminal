@@ -22,3 +22,9 @@ class AgreementTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(agreement.support(r["models"], "sign")["available"], 2)
         self.assertIn("0", agreement.support(r["models"], "sign")["groups"])
         self.assertFalse(agreement.support(r["models"], "gamma_wall")["unanimous"])
+
+    async def test_remove(self):
+        r = await agreement.build(agreement.example())
+        self.assertEqual([m["without_nearest"]["gamma_wall"] for m in r["result"]["models"]],
+                         [5950, 6050, 6050])
+        self.assertIn("unavailable", (await agreement.build({"session": "zero-gamma-flip"}))["result"])

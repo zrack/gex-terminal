@@ -232,6 +232,7 @@
       row('USD / 1% move', c => c.net_usd_per_percent);
       row('Net sign', c => c.sign);
       row('Wall', c => c.gamma_wall);
+      row('Wall after removal', c => c.without_nearest?.gamma_wall);
       row('Priced / selected', c => c.priced + ' / ' + c.selected);
       row('Max IV age (s)', c => c.iv_age_seconds);
       row('Direction coverage', c => c.directional_coverage);
@@ -240,6 +241,15 @@
         Object.entries(tally.groups).map(([key, names]) => key + ' (' + names.length + ')').join(' / ');
       target.replaceChildren(table, node('p', votes('Walls',r.walls)), node('p', votes('Signs',r.signs)), node('p','As of ' + r.source.as_of +
         '. Separate quantity sources. Terminal selected uses positive volume then OI. No fallback in these columns.'));
+      const save = node('button','Save comparison');
+      save.onclick = () => {
+        const link = node('a');
+        link.href = URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+        link.download = 'agreement.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+      target.append(node('p', r.unavailable || 'Scenario removes ' + r.removed_expiry + '. Original stays in the Wall row.'), save);
     } catch (err) { if (original === state.calculation) target.textContent = err.message; }
   }
   let mapGeneration = 0;
