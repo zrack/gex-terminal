@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- [0.11 work](docs/work-packets/GEX-11-CONFLUENCE.md) compares three models and the same expiry removal, then groups aligned ES levels by distance.
+
 - [0.10 work](docs/work-packets/GEX-10-MAP.md) adds checkpoint Overview, Persistence navigation and offline [SPX maps and ES projection](docs/offline-research.md).
 
 - [Gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap)

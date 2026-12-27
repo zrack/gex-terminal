@@ -57,3 +57,36 @@ times, cutoff and projection with the first 09:30 Eastern cash-open inputs.
 Use a parent already available at that cutoff. Keep the calendar and prior-close reference. Save under a new name. Reopening
 verifies the stored inputs and result without fetching later prices. Digests
 detect changes relative to a trusted original. They cannot prove provenance.
+
+## Model agreement and confluence
+
+Choose **Compare three positioning models** on Overview. At synthetic Lab
+checkpoint 33 each model selects 6,000. Only raw volume has positive net
+exposure. Removing the nearest expiration leaves the OI wall 100 points
+below the two volume walls. Save the comparison to keep both states.
+
+```sh
+gex-terminal wind-tunnel research agreement --output models.json
+gex-terminal wind-tunnel research verify-agreement --input models.json
+gex-terminal wind-tunnel research confluence --template --output overlay.json
+gex-terminal wind-tunnel research confluence --input overlay.json --output group.json
+gex-terminal wind-tunnel research verify-confluence --input group.json
+```
+
+Open `group.json` under **Overview → Confluence**. Its synthetic fixture
+declares ESU26 for Lab 33 and a single-session calendar. To use a saved
+checkpoint, pass a Wind Tunnel calculation request with its portable
+`terminal_checkpoint` to `agreement --input`. Supply that receipt and the
+verified map as `agreement` and `map`. Bind the actual contract to the
+checkpoint digest in `contract_checkpoint` from your own source records.
+The checkpoint format alone cannot verify the delivery month. Never infer it
+from an option expiry. Keep your original files private.
+
+The projected price and checkpoint must agree on spot and time. An opening
+range requires an explicit completed observation at or after 07:00 Pacific.
+Each group spans at most `tolerance_ticks` times 0.25 ES points. Overlapping
+groups can share rows. A gamma wall, call wall and put wall from one chain
+have one options lineage. Positive distance means a level is above spot.
+Negative room means price is beyond that wall. The IV age screen uses five
+minutes for this comparison. Change the tolerance in the inputs and save a
+new receipt to compare group membership. No group indicates a probability.

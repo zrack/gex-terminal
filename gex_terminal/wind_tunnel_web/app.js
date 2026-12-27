@@ -73,6 +73,8 @@
     text('#source-fingerprint','Calculation pending');
     $('#original-summary').replaceChildren();
     $('#agreement-result').replaceChildren();
+    $('#confluence-output').replaceChildren();
+    ++confluenceGeneration;
     ++mapGeneration;
     $('#map-output').replaceChildren();
     $('.metric-strip').hidden = true;
@@ -251,6 +253,32 @@
       };
       target.append(node('p', r.unavailable || 'Scenario removes ' + r.removed_expiry + '. Original stays in the Wall row.'), save);
     } catch (err) { if (original === state.calculation) target.textContent = err.message; }
+  }
+  let confluenceGeneration = 0;
+  async function showConfluence(file) {
+    const generation = ++confluenceGeneration, target = $('#confluence-output');
+    target.replaceChildren();
+    try {
+      if (file && file.size > maxReceiptBytes) throw new Error('Receipt exceeds 32 MiB.');
+      const {inputs:d,result:r} = await api('confluence', {method:'POST',rawBody:file ? await file.text() : '{"example":true}'});
+      if (generation !== confluenceGeneration) return;
+      target.append(node('h3', [d.map.inputs.origin,r.contract,r.as_of,d.horizon].join(' · ')),
+        node('p', r.unavailable || 'From ' + r.spot + ' · upper room ' + formatNumber(r.to_upper_wall) +
+          ' · lower room ' + formatNumber(r.to_lower_wall) + ' pts · tolerance ' + d.tolerance_ticks + ' ticks'));
+      const table = node('table');
+      const row = (...cells) => {
+        const tr = node('tr');
+        for (const cell of cells) tr.append(node('td', String(cell ?? '—')));
+        table.append(tr);
+      };
+      row('Group','Family','Model','Level','Net sign','ES','Points','Ticks','EM','Status','Source');
+      r.levels.forEach((v,i) => {
+        const groups = r.clusters.flatMap((g,n) => g.members.includes(i) ? [n+1] : []);
+        row(groups.join(', '),v.family,modelNames[v.model] || v.model,v.role,v.sign,
+          ...[v.price,v.points,v.ticks,v.em_units].map(n => formatNumber(n,3)),v.status,v.source);
+      });
+      target.append(table);
+    } catch (err) { if (generation === confluenceGeneration) target.textContent = err.message; }
   }
   let mapGeneration = 0;
   async function openMap(file) {
@@ -1470,6 +1498,12 @@
     }
   }
   function bindEvents() {
+    $('#confluence-demo').onclick = () => showConfluence();
+    $('#confluence-file').onchange = event => {
+      const file = event.target.files[0];
+      if (file) showConfluence(file);
+      event.target.value = '';
+    };
     $('#agreement').onclick = compareThree;
     $('#map-demo').onclick = () => openMap();
     $('#map-file').onchange = event => {

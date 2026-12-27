@@ -11,7 +11,7 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 **December 27, 2026 · Local implementation, unreleased.** The next three core releases retain
 Market Overview, Model Agreement and Personal Edge Validation, and add an
 independent expected-move map, confluence analysis and Wind Tunnel validation.
-See [0.10 implementation](docs/work-packets/GEX-10-MAP.md). Release numbers set the order and carry no
+See [0.10 implementation](docs/work-packets/GEX-10-MAP.md) and [0.11 implementation](docs/work-packets/GEX-11-CONFLUENCE.md). Release numbers set the order and carry no
 delivery dates. The calculation, display and research layers remain part of
 the MIT core; no commercial launch or provider-readiness change is implied.
 
