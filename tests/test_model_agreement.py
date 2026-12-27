@@ -11,3 +11,14 @@ class AgreementTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(c["net_usd_per_percent"], standalone["baseline"]["summary"]["total_net_gex"])
             self.assertEqual(c["gamma_wall"], 6000)
         self.assertEqual(await agreement.verify(r), r)
+
+    async def test_votes(self):
+        r = (await agreement.build(agreement.example()))["result"]
+        self.assertTrue(r["walls"]["unanimous"])
+        self.assertEqual(len(r["signs"]["groups"]["-1"]), 2)
+        self.assertFalse(r["signs"]["unanimous"])
+        r["models"][0]["status"] = "no_data"
+        r["models"][1]["sign"] = 0
+        self.assertEqual(agreement.support(r["models"], "sign")["available"], 2)
+        self.assertIn("0", agreement.support(r["models"], "sign")["groups"])
+        self.assertFalse(agreement.support(r["models"], "gamma_wall")["unanimous"])

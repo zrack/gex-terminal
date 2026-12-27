@@ -26,6 +26,15 @@ def column(state):
     }
 
 
+def support(models, key):
+    groups = {}
+    for c in models:
+        if c["status"] == "available" and c[key] is not None:
+            groups.setdefault(str(c[key]), []).append(c["model"])
+    count = sum(map(len, groups.values()))
+    return {"available": count, "groups": groups, "unanimous": count == 3 and len(groups) == 1}
+
+
 async def build(data):
     request = wind.normalize_request(data)
     require(not any(request[k] for k in ("spot_shift", "iv_shift", "time_advance", "exclude_nearest_expiry")),
@@ -37,6 +46,8 @@ async def build(data):
     for model in MODELS:
         state = wind._state(checkpoint, {**request, "model": model}, gamma_cache=cache)
         result["models"].append(column(state))
+    result["walls"] = support(result["models"], "gamma_wall")
+    result["signs"] = support(result["models"], "sign")
     return seal("agreement", request, result)
 
 

@@ -236,7 +236,9 @@
       row('Max IV age (s)', c => c.iv_age_seconds);
       row('Direction coverage', c => c.directional_coverage);
       row('Status', c => c.reason || c.status);
-      target.replaceChildren(table, node('p','As of ' + r.source.as_of +
+      const votes = (label, tally) => label + ' · ' + tally.available + '/3 available · ' +
+        Object.entries(tally.groups).map(([key, names]) => key + ' (' + names.length + ')').join(' / ');
+      target.replaceChildren(table, node('p', votes('Walls',r.walls)), node('p', votes('Signs',r.signs)), node('p','As of ' + r.source.as_of +
         '. Separate quantity sources. Terminal selected uses positive volume then OI. No fallback in these columns.'));
     } catch (err) { if (original === state.calculation) target.textContent = err.message; }
   }
