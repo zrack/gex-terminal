@@ -204,6 +204,46 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  function drawDistribution(target, title, rows, spot) {
+    const section = node('section', undefined, 'distribution');
+    const table = node('table'), caption = node('caption'), body = node('tbody');
+    const peak = rows.reduce((n,r) => Math.max(n, Math.abs(r.net)), 0);
+    let start = 0;
+    const previous = node('button', 'Previous'), next = node('button', 'Next');
+    function page() {
+      const end = Math.min(start + 12, rows.length);
+      caption.textContent = title + ' · ' + (start + 1) + '–' + end + ' of ' + rows.length +
+        ' · priced net USD per 1% move' + (spot ? ' · ◆ price ' + spot : ' · Pacific');
+      body.replaceChildren();
+      for (let i = start; i < end; i++) {
+        const {key, label, net} = rows[i];
+        const tr = node('tr'), th = node('th'), chart = node('td');
+        th.textContent = label;
+        const bar = node('span', '', net < 0 ? 'negative' : 'positive');
+        bar.style.width = (peak ? 50 * Math.abs(net) / peak : 0) + '%';
+        chart.append(bar);
+        tr.append(th, chart, node('td', String(net)));
+        body.append(tr);
+      }
+      previous.disabled = !start;
+      next.disabled = end === rows.length;
+    }
+    if (spot) {
+      const at = rows.findIndex(r => r.key >= spot);
+      const index = at < 0 ? rows.length - 1 : at;
+      if (index >= 0 && rows.length) {
+        rows[index].label += spot === rows[index].key ? ' ◆' : at < 0 ? ' ↑◆' : ' ↓◆';
+        start = Math.max(0, index - 5);
+      }
+    }
+    previous.onclick = () => { start = Math.max(0,start-12); page(); };
+    next.onclick = () => { start += 12; page(); };
+    table.append(caption,body);
+    section.append(table);
+    if (rows.length > 12) section.append(previous,next);
+    target.append(section);
+    page();
+  }
   function overview(report) {
     const {baseline: b, source: src = {}} = report;
     const target = $('#original-summary');
@@ -227,6 +267,17 @@
     target.replaceChildren(node('h3', [src.label || src.symbol || state.source, contract, pacific].join(' · ')),
       node('p', [label, b.model_label, src.source_ref || state.source].join(' · ')), detail,
       node('p', coverageSummary(coverageOf(b)) + ' ' + (b.reason || ''), 'chart-caption'));
+    if (b.status === 'available' && b.matrix?.strikes && b.contracts?.length) {
+      const grid = GammaPersistence.build(report, coverageOf);
+      const strikes = [...grid.original.totals].map(([key, net]) => ({key, label:String(key), net}));
+      const expiries = grid.expiries.map(({key,label}) => {
+        let net = 0;
+        for (const line of grid.original.cells.values()) net += line.get(key)?.net ?? 0;
+        return {key,label,net};
+      }).filter(row => [...grid.original.cells.values()].some(line => line.has(row.key)));
+      drawDistribution(target, 'Strike', strikes, b.spot);
+      drawDistribution(target, 'Expiry', expiries);
+    }
     status('Overview ready · original checkpoint');
   }
   let persistence;
