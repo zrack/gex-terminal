@@ -760,6 +760,13 @@ def create_app(workspace: Path | str, *, token: str | None = None,
 
     for path in app[ASSETS_KEY]:
         app.router.add_get(path, static_asset)
+    async def agreement(request):
+        from .model_agreement import build
+        body = await read_body(request)
+        return await run_bounded(request, lambda: build(body), kind="models")
+
+    app.router.add_post("/api/agreement", agreement)
+
     async def open_map(request):
         from . import expected_move
 

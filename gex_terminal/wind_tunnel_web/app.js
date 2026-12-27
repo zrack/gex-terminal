@@ -72,6 +72,7 @@
     text('#compare-caption','');
     text('#source-fingerprint','Calculation pending');
     $('#original-summary').replaceChildren();
+    $('#agreement-result').replaceChildren();
     ++mapGeneration;
     $('#map-output').replaceChildren();
     $('.metric-strip').hidden = true;
@@ -210,6 +211,35 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  async function compareThree() {
+    const original = state.calculation;
+    if (!original) return;
+    const target = $('#agreement-result');
+    target.textContent = 'Calculating from the original checkpoint…';
+    try {
+      const request = {...original.request, spot_shift:0, iv_shift:0, time_advance:0, exclude_nearest_expiry:false};
+      const raw = await api('agreement', {method:'POST',body:request,text:true});
+      if (original !== state.calculation) return;
+      const {result:r} = JSON.parse(raw);
+      const table = node('table');
+      const row = (name, fn) => {
+        const tr = node('tr');
+        tr.append(node('th',name));
+        for (const model of r.models) tr.append(node('td',String(fn(model) ?? 'Unavailable')));
+        table.append(tr);
+      };
+      row('Source', c => modelNames[c.model]);
+      row('USD / 1% move', c => c.net_usd_per_percent);
+      row('Net sign', c => c.sign);
+      row('Wall', c => c.gamma_wall);
+      row('Priced / selected', c => c.priced + ' / ' + c.selected);
+      row('Max IV age (s)', c => c.iv_age_seconds);
+      row('Direction coverage', c => c.directional_coverage);
+      row('Status', c => c.reason || c.status);
+      target.replaceChildren(table, node('p','As of ' + r.source.as_of +
+        '. Separate quantity sources. Terminal selected uses positive volume then OI. No fallback in these columns.'));
+    } catch (err) { if (original === state.calculation) target.textContent = err.message; }
+  }
   let mapGeneration = 0;
   async function openMap(file) {
     const generation = ++mapGeneration, target = $('#map-output');
@@ -1428,6 +1458,7 @@
     }
   }
   function bindEvents() {
+    $('#agreement').onclick = compareThree;
     $('#map-demo').onclick = () => openMap();
     $('#map-file').onchange = event => {
       const file = event.target.files[0];
