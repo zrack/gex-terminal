@@ -1,0 +1,22 @@
+import unittest
+
+from gex_terminal.expected_move import build, example, verify
+
+
+class NativeTests(unittest.TestCase):
+    def test_references(self):
+        d = example()
+        r = build(d)
+        maps = r["result"]["maps"]
+        for actual, expected in zip(maps["daily"]["spx"].values(), (5940, 5970, 6000, 6030, 6060)):
+            self.assertAlmostEqual(actual, expected)
+        self.assertEqual(round(maps["weekly"]["em"], 2), 134.16)
+        self.assertNotEqual(maps["weekly"]["em"], 134.16)
+        d["sessions"].pop()
+        self.assertAlmostEqual(build(d)["result"]["maps"]["weekly"]["em"], 120)
+        self.assertEqual(verify(r), r)
+
+    def test_unavailable(self):
+        for patch in ({"anchor": 0}, {"vol_percent": None}, {"vol_at": "2026-08-21T20:01:00Z"},
+                      {"anchor_at": "2026-08-20T20:00:00Z"}):
+            self.assertFalse(build({**example(), **patch})["result"]["maps"])
