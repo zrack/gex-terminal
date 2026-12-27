@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- [0.10 work](docs/work-packets/GEX-10-MAP.md) adds checkpoint Overview, Persistence navigation and offline [SPX maps and ES projection](docs/offline-research.md).
+
 - [Gamma persistence heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap)
   compares signed exposure by strike and expiration. Select a level and remove
   the nearest expiry to see both modeled walls and the remaining exposure.

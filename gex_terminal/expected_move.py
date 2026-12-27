@@ -13,6 +13,7 @@ FRESH = timedelta(minutes=5)
 
 def example():
     return {
+        "projection": projection_input("ESU26", "2026-08-21T20:00:00Z", 6025, 6000),
         "source": "Synthetic SPX and volatility example", "origin": "synthetic",
         "calendar": "Synthetic US cash week, full sessions", "short_sessions": [],
         "sessions": [f"2026-08-{d}" for d in range(24, 29)],
@@ -65,8 +66,60 @@ def native(data, *, opening=False):
 
 
 def build(data):
-    return seal("expected-move", data, native(data))
+    opening = "original" in data
+    if opening:
+        parent = data["original"]
+        require(isinstance(parent, dict) and isinstance(parent.get("inputs"), dict)
+                and "original" not in parent["inputs"], "Reference a single original map.")
+        old = verify(parent)["inputs"]
+        require(isinstance(data.get("reason"), str) and data["reason"].strip()
+                and all(data[k] == old[k] for k in ("sessions", "prior_close", "calendar", "short_sessions", "origin"))
+                and stamp(data["cutoff"]) > stamp(old["cutoff"]),
+                "Supply a reason and keep the original horizon.")
+    result = native(data, opening=opening)
+    result["scenario"] = "cash-open" if opening else "original"
+    result["projection_status"] = projection(data, result)
+    return seal("expected-move", data, result)
 
 
 def verify(record):
     return reproduce(record, build(check(record, "expected-move")))
+
+
+def projection_input(contract, instant, es, spx):
+    return {"contract": contract, "es_contract": contract, "as_of": instant,
+            "es": es, "es_at": instant, "spx": spx, "spx_at": instant}
+
+
+def projection(data, result):
+    import re
+
+    p = data.get("projection") or {}
+    if not result["maps"]:
+        return result["status"]
+    if not all(number(p.get(k), low=.01) for k in ("spx", "es")) or not all(
+            p.get(k) for k in ("as_of", "spx_at", "es_at", "contract", "es_contract")):
+        return "missing synchronized prices or contract"
+    if not re.fullmatch(r"ES[HMUZ][0-9]{2,4}", p["contract"]) or p["contract"] != p["es_contract"]:
+        return "different or unidentified ES contract"
+    as_of, es_at, cash_at = (stamp(p[k]) for k in ("as_of", "es_at", "spx_at"))
+    local = as_of.astimezone(EASTERN)
+    day = local.date().isoformat()
+    close = 1300 if day in data["short_sessions"] else 1600
+    if as_of < stamp(data["cutoff"]) or max(es_at, cash_at) > as_of:
+        return "future observation"
+    if as_of - min(es_at, cash_at) > FRESH or abs(es_at - cash_at) > timedelta(seconds=1):
+        return "stale or unsynchronized prices"
+    for t in (as_of, cash_at, es_at):
+        et = t.astimezone(EASTERN)
+        if t != stamp(data["prior_close"]) and (
+            day not in data["sessions"] or et.date() != local.date() or
+            not 93000 <= int(et.strftime("%H%M%S")) <= close * 100):
+            return "outside declared cash session"
+    if cash_at == stamp(data["anchor_at"]) and p["spx"] != data["anchor"]:
+        return "conflicting cash prints"
+    basis = p["es"] - p["spx"]
+    result.update(basis=basis, contract=p["contract"], as_of=p["as_of"], projection_unit="ES points")
+    for row in result["maps"].values():
+        row["es"] = {key: level + basis for key, level in row["spx"].items()}
+    return "available"

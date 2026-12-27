@@ -68,6 +68,8 @@
     clearLandscape();
     if (persistence) persistence(null);
     $('#original-summary').replaceChildren();
+    ++mapGeneration;
+    $('#map-output').replaceChildren();
     $('.metric-strip').hidden = true;
     $('#result-notice').hidden = true;
   }
@@ -204,6 +206,33 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  let mapGeneration = 0;
+  async function openMap(file) {
+    const generation = ++mapGeneration, target = $('#map-output');
+    target.replaceChildren();
+    try {
+      if (file && file.size > maxReceiptBytes) throw new Error('Map exceeds 32 MiB.');
+      const record = await api('expected-move', {method:'POST', rawBody:file ? await file.text() : '{"example":true}'});
+      if (generation !== mapGeneration) return;
+      const {inputs:d, result:r} = record;
+      target.append(node('h3', [r.scenario, d.origin, d.source, d.cutoff].join(' · ')),
+        node('p', [d.calendar, d.vol_percent + '% annualized', r.formula, d.reason].filter(Boolean).join(' · ')),
+        node('p', r.contract ? r.contract + ' basis ' + signed(r.basis) + ' at ' + r.as_of : r.projection_status));
+      const table = node('table');
+      const row = (...values) => {
+        const line = node('tr');
+        for (const value of values) line.append(node('td', value));
+        table.append(line);
+      };
+      row('Horizon', 'Level', 'SPX', r.contract || 'ES');
+      for (const [key,map] of Object.entries(r.maps)) {
+        for (const [name,level] of Object.entries(map.spx)) {
+          row(key + ' (' + map.n + ')', name.replaceAll('_',' '), formatNumber(level), formatNumber(map.es?.[name]));
+        }
+      }
+      target.append(table, node('p','Volatility proxy only. Intraday containment and direction remain unknown.'));
+    } catch (error) { if (generation === mapGeneration) target.textContent = error.message; }
+  }
   let drill = {};
   function drawDistribution(target, title, rows, spot) {
     const section = node('section', undefined, 'distribution');
@@ -1373,6 +1402,12 @@
     }
   }
   function bindEvents() {
+    $('#map-demo').onclick = () => openMap();
+    $('#map-file').onchange = event => {
+      const file = event.target.files[0];
+      if (file) openMap(file);
+      event.target.value = '';
+    };
     $('#open-session').addEventListener('click', showIntake); $('#session-file').addEventListener('change', changeIntakeFile); $('#intake-rights').addEventListener('change', () => {if (!$('#intake-rights').checked) {discardIntake(); text('#intake-status', 'Permission check cleared. Verify again before opening this file.');} toggleIntake();}); $('#verify-session').addEventListener('click', verifySession); $('#open-intake-checkpoint').addEventListener('click', openIntakeCheckpoint); $('#cancel-intake').addEventListener('click', () => {discardIntake(); $('#intake-dialog').close();}); $('#intake-dialog').addEventListener('cancel', discardIntake); $('#intake-dialog').addEventListener('close', discardIntake);
     $('#source').addEventListener('change', event => loadSource(event.target.value));
     $('#scan-saved-flips').addEventListener('click', scanSavedFlips);

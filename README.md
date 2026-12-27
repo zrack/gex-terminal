@@ -71,6 +71,7 @@ gex-terminal wind-tunnel workspace
 
 | What you want to know | Where to look |
 | --- | --- |
+| Where do the modeled SPX shelves fall on ES? | [Offline research](docs/offline-research.md) |
 | Which strikes drive the modeled exposure? | [Terminal](docs/first-run.md) · `gex-terminal --demo` |
 | Would the levels move if volatility changed? | [Market Wind Tunnel](docs/model-comparison.md) |
 | Did switching levels gain or lose a test? | [Personal baseline](docs/personal-baseline.md) |

@@ -292,3 +292,4 @@
 .distribution span {position:absolute;height:40%;top:30%;background:#35ccb8;left:50%}
 .distribution span.negative {background:#ef7887;left:auto;right:50%}
 .distribution button[aria-pressed=true],.persistence-scroll th.selected-expiry {outline:2px solid #ffbd35;outline-offset:-2px}
+.map-panel {padding:1rem 0;overflow:auto}.map-panel summary{color:#47d5c5;cursor:pointer}.map-panel label{display:block;margin:1rem 0}

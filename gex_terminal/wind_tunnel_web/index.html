@@ -129,6 +129,13 @@
       </div>
       <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="view-panel">
         <div id="original-summary" aria-live="polite"></div>
+        <details class="map-panel">
+          <summary>Expected move · separate SPX reference</summary>
+          <p>Use a frozen map independently of the selected gamma checkpoint. Prices come from the map receipt.</p>
+          <button type="button" id="map-demo">Synthetic example</button>
+          <label>Open local map receipt <input id="map-file" type="file" accept=".json"></label>
+          <div id="map-output" aria-live="polite"></div>
+        </details>
       </section>
       <section id="panel-landscape" role="tabpanel" aria-labelledby="tab-landscape" class="view-panel" hidden>
         <div class="chart-heading"><div><h2>Modeled Net GEX</h2><p>Underlying price × time advanced · conditional on fixed quantities</p></div><div class="chart-legend"><span class="baseline">Original state</span><span class="scenario">Recalculated scenario</span></div></div>

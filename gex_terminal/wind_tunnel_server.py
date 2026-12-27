@@ -760,6 +760,15 @@ def create_app(workspace: Path | str, *, token: str | None = None,
 
     for path in app[ASSETS_KEY]:
         app.router.add_get(path, static_asset)
+    async def open_map(request):
+        from . import expected_move
+
+        body = await read_body(request)
+        if body == {"example": True}:
+            body = expected_move.build(expected_move.example())
+        return web.json_response(expected_move.verify(body))
+
+    app.router.add_post("/api/expected-move", open_map)
     app.router.add_get("/api/catalog", catalog)
     app.router.add_get("/api/checkpoints", checkpoints)
     app.router.add_get("/api/examples", examples)

@@ -17,3 +17,12 @@ blind decisions free of exploration data and flag prior exploration.
 The maintainer owns release review. Revert the incremental commits in reverse
 order to disable these views. Preserve original files. The ten-replay task
 and unfamiliar-session timing still need participants.
+
+## Local evidence
+
+The [guide](../offline-research.md) describes the offline inputs. Chrome
+(`python -m scripts.verify_overview`, optional Playwright) summed both tables
+against the displayed net, removed and restored the nearest expiry, and
+displayed 6,085. A wheel installed to an isolated target outside the checkout
+reproduced the original bytes and refused overwrite. The lab supplies the
+ES root only. A missing contract month stays unverified in Overview.
