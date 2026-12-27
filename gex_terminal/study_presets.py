@@ -6,7 +6,7 @@ import re
 from .offline_receipts import check, number, reproduce, require, seal, stamp
 from .price_levels import PACIFIC, calculate_levels
 
-PRESETS = {"opening": time(7)}
+PRESETS = {"opening": time(7), "ema": time(7, 50)}
 SCHEDULE = "Pacific weekday regular session from 06:30, right edge excluded"
 
 
@@ -18,7 +18,7 @@ def example(day="2026-08-24", preset="opening"):
     return {"preset": preset, "day": day, "contract": "ESU26", "origin": "synthetic",
             "source": "Synthetic five-minute observations", "personal": tick(start, 6003),
             "prices": [tick(start + timedelta(minutes=i), 6000 + (i % 4 - 1) * .25)
-                       for i in range(0, 31, 5)]}
+                       for i in range(0, 81 if preset == "ema" else 31, 5)]}
 
 
 def build(data):
@@ -38,12 +38,15 @@ def build(data):
     refs = calculate_levels(ticks, cutoff, "ES")
     levels = {x["id"]: x["price"] for x in refs["levels"]}
     required = ("or30_high", "or30_low", "prior_high", "prior_low", "pivot", "r1", "s1")
+    if data["preset"] == "ema":
+        required = ("ema8",)
     personal = data["personal"]
     if personal and stamp(personal["time"]) <= cutoff and personal["contract"] == data["contract"]:
         if number(personal["price"], low=.25) and personal["price"] % .25 == 0:
             levels["personal"] = personal["price"]
     spot = ticks[-1][1] if ticks and cutoff - ticks[-1][0] <= timedelta(minutes=5) else None
     return seal("es-preset", data, {
+        "completed_10m_bars": 8 if data["preset"] == "ema" and "ema8" in levels else None,
         "schedule": SCHEDULE, "cutoff": cutoff.isoformat(), "spot": spot,
         "references": {k: levels.get(k) for k in (*required, "personal")},
         "eligible": spot is not None and all(k in levels for k in required[:2]),

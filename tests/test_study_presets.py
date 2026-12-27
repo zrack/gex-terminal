@@ -17,3 +17,17 @@ class PresetTests(unittest.TestCase):
         d["prices"][-1]["contract"] = "ESZ26"
         with self.assertRaises(ValueError):
             build(d)
+
+    def test_completed_bars(self):
+        from datetime import timedelta
+        from gex_terminal.price_levels import calculate_levels
+        from gex_terminal.offline_receipts import stamp
+        d = example(preset="ema")
+        r = build(d)["result"]
+        self.assertTrue(r["eligible"])
+        self.assertEqual(r["references"]["ema8"], 6000.25)
+        levels = calculate_levels([(stamp(t["time"]), t["price"], None) for t in d["prices"]],
+                                  stamp(r["cutoff"]) - timedelta(minutes=1), "ES")
+        self.assertNotIn("ema8", [x["id"] for x in levels["levels"]])
+        del d["prices"][2:4]
+        self.assertFalse(build(d)["result"]["eligible"])
