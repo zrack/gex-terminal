@@ -203,7 +203,7 @@ global.fetch = async (url, options) => {
 };
 let app = fs.readFileSync(root + '/app.js', 'utf8');
 assert(app.includes('  initialize();'));
-app = app.replace('  initialize();', '  globalThis.browser = {initialize, loadSource, requestFromControls, calculate, renderPricingAssumptions, playReplay, runSearch, reopenRequest, saveReceipt, importReceipt, state};');
+app = app.replace('  initialize();', '  globalThis.browser = {initialize, loadSource, setView, requestFromControls, calculate, renderPricingAssumptions, playReplay, runSearch, reopenRequest, saveReceipt, importReceipt, state};');
 vm.runInThisContext(app, {filename: 'app.js'});
 (async () => {
   await browser.initialize();
@@ -232,6 +232,9 @@ vm.runInThisContext(app, {filename: 'app.js'});
   assert.match(elements.get('#header-source').textContent, /Frozen Terminal checkpoint/);
   assert.match(elements.get('#source-context').textContent, /2026-10-19.*Mode: DEMO.*Health: simulated.*synthetic DEMO/);
   const count = requests.length; browser.playReplay(); assert.equal(requests.length, count); assert.equal(browser.state.playback, null);
+  assert.equal(browser.state.view, 'overview');
+  assert.equal(browser.state.surface, null);
+  browser.setView('landscape');
   elements.get('#spot-number').value = '15'; await browser.calculate();
   assert.equal(browser.state.surface.request.spot_shift, 15); assert.deepEqual(browser.state.surface.request.terminal_checkpoint, artifact);
   elements.get('#reset-scenario').listeners.click();
@@ -441,7 +444,7 @@ global.fetch = async (url, options) => {assert(url.startsWith('/api/'), 'Offline
 let app = fs.readFileSync(root + '/app.js', 'utf8'); app = app.replace('  initialize();', '  globalThis.browser = {initialize, loadSource, setView, requestFromControls, calculateModels, scheduleCalculation, applyModelPreset, renderModels, reopenRequest, saveReceipt, showSource, state};'); vm.runInThisContext(app, {filename: 'app.js'});
 const flush = async () => {for (let i = 0; i < 15; i++) await Promise.resolve();};
 (async () => {
-  await browser.initialize(); assert.equal(browser.state.view, 'compare', 'Large source must keep its existing initial Compare view'); assert.equal(browser.state.sources.length, 3, 'Primary saved checkpoint is deduplicated');
+  await browser.initialize(); assert.equal(browser.state.view, 'overview', 'Large sources open on Overview without a landscape grid'); assert.equal(browser.state.sources.length, 3, 'Primary saved checkpoint is deduplicated');
   elements.get('#spot-number').value = '25'; elements.get('#iv-number').value = '1'; elements.get('#time-number').value = '30'; browser.setView('models'); await flush();
   assert.equal(browser.state.view, 'models'); assert(elements.get('.metric-strip').hidden); assert(elements.get('.pricing-coverage').hidden); assert(elements.get('.search-controls').hidden); assert(elements.get('#position-model').disabled);
   let request = requests.filter(item => item.path === 'models').at(-1).body; assert.deepEqual([request.spot_shift, request.iv_shift, request.time_advance, request.grid], [25, 1, 30, false]); assert.equal(request.terminal_checkpoint, terminalArtifact); assert.equal(elements.get('#spot-effective').textContent, 'Original price 7,702.875'); assert.equal(request.detail_level, 'compact'); assert.equal(browser.state.models.request.terminal_checkpoint, undefined); assert.equal(browser.state.modelsRequest.terminal_checkpoint, terminalArtifact); assert.equal(browser.state.modelsRequest.detail_level, 'full');

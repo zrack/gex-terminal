@@ -10,7 +10,7 @@
   const launchCapability = new URLSearchParams(location.hash.slice(1)).get('cap');
   let tabCapability = launchCapability;
   try {if (launchCapability) sessionStorage.setItem(capabilityStorageKey, launchCapability); else tabCapability = sessionStorage.getItem(capabilityStorageKey);} catch (_) { /* A blocked store still permits the current launch link. */ }
-  const state = {capability: tabCapability, sources: [], checkpoints: [], source: null, checkpoint: null, terminalCheckpoint: null, bundledDefaults: null, view: 'landscape', calculation: null, surface: null, search: null, revision: 0, controller: null, surfaceController: null, surfaceBusy: false, largeCheckpoint: false, landscapeRequested: false, searchController: null, sourceRevision: 0, playback: null, saving: false, valid: true, busy: false, searchBusy: false, webgl: null, surfaceRequest: null, loadedSearchGrid: null, models: null, modelsRequest: null, modelsController: null, modelsBusy: false, strikeRange: 'focused'};
+  const state = {capability: tabCapability, sources: [], checkpoints: [], source: null, checkpoint: null, terminalCheckpoint: null, bundledDefaults: null, view: 'overview', calculation: null, surface: null, search: null, revision: 0, controller: null, surfaceController: null, surfaceBusy: false, largeCheckpoint: false, landscapeRequested: false, searchController: null, sourceRevision: 0, playback: null, saving: false, valid: true, busy: false, searchBusy: false, webgl: null, surfaceRequest: null, loadedSearchGrid: null, models: null, modelsRequest: null, modelsController: null, modelsBusy: false, strikeRange: 'focused'};
   const intake = {revision: 0, controller: null, verified: null, busy: false};
   const investigation = {controller: null, report: null, selection: null};
   const savedTimeline = {capture: null, controller: null, markers: [], cache: new Map()};
@@ -67,6 +67,9 @@
     state.calculation = null;
     clearLandscape();
     if (persistence) persistence(null);
+    $('#original-summary').replaceChildren();
+    $('.metric-strip').hidden = true;
+    $('#result-notice').hidden = true;
   }
   function scheduleCalculation() {stopPlayback(); clearSearch(); clearModels(); state.revision++; clearTimeout(calculateTimer); state.controller?.abort(); invalidateCalculation(); $('.metric-strip').hidden = true; renderPricingAssumptions(null); state.busy = false; const request = requestFromControls(); toggleBusy(); if (!request) {status('Invalid scenario inputs', true); text('#scenario-state', 'Inputs need attention'); return;} status('Assumptions changed · recalculating…'); text('#scenario-state', 'Recalculating…'); calculateTimer = setTimeout(() => state.view === 'models' ? calculateModels() : calculate(), 180);}
   function emptyPlot(selector, title, description = '') {const target = $(selector); if (window.Plotly && target.data) Plotly.purge(target); target.classList.add('plot-empty'); target.replaceChildren(node('strong', title), node('p', description));}
@@ -201,6 +204,31 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  function overview(report) {
+    const {baseline: b, source: src = {}} = report;
+    const target = $('#original-summary');
+    const stamp = new Date(b.as_of);
+    const pacific = Number.isFinite(+stamp) ? stamp.toLocaleString('en-US',
+      {timeZone:'America/Los_Angeles', timeZoneName:'short'}) : 'Unknown time';
+    const label = src.synthetic ? 'Synthetic replay' : 'Historical checkpoint';
+    const artifact = checkpointMetadata(report.request.terminal_checkpoint);
+    const ids = [...new Set((artifact.rows || []).map(r => r.underlying_contract_id).filter(Boolean))];
+    const contract = ids.length === 1 ? ids[0] : 'contract month unverified';
+    const detail = node('dl', undefined, 'overview-values');
+    for (const [key, value] of [
+      ['Underlying', b.spot > 0 ? b.spot : null], ['Net USD / 1% move', netOf(b)],
+      ['Gamma wall', wallOf(b)], ['Call wall', b.matrix?.call_wall_strike],
+      ['Put wall', b.matrix?.put_wall_strike], ['Oldest known IV (s)', b.iv_freshness?.max_age_seconds]
+    ]) {
+      const pair = node('div');
+      pair.append(node('dt', key), node('dd', Number.isFinite(value) ? String(value) : 'Unavailable'));
+      detail.append(pair);
+    }
+    target.replaceChildren(node('h3', [src.label || src.symbol || state.source, contract, pacific].join(' · ')),
+      node('p', [label, b.model_label, src.source_ref || state.source].join(' · ')), detail,
+      node('p', coverageSummary(coverageOf(b)) + ' ' + (b.reason || ''), 'chart-caption'));
+    status('Overview ready · original checkpoint');
+  }
   let persistence;
   function renderPersistence(report) {
     if (state.view !== 'persistence') return;
@@ -211,6 +239,7 @@
   function renderCalculation() {
     const report = state.calculation; if (!report) return;
     $('.metric-strip').hidden = state.view === 'models'; renderPricingAssumptions(report);
+    if (state.view === 'overview') overview(report);
     renderPersistence(report);
     const base = report.baseline, scenario = report.scenario;
     text('#metric-baseline-net', money(netOf(base))); text('#metric-scenario-net', money(netOf(scenario))); text('#metric-baseline-wall', formatNumber(wallOf(base))); text('#metric-scenario-wall', formatNumber(wallOf(scenario)));
@@ -363,9 +392,9 @@
       state.calculation = report; if (state.source === terminalSession && report.request?.terminal_checkpoint) state.terminalCheckpoint = report.request.terminal_checkpoint; renderCalculation();
       const large = isTerminalSource() && Number(report.baseline?.counts?.source_rows || 0) > 500;
       const firstLargeLoad = large && !state.largeCheckpoint; state.largeCheckpoint = large;
-      if (firstLargeLoad && !state.landscapeRequested && state.view !== 'models' && state.view !== 'persistence') setView('compare');
+      if (firstLargeLoad && !state.landscapeRequested && state.view !== 'models' && !['overview', 'persistence'].includes(state.view)) setView('compare');
       if (state.view === 'models') await calculateModels(false, request, revision);
-      else if (state.view !== 'persistence') {
+      else if (!['overview', 'persistence'].includes(state.view)) {
         if (!large || state.view === 'landscape') await calculateLandscape(request, revision);
         else status('Compare ready · open Landscape for a coarse 3 × 3 grid (9 calculated samples).');
       }
@@ -474,7 +503,7 @@
   function stopPlayback() {if (state.playback) clearInterval(state.playback); state.playback = null; $('#play-replay').setAttribute('aria-label', 'Play replay checkpoints'); $('#play-replay').title = 'Play checkpoints'; $('#play-replay').classList.remove('playing'); const image = document.createElement('img'); image.src = '/static/icons/play.svg'; image.alt = ''; $('#play-replay').replaceChildren(image);}
   function playReplay() {if (state.playback) {stopPlayback(); return;} if (isTerminalSource() || state.checkpoints.length < 2) return; if (Number($('#checkpoint').value) >= state.checkpoints.length - 1) setCheckpoint(0); $('#play-replay').setAttribute('aria-label', 'Pause replay checkpoints'); $('#play-replay').title = 'Pause checkpoints'; $('#play-replay').classList.add('playing'); $('#play-replay').replaceChildren(node('span', 'Pause')); calculate(); state.playback = setInterval(() => {if (state.busy) return; const next = Number($('#checkpoint').value) + 1; if (next >= state.checkpoints.length) {stopPlayback(); return;} clearSearch(); setCheckpoint(next); calculate();}, 1000);}
   function setView(view, focus = false) {const previousView = state.view; state.view = view; if (view !== 'models' && state.modelsBusy) clearModels(); $('.metric-strip').hidden = view === 'models' || !state.calculation; $('#result-notice').hidden = view === 'models' || !state.calculation; $('.pricing-coverage').hidden = view === 'models'; $('.search-controls').hidden = view === 'models'; $('#position-model').disabled = view === 'models'; $('#model-control-note').hidden = view !== 'models'; if (view === 'landscape') state.landscapeRequested = true; else if (state.surfaceBusy) clearLandscape(); for (const tab of $$('.tabs button')) {const active = tab.dataset.view === view; tab.setAttribute('aria-selected', active); tab.tabIndex = active ? 0 : -1; $(`#panel-${tab.dataset.view}`).hidden = !active; if (active && focus) tab.focus();}
-    const copy = {landscape: ['Find what changes the structure.', 'Change the assumptions. See how the modeled exposure responds.'], compare: ['Branch a market moment.', 'See exactly which assumption changes the modeled structure.'], persistence: ['Does the wall survive expiration?', 'Pick a strike. Remove the nearest expiry and compare the remaining gamma.'], fragility: ['How far does the conclusion hold?', 'Test a claim within explicit bounds. Inspect the smallest tested change.'], models: ['Does the conclusion survive the model?', 'Compare default and directionalized exposure from the same saved inputs.']}[view]; text('#view-title', copy[0]); text('#view-description', copy[1]); if (view === 'landscape') {if (state.surface) renderLandscape().catch(chartError); else if (state.calculation && !state.busy) calculateLandscape().catch(chartError);} if (previousView === 'models' && ['compare', 'landscape', 'fragility', 'persistence'].includes(view) && !state.calculation && !state.busy && !state.searchBusy && state.source) calculate(); if (view === 'compare') {renderCompare(); if (state.calculation && !state.busy) status('Compare ready · source and pricing coverage preserved');} if (view === 'persistence' && !state.calculation) renderPersistence(null); if (view === 'fragility') renderMap(); if (view === 'models') {updateModelBounds(); if (state.models) renderModels(); else if (!state.busy && !state.modelsBusy) calculateModels();} else if (state.calculation) renderCalculation(); updateFingerprint(); toggleBusy();}
+    const copy = {overview: ['Market overview', 'Read the original checkpoint before changing assumptions.'], landscape: ['Find what changes the structure.', 'Change the assumptions. See how the modeled exposure responds.'], compare: ['Branch a market moment.', 'See exactly which assumption changes the modeled structure.'], persistence: ['Does the wall survive expiration?', 'Pick a strike. Remove the nearest expiry and compare the remaining gamma.'], fragility: ['How far does the conclusion hold?', 'Test a claim within explicit bounds. Inspect the smallest tested change.'], models: ['Does the conclusion survive the model?', 'Compare default and directionalized exposure from the same saved inputs.']}[view]; text('#view-title', copy[0]); text('#view-description', copy[1]); if (view === 'landscape') {if (state.surface) renderLandscape().catch(chartError); else if (state.calculation && !state.busy) calculateLandscape().catch(chartError);} if (previousView === 'models' && ['overview', 'compare', 'landscape', 'fragility', 'persistence'].includes(view) && !state.calculation && !state.busy && !state.searchBusy && state.source) calculate(); if (view === 'compare') {renderCompare(); if (state.calculation && !state.busy) status('Compare ready · source and pricing coverage preserved');} if (view === 'persistence' && !state.calculation) renderPersistence(null); if (view === 'fragility') renderMap(); if (view === 'models') {updateModelBounds(); if (state.models) renderModels(); else if (!state.busy && !state.modelsBusy) calculateModels();} else if (state.calculation) renderCalculation(); updateFingerprint(); toggleBusy();}
   function searchRequest() {const request = requestFromControls(); if (!request) return null; if (!$('#search-price').checkValidity() || !$('#search-iv').checkValidity() || !$('#search-price').value || !$('#search-iv').value) {toast('Enter positive price and IV search bounds within the displayed ranges.'); return null;} const count = Number($('#search-samples').value); const loaded = $('#search-samples').value === 'loaded' ? state.loadedSearchGrid : null; const price = Number($('#search-price').value), iv = Number($('#search-iv').value); return {...request, x_axis: 'spot_shift', y_axis: 'iv_shift', x_values: loaded ? loaded.x : linspace(-price, price, count), y_values: loaded ? loaded.y : linspace(-iv, iv, count), claim: $('#claim').value, comparison_model: $('#comparison-model').value};}
   async function runSearch(override) {stopPlayback(); const request = override || searchRequest(); if (!request) return; const revision = state.revision; state.searchController?.abort(); const controller = new AbortController(); state.searchController = controller; state.searchBusy = true; toggleBusy(); setView('fragility'); status('Searching a finite grid of local scenarios…'); $('#apply-breaking-case').hidden = true; $('#search-result').replaceChildren(node('p', 'CALCULATING', 'eyebrow'), node('h3', 'Testing the bounds…'), node('p', 'Each point is a fresh model calculation. No market data is requested.'));
     try {const report = await post('search', request, controller.signal); if (controller.signal.aborted || revision !== state.revision) return; state.search = report; renderMap(); renderSearchResult(); updateFingerprint(); status('Bounded search complete · tested cases only');}

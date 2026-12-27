@@ -30,7 +30,7 @@
 <div id="connection-error" class="connection-error" role="alert" hidden></div>
 <main id="workspace" tabindex="-1">
   <div class="workspace-top">
-    <div><p class="eyebrow">A MARKET STRUCTURE RESEARCH LAB</p><h1 id="view-title">Find what changes the structure.</h1><p class="lede" id="view-description">Change the assumptions. See how the modeled exposure responds.</p></div>
+    <div><p class="eyebrow">A MARKET STRUCTURE RESEARCH LAB</p><h1 id="view-title">Market overview</h1><p class="lede" id="view-description">Read the original checkpoint before changing assumptions.</p></div>
     <div class="source-control"><label for="source">Research source</label><select id="source" disabled><option>Loading sources…</option></select><button type="button" class="text-button" id="source-details">Source &amp; assumptions</button></div>
   </div>
   <p class="inline-notice" id="source-context" role="status">Loading source identity…</p>
@@ -111,7 +111,8 @@
   </section>
   <div class="view-toolbar">
     <div class="tabs" role="tablist" aria-label="Research views">
-      <button id="tab-landscape" type="button" role="tab" aria-selected="true" aria-controls="panel-landscape" data-view="landscape"><img src="/static/icons/cube.svg" alt="">Exposure landscape</button>
+      <button id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-view="overview">Overview</button>
+      <button id="tab-landscape" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-landscape" data-view="landscape"><img src="/static/icons/cube.svg" alt="">Exposure landscape</button>
       <button id="tab-compare" type="button" role="tab" aria-selected="false" aria-controls="panel-compare" data-view="compare" tabindex="-1"><img src="/static/icons/chart-line.svg" alt="">Compare</button>
       <button id="tab-persistence" type="button" role="tab" aria-selected="false" aria-controls="panel-persistence" data-view="persistence" tabindex="-1"><img src="/static/icons/grid-four.svg" alt="">Persistence</button>
       <button id="tab-fragility" type="button" role="tab" aria-selected="false" aria-controls="panel-fragility" data-view="fragility" tabindex="-1"><img src="/static/icons/grid-four.svg" alt="">Fragility map</button>
@@ -126,7 +127,10 @@
         <div><span class="metric-label">DOMINANT GAMMA WALL</span><div class="metric-values"><span class="baseline" id="metric-baseline-wall">—</span><span class="metric-arrow">to</span><span class="scenario" id="metric-scenario-wall">—</span></div></div>
         <div><span class="metric-label">SCENARIO STATE</span><strong class="scenario-state" id="scenario-state">Waiting for a source</strong></div>
       </div>
-      <section id="panel-landscape" role="tabpanel" aria-labelledby="tab-landscape" class="view-panel">
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="view-panel">
+        <div id="original-summary" aria-live="polite"></div>
+      </section>
+      <section id="panel-landscape" role="tabpanel" aria-labelledby="tab-landscape" class="view-panel" hidden>
         <div class="chart-heading"><div><h2>Modeled Net GEX</h2><p>Underlying price × time advanced · conditional on fixed quantities</p></div><div class="chart-legend"><span class="baseline">Original state</span><span class="scenario">Recalculated scenario</span></div></div>
         <div class="plot-controls"><label for="landscape-render">View</label><select id="landscape-render"><option value="3d">3D landscape</option><option value="2d">2D time slices</option></select><span id="webgl-note" class="muted"></span></div>
         <div id="landscape-plot" class="plot landscape-plot" role="img" aria-label="Net GEX landscape across underlying prices and elapsed time"></div>

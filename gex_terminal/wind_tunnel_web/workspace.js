@@ -21,6 +21,11 @@
   const clock = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles',
   });
+  const explored = new Set();
+  function familiar(id) {
+    try { return explored.has(id) || localStorage.getItem('gex.explored.' + id) === 'yes'; }
+    catch { return explored.has(id); }
+  }
   let captures = [], selected = [], mode = 'explore', busy = false;
   const buttons = new Map();
 
@@ -153,6 +158,13 @@
         if (tab.closed) throw new Error('The new tab was closed. Open the tool again to continue.');
         tab.location.replace(link.href);
         launched = true;
+        if (key === 'explore') {
+          for (const id of selected.length ? selected : ['practice']) {
+            explored.add(id);
+            try { localStorage.setItem('gex.explored.' + id, 'yes'); } catch {}
+          }
+          updateBaseline();
+        }
         mode = key;
         await api('preferences', {mode, captures: selected});
         notice('Tool opened in a separate tab. Refresh this workspace to see newly saved receipts.');
@@ -251,6 +263,9 @@
     $('#baseline-hint').textContent = !eligible ? 'Select one saved session or clear the selection to practice.' :
       synthetic ? 'The synthetic example uses a fixed 7:00 a.m. Pacific cutoff. Practice outcomes are illustrative.' :
       'Leave the cutoff blank for the default 7:00 a.m. Pacific review. Select a date and time for another cutoff.';
+    if (eligible && familiar(selected[0] || 'practice')) {
+      $('#baseline-hint').textContent += ' Familiar source · exploration opened in this browser. Use unseen cases for research.';
+    }
     cutoff.disabled = busy || synthetic || !eligible;
     $('#baseline-start').disabled = busy || !buttons.size || !eligible;
     for (const el of base.querySelectorAll('#baseline-form button, .choices button, #baseline-download, #baseline-price, #baseline-reason')) {
