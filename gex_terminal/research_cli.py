@@ -3,10 +3,10 @@
 from inspect import isawaitable
 from pathlib import Path
 
-from . import confluence, expected_move, model_agreement
+from . import confluence, expected_move, model_agreement, study_presets
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
-TOOLS = {"map": expected_move, "agreement": model_agreement, "confluence": confluence}
+TOOLS = {"preset": study_presets, "map": expected_move, "agreement": model_agreement, "confluence": confluence}
 
 
 def register(commands):
