@@ -19,3 +19,17 @@ Rollback removes the new commands while retaining the study files and prior
 workflows. Repeat use, authorization, rights, independent sampling, unseen
 history, uncertainty, commercial readiness and any separately registered
 execution-cost study remain external gates. Synthetic runs settle none of them.
+
+## Local evidence
+
+[Procedure](../offline-research.md#three-arm-incremental-study) · [ADR 007](../decisions/ADR-007-offline-validation.md)
+
+On the frozen fixture, 14 registrations yielded 12 assignments after
+one repeat and one familiar case. Each arm had four assignments. A path
+gap and missing gamma input left ten scorable pairs. Direct comparisons
+of the prices with both Watches reproduced three gains, three losses and
+four ties, including three unchanged choices. Neither contrast met the
+thresholds. Running each installed command separately produced the same
+bytes as the combined replay. The synthetic calibration covered one of
+two daily cases and one weekly case. The numerical and offline Databento
+checks passed. Predictive validity remains unmeasured.

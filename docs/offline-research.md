@@ -104,3 +104,117 @@ gamma level for a cluster. Each level carries its own contract and cutoff.
 Use one stable source name per independent observation. Relabeling a copy
 cannot establish independence. The tool recognizes repeated identifiers and
 reserved receipt digests, but cannot verify a person's source declaration.
+
+## Presets and paired review
+
+In Personal baseline, select one saved ES capture, enter the session date
+and choose Opening range or 8 EMA. The Pacific cutoffs are 07:00 and 07:50.
+The chart-first workflow still locks both Watches against the same 30
+minutes. Its [original visit rule](personal-baseline.md) still applies.
+
+For a separate price prefix, use `research preset --template` with the
+command prefix below. Supply dated, single-contract price observations and a
+premarked personal level. The prior regular session supplies high, low and
+pivots if covered. The EMA preset needs eight completed ten-minute bars
+starting at 06:30. The last observation in each bar supplies the close.
+Use separate days. These fixed weekday presets require operator checks for
+holidays and session changes.
+
+```sh
+gex-terminal wind-tunnel research preset --output prefix.json
+gex-terminal wind-tunnel research paired-plan --output thresholds.json
+gex-terminal wind-tunnel research paired --output practice-pair.json
+gex-terminal wind-tunnel research verify-paired --input practice-pair.json
+```
+
+The paired example creates a temporary practice ledger. Its ordinary
+second-look assignment and lock times can vary between new runs. To review
+your saved decisions, supply a JSON object containing `plan` (the saved
+thresholds receipt) and `ledger` (a private export from `wind-tunnel ledger`)
+to `research paired --input`. The report retains first locks before filtering,
+repeats, pending counts, distances and nearest visits. It groups existing
+reviews by clock time and available references. The old receipt cannot
+prove someone deliberately selected a preset. Register thresholds before
+review. A retrospective grouping supports descriptive use only.
+
+## Reaction and calibration
+
+```sh
+gex-terminal wind-tunnel research reaction-plan --output rule.json
+gex-terminal wind-tunnel research reaction --output reaction.json
+gex-terminal wind-tunnel research calibration-plan --output population.json
+gex-terminal wind-tunnel research calibration --output coverage.json
+gex-terminal wind-tunnel research verify-calibration --input coverage.json
+```
+
+Without `--input`, commands use independent synthetic examples. For custom
+runs, use `--template` on the plan command, edit the input, then register
+with `--input` and a new `--output`. The scoring command's template shows
+where to put the resulting `plan` receipt and later observations. Keep the
+registered original. Use `verify-reaction` or `verify-calibration` on the
+result to rerun its checks.
+
+For a reaction, supply the Watch reference, contract, cutoff, level and
+direction (+1 for an approach from below, −1 from above). After the first
+observed price within one tick, signed movement is the change from that
+print multiplied by direction. Whichever threshold is reached first sets
+the classification. Excursions and the fixed move use the full registered
+interval. A missing endpoint leaves the reaction unknown.
+
+For calibration, register one row per ES date or week. Use original maps
+projected at the preceding close. A missing map is `null`. Supply cash-session
+paths keyed by case and scheduled date, including open and close. Record
+offset timestamps and the same ES contract throughout. Five minutes is the
+maximum gap. An abbreviated session ends at 13:00 Eastern.
+
+An observation at or beyond an edge counts as a touch. A breach requires a
+strict crossing outside. A return to the edge or inside counts as re-entry.
+A close on the wall is inside. Reactions start at the first observed edge
+touch and cannot cross overnight. The largest absolute excursion from the
+projected anchor is divided by that horizon's move. Absolute opening gap
+uses the same denominator. Volatility and gap values on a threshold join
+the higher bucket. Each horizon and stratum reports its denominator, coverage
+and descriptive 95% Wilson interval for closes inside. That interval assumes
+independent sessions. Overlapping daily and weekly samples remain separate.
+
+## Three-arm incremental study
+
+Run `gex-terminal wind-tunnel research incremental --output example.json`
+to inspect a complete synthetic replay. Use `--template` to inspect its input
+chain. The private files contain the registration, assignment and decisions.
+Only `study-view` produces reviewer material. Keep the operator and reviewer
+separate. Never show a reviewer the template, private files or later prices.
+
+| Operation after `gex-terminal wind-tunnel research` | Input | Purpose |
+| --- | --- | --- |
+| `incremental-plan` | Plan template with preset receipts, pseudonymous reviewers, unseen case IDs, training dates, fresh private random seed, time and thresholds | Register before decisions. Use sequential opaque IDs in intended order. |
+| `study-view` | Plan receipt | Show each reviewer only their own price charts and references. |
+| `study-first` | Prior plan and one choice per eligible ID | Lock first price and rationale before assigning within reviewer and preset. |
+| `study-reveal` | Prior first lock and evidence by ID | Supply original daily map and verified confluence sharing that map. Missing evidence remains explicit. |
+| `study-view` | Reveal receipt | Show the assigned chart, chart with EM, or chart with EM and modeled gamma. |
+| `study-final` | Prior reveal and one choice per eligible ID | Lock final choices including unchanged Watches. |
+| `incremental` | Prior final lock and subsequent price observations by ID | Score both choices and the controls on one path. |
+| `verify-incremental` | Completed receipt | Reproduce all stages, including exclusions and withheld comparisons. |
+
+Give each operation a **new** `--output` file. Use `--input` for the new
+JSON object and `--prior` for each prior stage indicated above. Choice files
+map IDs to `price`, `rationale`, `opened_at` and `locked_at`. The time between
+the two stamps must equal the registered seconds. The operator owns timing
+and access control. A local receipt can verify reported durations and order,
+but cannot establish what a person actually saw.
+
+A visit is an observed price within one tick. The mirrored control reflects
+the final Watch across spot to the nearest tick. Final visit minus first
+visit gives −1, 0 or +1. Count unknowns before comparing arms. For uncertainty,
+group observations linked by reviewer or session into connected components.
+The conservative Hoeffding half-width uses the sum of squared component
+weights and a 5% error budget divided across arms. Contrasts add the two
+half-widths. A single personal ledger cannot establish independent replication.
+The example thresholds and private seed are for practice. Missing coverage,
+sample size or precision suppresses estimates. These outcomes support no
+execution or profit claims. A separate registered study must account for
+timing, fills, slippage and fees.
+
+[Research governance](research-governance.md) still controls rights,
+availability at cutoff, independent selection, untouched evaluation splits,
+external registration and any empirical claim.
