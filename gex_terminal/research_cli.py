@@ -3,15 +3,15 @@
 from inspect import isawaitable
 from pathlib import Path
 
-from . import confluence, expected_move, model_agreement, study_presets, paired_review
+from . import confluence, expected_move, model_agreement, study_presets, paired_review, reactions
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
-TOOLS = {"paired": paired_review, "preset": study_presets, "map": expected_move, "agreement": model_agreement, "confluence": confluence}
+TOOLS = {"reaction": reactions, "paired": paired_review, "preset": study_presets, "map": expected_move, "agreement": model_agreement, "confluence": confluence}
 
 
 def register(commands):
     cmd = commands.add_parser("research", help="Create or reopen offline research receipts.")
-    cmd.add_argument("operation", choices=["paired-plan", *TOOLS, *("verify-" + k for k in TOOLS)])
+    cmd.add_argument("operation", choices=["reaction-plan", "paired-plan", *TOOLS, *("verify-" + k for k in TOOLS)])
     cmd.add_argument("--input", type=Path, help="Local JSON. Omit to use the synthetic example.")
     cmd.add_argument("--template", action="store_true", help="Emit example inputs only.")
     cmd.add_argument("--output", type=Path, help="New private file. Defaults to stdout.")
@@ -22,6 +22,10 @@ async def resolve(result):
 
 
 async def run(args):
+    if args.operation == "reaction-plan":
+        cfg = read_artifact(args.input) if args.input else reactions.example()["plan"]["inputs"]
+        emit_artifact(cfg if args.template else reactions.register(cfg), args.output)
+        return 0
     if args.operation == "paired-plan":
         limits = read_artifact(args.input) if args.input else paired_review.thresholds()
         emit_artifact(limits if args.template else paired_review.register(limits), args.output)
