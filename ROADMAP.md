@@ -8,16 +8,18 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 
 ## Release sequence
 
-**December 26, 2026 · Planned only.** The next three releases focus on
-how quickly a trader can read a session, which conclusions depend on the
-model, and whether gamma helps the trader choose a level. Implementation
-has not started. Release numbers set the order and carry no delivery dates.
+**December 27, 2026 · Planned only.** The next three core releases retain
+Market Overview, Model Agreement and Personal Edge Validation, and add an
+independent expected-move map, confluence analysis and Wind Tunnel validation.
+Implementation has not started. Release numbers set the order and carry no
+delivery dates. The calculation, display and research layers remain part of
+the MIT core; no commercial launch or provider-readiness change is implied.
 
 | Planned release | Trader question | Deployable increments |
 | --- | --- | --- |
-| [0.10.0 · Market Overview](#0100-market-overview) | Where is exposure concentrated, and how current are the inputs? | 10A Session summary → 10B Strike and expiry charts → 10C Persistence drill-down |
-| [0.11.0 · Model Agreement](#0110-model-agreement) | Which conclusions survive a change in positioning assumptions or expiry? | 11A Model comparison → 11B Agreement summary → 11C Expiry comparison |
-| [0.12.0 · Personal Edge Validation](#0120-personal-edge-validation) | Did gamma improve my choice over a second look at price alone? | 12A Opening range → 12B EMA pullback → 12C Paired review → 12D Reaction study |
+| [0.10.0 · Market Overview + Expected Move Map](#0100-market-overview) | Where is exposure concentrated relative to the modeled session and weekly range? | 10A Session summary → 10B Strike and expiry charts → 10C Persistence drill-down → 10D Expected-move engine → 10E ES projection and gap scenario |
+| [0.11.0 · Model Agreement + Confluence](#0110-model-agreement) | Which distinct level families converge, and which disagree? | 11A Model comparison → 11B Agreement summary → 11C Expiry comparison → 11D Confluence |
+| [0.12.0 · Personal Edge + Wind Tunnel Validation](#0120-personal-edge-validation) | Does gamma or confluence add value beyond price and expected move alone? | 12A Opening range → 12B EMA pullback → 12C Paired review → 12D Reaction study → 12E Expected-move calibration → 12F Incremental-value study |
 
 Build on the [workspace](docs/work-packets/GEX-07-WORKSPACE.md),
 [personal baseline](docs/work-packets/GEX-08-BASELINE.md) and
@@ -61,6 +63,10 @@ decision-review task in parallel so the older build never stands in for the
 new experience.
 
 The [release plan](#deployable-increments) sets the next engineering sequence.
+The expected-move, confluence and validation increments are core work before
+investment in payment, hosted infrastructure or proprietary delivery. Customer
+discovery and authorized input qualification can continue in parallel; the
+existing commercial gates and frozen studies remain unchanged.
 The immediate priority remains observing the current workflow with real
 users. Record where they need help, whether they return and which manual
 step the review replaces. Keep the October kit frozen. The decision-review
@@ -142,8 +148,12 @@ Test a **local, bring-your-own-data decision review** first. A trader keeps
 their chart and journal. Wind Tunnel supplies the missing record of what they
 passed over and why. ES is the first discovery population to keep the input
 and task consistent. Preserve saved NQ functionality and validate it separately.
-Keep the MIT research kernel useful. Test paid convenience in session setup,
-repeat review, preserved builds and support.
+Keep the MIT research kernel useful, including the expected-move map,
+confluence and research comparison. Test paid convenience in session setup,
+repeat review, preserved builds and support. Do not move these basic analytical
+capabilities behind a commercial entitlement. Defer new payment, hosted or
+private-product infrastructure until the core workflow earns investment through
+the applicable discovery, rights and beta gates.
 
 The strongest alternative is a **hosted ES/NQ tactical cockpit** with simple
 levels, explanations, push alerts, and chart delivery. It has a clearer retail
@@ -273,11 +283,29 @@ until the assigned reveal. Flag a previously explored case as familiar.
 | 10A | **Session summary.** Open a labeled demo or a saved checkpoint. Show contract, source, Pacific as-of time, underlying price, selected positioning model, net GEX per 1% move, gamma wall, call wall and put wall. | Match the existing calculation at the same cutoff. Show pricing coverage and IV age separately. Label a replay as historical, distinguish missing data from zero and clear prior values on a failed session switch. |
 | 10B | **Strike and expiry charts.** Add signed exposure by strike with a price marker, then a histogram of net exposure by expiration. Show exact values and units in a table. | Each full chart reconciles to the same priced total in 10A. Keep same-day expiry times distinct, label undated rows and disclose any off-screen strikes. Filtering the display must leave the total unchanged. |
 | 10C | **Persistence drill-down.** Select a strike or expiration to open the existing [heatmap](docs/wind-tunnel.md#gamma-persistence-heatmap). Carry the checkpoint, model and selection into the comparison and back. | In the synthetic ES volume example, 6,000 shows a 91.5% nearest-expiry share. Removing that expiry moves the wall to 6,050. Restoring it reproduces the original values. Withhold the share when coverage is incomplete. |
+| 10D | **Expected-move engine.** Calculate native SPX daily and weekly five-level maps from a declared cash-close anchor, annualized volatility proxy and exchange-calendar session count. Accept manually entered or authorized historical inputs first; label synthetic examples and stale/missing inputs. | Reproduce the synthetic 6,000 anchor, VIX 15.8745078664, 252-session convention: daily ±60, shelves ±30; four-session week ±120, five-session week ±134.16 (display rounding only). Preserve formula version, actual inputs, horizon, as-of and source. No look-ahead or fallback to zero. |
+| 10E | **ES projection and gap scenario.** Show native SPX reference and projected levels in the active ES contract, using a synchronized, contract-specific ES minus SPX basis fixed at the declared cutoff. Add an explicitly requested/configured gap re-anchor scenario separate from the original map; default to original. | A synthetic +25 basis maps SPX 6,060 to ES 6,085; sign reversal, stale/missing spot, mismatch and rollover are tested. Never silently remap with stale overnight cash prints or carry a basis across contracts. Reopening the original map reproduces it unchanged, and any cash-open re-anchor records its own anchor, volatility inputs, cutoff and reason. |
 
 **User check.** Compare the current workspace and Overview on unfamiliar
 sessions. Measure time and errors when identifying the source, cutoff,
 dominant strike and most influential expiry. Use the existing ten-replay
 Persistence task to check whether the drill-down improves interpretation.
+
+**Expected-move contract.** Define `EM_n = S × (V / 100) × sqrt(n / 252)`
+where `S` is the prior SPX cash close, `V` is the observed VIX-style annualized
+volatility input (quoted in percentage points), and `n` is the number of trading
+sessions in the horizon. Publish `S + k × EM_n` for `k = -1, -0.5, 0, 0.5, 1`;
+keep full numerical precision until display rounding. This is a volatility proxy under a
+square-root-of-time convention, not a direct same-day option-implied distribution,
+a prediction of direction, guaranteed intraday containment or a gamma calculation.
+A holiday-aware weekly horizon counts scheduled trading sessions; preserve calendar
+identity and any abbreviated-session convention. Do not change the existing option
+pricing day-count conventions to implement this distinct model. A native ES-options
+expected-move model is a later, independently qualified comparator, not the same
+calculation. Missing/stale cross-market inputs make the projected level unavailable
+for scored research; an explicitly labeled historical reference may remain visible.
+Use offline fixtures first, and obtain data rights and availability evidence before
+any live SPX/VIX feed or collection.
 
 ### 0.11.0 Model Agreement
 
@@ -290,11 +318,15 @@ the same frozen checkpoint. Keep each model's inputs and coverage visible.
 | 11A | **Model comparison.** Place open interest (OI), raw trade volume and directionalized volume side by side under 10A. Show each model's net GEX, sign, dominant strike, coverage and input date or age where available. | Hold the contract universe, spot, cutoff and pricing assumptions fixed. Reconcile each column to its standalone result. Identify any volume-to-OI fallback in the terminal view separately. Missing OI or trade direction stays visible. |
 | 11B | **Agreement summary.** Compare dominant strike and net sign separately. Show how many models support each result, which differ and which lack usable data. | At synthetic ES Lab checkpoint 33, all three pick 6,000. Raw volume is positive while OI and directionalized volume are negative. If one model is unavailable, show two available out of three and withhold any claim of three-way agreement. Treat zero as a distinct sign state. |
 | 11C | **Expiry comparison.** Combine 10C and 11B. Remove the same nearest dated expiry across models, compare the remaining walls and save the original and scenario assumptions with the result. | At checkpoint 33 the volume and directionalized walls move to 6,050 while OI moves to 5,950. Restore and reopen the comparison to reproduce both states. Explain unavailable comparisons when expiry identity or pricing is insufficient. |
+| 11D | **Confluence analysis.** Overlay the projected EM shelves and walls with independently labeled native ES gamma levels, model-dependent call/put walls and flips, and completed opening-range or personal levels when available. Display distance in points, ticks and EM units, configurable clustering tolerance, signed model disagreement, source lineage, and remaining distance to a wall. | On synthetic fixtures, aligned same-cutoff levels cluster within a declared tolerance; just-outside, opposite-sign, stale, missing, different-contract and duplicate-source cases remain distinguishable. Preserve each level, unit, source and model, never count duplicate projections as independent evidence, and suppress clusters when inputs cannot be aligned. No confluence score may masquerade as a calibrated probability or trade signal. |
 
 **User check.** Ask traders to explain one agreement, one conflict and one
 missing-input case. Track interpretation errors separately. Agreement is a
 count of model results. It conveys neither a probability of a price reaction
-nor observed dealer inventory.
+nor observed dealer inventory. The confluence view must also make clear that
+expected-move levels are volatility-derived, gamma levels are model-dependent,
+and price/OR levels are observations. Keep all exploration-only inputs hidden
+from the blind baseline until their assigned reveal.
 
 ### 0.12.0 Personal Edge Validation
 
@@ -310,6 +342,8 @@ Watch and rationale before assigning the equal-time second look.
 | 12B | **EMA pullback review.** Add a separate preset for the 8 EMA on completed 10-minute regular-session bars. Record cutoff, session convention and bar coverage. | With continuous observations from 6:30 a.m. Pacific, the first eligible value appears at 7:50 a.m. Pacific. Verify it is absent at 7:49 and when required bars are missing. Keep the opening-range and EMA samples separate. |
 | 12C | **Paired review.** Group decisions by preset and second-look assignment. Compare the change in 30-minute visits for chart-plus-gamma versus chart alone. Show distances, nearest-level comparison, repeats, exclusions and missing evidence. | Reconcile gains, losses, ties, unchanged choices and unknowns to original records. Preserve the first eligible decision per session under the ledger rule. Withhold estimates when registered coverage or precision requirements fail. Retain adverse and flat results. |
 | 12D | **Reaction study.** Add a separate optional report after 12C. Predeclare direction, first-touch rule, horizon and thresholds for rejection and continuation. Measure maximum favorable and adverse excursion and the fixed-horizon move. | Replay known paths covering a rejection, continuation, unresolved reaction, no touch and missing observations. Keep the original visit score unchanged. Report excursions only where the declared path and direction support them. |
+| 12E | **Expected-move calibration.** Register a separate point-in-time population of eligible ES sessions and weekly horizons with original native/projection receipts. Distinguish close-inside, intraday touch of each shelf/wall, first reaction, breach, re-entry and maximum normalized excursion. Segment by declared volatility, gap and horizon; retain no-touch, stale, missing and unscorable cases. | Synthetic paths cover close-inside after a breach, no touch, exact boundary, both-edge touch, rejection, continuation and unknown coverage. Daily and weekly measures remain distinct. A retrospective re-anchor or later volatility value cannot change the original score. Publish denominator, coverage, uncertainty and adverse/null results; visibly distinguish model calibration from trading returns. |
+| 12F | **Incremental-value study.** Test a separately registered price-only baseline, price plus expected move, and price plus expected move and GEX/confluence with equal time and Watch budget, independent case selection, unseen sessions and preserved initial/final decisions. Keep the existing chart-only versus chart-plus-gamma protocol and results intact. | Frozen synthetic assignment and replay reproduce the original receipts and outcomes, including unchanged picks, ties, gains/losses, exclusions and missing inputs. Predeclare useful difference, distance-matched control, sample, precision and coverage thresholds. A visit or reaction cannot establish profitability; require an independently registered execution-cost study before an execution claim. |
 
 **User check.** Have traders reopen a prior choice, explain what they
 gained or gave up, and complete a second review on unfamiliar sessions.
@@ -844,11 +878,15 @@ phase uses them as a gate.
 
 ## Immediate Continuation Point
 
-**Planning checkpoint.** The first planned deployment is
+**Planning checkpoint.** The first planned deployment remains
 [10A · Session summary](#0100-market-overview). When implementation begins,
-limit that increment to the summary and protected chart-first entry.
-The charts, agreement comparisons and outcome studies have their own
-acceptance checks. No release is in progress.
+limit that increment to the summary and protected chart-first entry. The
+three added core workstreams are 0.10 expected-move map (10D–10E), 0.11
+confluence (11D), and 0.12 Wind Tunnel validation (12E–12F), in that order
+and with the earlier increments intact. Each is ready for a separate work
+packet and implementation authorization. No release is in progress; the
+roadmap authorizes planning only, not live data collection, purchases,
+commercial delivery or implementation.
 
 Follow the [Current Work Order](#current-work-order): recruit and run six
 consented observations using the prepared October guided-intake cohort and its
