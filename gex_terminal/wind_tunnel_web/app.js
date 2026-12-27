@@ -204,6 +204,7 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  let drill = {};
   function drawDistribution(target, title, rows, spot) {
     const section = node('section', undefined, 'distribution');
     const table = node('table'), caption = node('caption'), body = node('tbody');
@@ -218,7 +219,13 @@
       for (let i = start; i < end; i++) {
         const {key, label, net} = rows[i];
         const tr = node('tr'), th = node('th'), chart = node('td');
-        th.textContent = label;
+        const open = node('button', label);
+        open.setAttribute('aria-pressed', String(drill[title] === key));
+        open.onclick = () => {
+          drill = {[title]: key, source: state.source, checkpoint: state.checkpoint};
+          setView('persistence', true);
+        };
+        th.append(open);
         const bar = node('span', '', net < 0 ? 'negative' : 'positive');
         bar.style.width = (peak ? 50 * Math.abs(net) / peak : 0) + '%';
         chart.append(bar);
@@ -236,6 +243,8 @@
         start = Math.max(0, index - 5);
       }
     }
+    const pinned = rows.findIndex(row => row.key === drill[title]);
+    if (pinned >= 0) start = Math.max(0, pinned - 5);
     previous.onclick = () => { start = Math.max(0,start-12); page(); };
     next.onclick = () => { start += 12; page(); };
     table.append(caption,body);
@@ -245,6 +254,7 @@
     page();
   }
   function overview(report) {
+    if (drill.source !== state.source || drill.checkpoint !== state.checkpoint) drill = {};
     const {baseline: b, source: src = {}} = report;
     const target = $('#original-summary');
     const stamp = new Date(b.as_of);
@@ -284,7 +294,7 @@
   function renderPersistence(report) {
     if (state.view !== 'persistence') return;
     persistence ??= GammaPersistence.mount($('#panel-persistence'), () => $('#remove-expiry').click(), coverageOf);
-    persistence(report);
+    persistence(report, drill);
     if (report) status('Persistence ready · priced contracts only');
   }
   function renderCalculation() {

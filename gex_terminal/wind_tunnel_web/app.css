@@ -291,3 +291,4 @@
 .distribution td:first-of-type {width:40%;min-width:80px;position:relative;background:linear-gradient(to right,transparent 49.8%,#71879a 50%,transparent 50.2%)}
 .distribution span {position:absolute;height:40%;top:30%;background:#35ccb8;left:50%}
 .distribution span.negative {background:#ef7887;left:auto;right:50%}
+.distribution button[aria-pressed=true],.persistence-scroll th.selected-expiry {outline:2px solid #ffbd35;outline-offset:-2px}
