@@ -1467,7 +1467,7 @@
       const preferred = available.find(source => sourceName(source) === catalog.defaults?.session)
         || available.find(source => sourceName(source) === 'wind-tunnel-lab') || available[0];
       if (!preferred) throw new Error('No supported local research sources are installed.');
-      select.disabled = false;
+      select.disabled = false; setView('overview');
       await loadSource(sourceName(preferred), catalog.defaults?.checkpoint);
     }
     catch (error) {text('#connection-error', error.message); $('#connection-error').hidden = false; status('Local service unavailable', true); emptyPlot('#landscape-plot', 'Could not load the research workspace.', error.message);}
