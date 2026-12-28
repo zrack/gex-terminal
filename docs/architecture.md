@@ -1,6 +1,6 @@
 # Architecture
 
-The [offline research](offline-research.md) commands use typed, content-digested files outside the legacy receipt store. Overview reads the original calculation. The SPX calendar and ES projection are independent of pricing day counts and consumer state. Model Agreement evaluates each quantity source on one frozen checkpoint. Confluence verifies both source receipts before grouping levels.
+The [offline research](offline-research.md) commands use typed, content-digested files outside the legacy receipt store. Overview reads the original calculation. The SPX calendar and ES projection are independent of pricing day counts and consumer state. Model Agreement evaluates each quantity source on one frozen checkpoint. Confluence verifies both source receipts before grouping levels. [ADR 007](decisions/ADR-007-offline-validation.md) describes the private stage receipts and reviewer views.
 
 `gex-terminal` has two user-facing components: **Terminal**, a Textual dashboard
 for replay and research workflows, and **Market Wind Tunnel**, a browser

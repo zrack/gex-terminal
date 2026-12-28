@@ -1,5 +1,7 @@
 # Personal baseline
 
+[Saved ES presets and separate validation reports](offline-research.md#presets-and-paired-review) use the existing chart-first records.
+
 **Question** — At a chosen time, which price would I watch without seeing
 options data? Did revisiting that choice add an observed price test?
 

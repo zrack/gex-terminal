@@ -67,6 +67,13 @@
       <label for="baseline-cutoff">Cutoff (Pacific)
         <input id="baseline-cutoff" type="datetime-local" disabled>
       </label>
+      <label for="es-preset">Saved ES preset
+        <select id="es-preset" disabled>
+          <option value="">Custom cutoff</option>
+          <option value="07:50">8 EMA · 07:50</option>
+          <option value="07:00">Opening range · 07:00</option>
+        </select>
+      </label>
       <button id="baseline-start" class="primary" type="button" disabled>Start or resume</button>
     </div>
     <p id="baseline-hint" class="fine"></p>

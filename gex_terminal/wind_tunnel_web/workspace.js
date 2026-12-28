@@ -269,6 +269,8 @@
     if (eligible && !synthetic && familiar(selected[0])) {
       $('#baseline-hint').textContent += ' Familiar source · exploration opened in this browser. Use unseen cases for research.';
     }
+    $('#es-preset').disabled = busy || !eligible || synthetic || capture.symbol !== 'ES';
+    if ($('#es-preset').disabled && !busy) $('#es-preset').value = '';
     cutoff.disabled = busy || synthetic || !eligible;
     $('#baseline-start').disabled = busy || !buttons.size || !eligible;
     for (const el of base.querySelectorAll('#baseline-form button, .choices button, #baseline-download, #baseline-price, #baseline-reason')) {
@@ -423,11 +425,19 @@
       } catch (error) { baselineNotice(error.message, true); }
     });
   }
-  cutoff.addEventListener('input', () => { resetReview(); ledgerControls(); });
+  const preset = $('#es-preset');
+  function applyPreset() {
+    if (preset.value && cutoff.value) cutoff.value = cutoff.value.slice(0,11) + preset.value;
+    resetReview();
+    ledgerControls();
+  }
+  preset.addEventListener('change', applyPreset);
+  cutoff.addEventListener('input', () => { if (preset.value) return applyPreset(); resetReview(); ledgerControls(); });
   field.addEventListener('input', drawChart);
   reason.addEventListener('input', () => reason.setCustomValidity(''));
   if (window.ResizeObserver) new ResizeObserver(drawChart).observe(plot);
   $('#baseline-start').addEventListener('click', () => {
+    if (preset.value && !cutoff.value) return baselineNotice('Choose a saved session date for this preset.', true);
     if (!cutoff.reportValidity()) return;
     hideLedger();
     submitBaseline('start', {capture: selected[0] || null, cutoff: cutoff.value});
