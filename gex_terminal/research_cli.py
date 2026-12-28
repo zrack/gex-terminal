@@ -4,12 +4,12 @@ from inspect import isawaitable
 from pathlib import Path
 
 from . import (calibration, confluence, expected_move, incremental, model_agreement,
-               paired_review, reactions, study_presets)
+               paired_review, reactions, study_feasibility, study_presets)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
-TOOLS = {"preset": study_presets, "map": expected_move, "agreement": model_agreement,
+TOOLS = {"study-feasibility": study_feasibility, "preset": study_presets, "map": expected_move, "agreement": model_agreement,
          "confluence": confluence, "calibration": calibration, "reaction": reactions,
          "paired": paired_review, "incremental": incremental}
 PLANS = {"calibration": calibration, "paired": paired_review,

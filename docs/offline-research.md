@@ -238,3 +238,22 @@ timing, fills, slippage and fees.
 [Research governance](research-governance.md) still controls rights,
 availability at cutoff, independent selection, untouched evaluation splits,
 external registration and any empirical claim.
+
+### Plan precision before enrolling reviewers
+
+Run `gex-terminal wind-tunnel research study-feasibility --template` for one
+preset. For each arm enter the assigned count and one positive integer per
+connected group of scored cases. Link cases sharing a reviewer or ES session
+date, including indirect links. For example, `[2, 1]` describes three scored
+cases with two linked. Missing cases count toward assignments only. Use
+`--input plan.json --output forecast.json` without the template flag, then
+`verify-study-feasibility --input forecast.json` to reproduce the forecast.
+
+The effective count is the squared scored total divided by the sum of
+squared group sizes. Each arm needs at least 30 scores and 95% coverage.
+The sum of the two arm half-widths must be at most 0.10. With equal effective
+counts this takes 3,830 per arm. The example assumes 3,990 independent
+scores out of 4,200 assignments in each arm. It does not establish
+independence, actual coverage or a useful difference. A governed comparison
+requires the interval's lower bound to reach 0.05 to clear that last test.
+See the [12F work packets](work-packets/GEX-12F-SCALE.md).
