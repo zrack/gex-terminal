@@ -103,3 +103,35 @@ permission cannot establish lawful use, authenticity, calendar completeness,
 independence or an untouched test population. Follow [research governance](research-governance.md)
 and externally anchor authorized inputs, split assignments and the plan
 before any later evaluation. This inventory cannot qualify 12F gamma inputs.
+
+## 12F.8 Methods comparison
+
+Run `methods-review` for a reproducible, synthetic comparison. Replay the
+receipt with `verify-methods-review`. Only the simulation seed, bounded
+workload and stricter thresholds can vary. Pin the interpreter and source
+revision. This command cannot read outcome files or select a new scorer.
+
+The fixture uses three block-level arm means between −1 and 1. It measures
+how often both comparison intervals contain their generating differences.
+A second output counts numerical coverage, sample and width checks alone.
+Small runs illustrate failures and do not establish valid coverage.
+Each candidate gets a separate diagnostic. Selecting the best observed
+method would require its own multiplicity control and new registration.
+
+| Approach | Diagnostic | Limitation |
+| --- | --- | --- |
+| Frozen reference | Equal groups give half-width 2 × √(2 ln(120) / n). | Real unequal weights and shared identities require the full [v2 procedure](decisions/ADR-008-multi-batch-study.md). |
+| Direct contrast | For independent equal-weight block differences in [−2, 2], allocate 0.05 over two comparisons and two tails. Hoeffding gives √(8 ln(80) / n). | Even this hypothetical rule takes 3,506 complete independent blocks for width alone. |
+| Variance-adaptive | Scale differences to [0, 1], apply [Maurer and Pontil, theorem 4](https://arxiv.org/abs/0907.3740) to each tail with δ = 0.0125 and scale back. | Requires independent identically distributed blocks and a fixed sample. Apparent low variance can hide common shocks. |
+| Randomization | Enumerate all 12 Latin squares for a fixed diagonal response pattern under a sharp null. Use the largest absolute adjacent contrast. | A tail fraction is not an interval for the mean benefit. Assignment law, concealment and interference still require review. |
+| Repeat reviewers | A common reviewer connects all blocks into one group. | Repeated decisions do not solve the independence constraint. |
+
+Simulations include a null, beneficial and adverse effects, alternating
+effects, one hidden shock shared across nominal blocks, and preferential
+loss of positive middle-arm observations. The last two deliberately break
+assumptions. The shared-shock illustration treats linked rows as independent
+to expose the failure. The production scorer still merges known links.
+No candidate changes the research contract. Before considering a replacement,
+obtain independent methods sign-off, prespecify the estimand and missingness
+rule, justify simultaneous coverage under the actual design and validate on
+untouched data under a new identity.
