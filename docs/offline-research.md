@@ -257,3 +257,43 @@ scores out of 4,200 assignments in each arm. It does not establish
 independence, actual coverage or a useful difference. A governed comparison
 requires the interval's lower bound to reach 0.05 to clear that last test.
 See the [12F work packets](work-packets/GEX-12F-SCALE.md).
+
+### Register one multi-batch 12F study
+
+Use an empty private directory. Each command creates files exclusively or
+checks existing files. Keep the directory and the random seed away from
+reviewers. The example spans two files and one complete block.
+
+```sh
+mkdir -m 700 practice
+gex-terminal wind-tunnel research series-example --input practice
+gex-terminal wind-tunnel research series-register --input practice
+gex-terminal wind-tunnel research verify-series-register --input practice
+```
+
+For a new protocol, prepare a separate directory before registration. Use
+the example's `plan.json` fields. Give the study its own identity, preset,
+origin, precommitted private seed, budgets, thresholds, exact case and batch
+counts. Use `reserved_days` for all training, calibration and previously
+exposed dates. Bind the externally registered study protocol in
+`protocol_sha256`, including selection, split identities, rights, controls,
+coverage, missingness, multiplicity and the fixed stopping rule. The example
+digest and seed are for practice only. Verify these declarations outside the
+software before any historical evaluation.
+
+Number `population-000001.json` onward without gaps. Each file contains
+1–1,000 distinct case IDs. Use C, R and B followed by eight digits for
+cases, stable reviewer pseudonyms and blocks respectively. Number the cases
+from one through the registered count in a private randomized order. Supply each
+reviewer's familiarity, verified preset and cutoff evidence. Use an empty
+evidence object for known missing inputs. Each date shares one market
+prefix and evidence across reviewers. Only the personal marker can vary.
+Never place choices or later prices in a population file.
+
+A block spans all nine pairs of three reviewers and three ES dates, even
+across files. Do not repeat a reviewer/date pair. A reserved date, familiar
+case or missing preset excludes the block before assignment. The manifest
+keeps the reason for each exclusion. Preserve the entire directory, including
+`registration.json`, and anchor that manifest externally before decisions.
+Changing a population or plan invalidates replay. Every file retains the
+32 MiB limit. Split large batches before registration.
