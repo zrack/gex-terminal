@@ -4,12 +4,14 @@ from inspect import isawaitable
 from pathlib import Path
 
 from . import (calibration, confluence, expected_move, incremental, model_agreement,
-               paired_review, reactions, study_feasibility, study_presets, study_series)
+               paired_review, reactions, study_allocation, study_feasibility, study_presets, study_series)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
-SERIES = {"series-example": study_series.example, "series-register": study_series.register,
+VIEWS = ("series-view", "series-reveal")
+SERIES = {"series-lock": study_allocation.lock, "series-final": study_allocation.final,
+          "series-example": study_series.example, "series-register": study_series.register,
           "verify-series-register": study_series.registered}
 
 TOOLS = {"study-feasibility": study_feasibility, "preset": study_presets, "map": expected_move, "agreement": model_agreement,
@@ -25,7 +27,7 @@ STAGES = {"study-first": (incremental.first, "plan", "choices"),
 
 def register(commands):
     cmd = commands.add_parser("research", help="Create or reopen offline research receipts.")
-    cmd.add_argument("operation", choices=[*SERIES, *TOOLS, *("verify-" + k for k in TOOLS),
+    cmd.add_argument("operation", choices=[*VIEWS, *SERIES, *TOOLS, *("verify-" + k for k in TOOLS),
                      *(k + "-plan" for k in PLANS), *sorted(set(STAGES).difference(TOOLS)), "study-view", "study-commitment"])
     cmd.add_argument("--input", type=Path, help="Local JSON, or a private directory for series operations.")
     cmd.add_argument("--reviewer", help="One registered pseudonym for study-view.")
@@ -40,12 +42,17 @@ async def resolve(result):
 
 async def run(args):
     op = args.operation
-    require(args.reviewer is None or op == "study-view", "Only study-view accepts --reviewer.")
+    require(args.reviewer is None or op in ("study-view", *VIEWS), "Only reviewer views accept --reviewer.")
     require(not args.prior or op in STAGES, "Only incremental study stages accept --prior.")
-    if op in SERIES:
+    if op in SERIES or op in VIEWS:
         require(args.input and args.input.is_dir() and not args.input.is_symlink()
-                and not args.template and not args.output,
+                and not args.template and (op in VIEWS or not args.output),
                 "Supply a private study directory via --input. Series files have fixed names.")
+        if op in VIEWS:
+            require(args.reviewer and args.output, "Specify --reviewer and a new --output file.")
+            shown = await study_allocation.view(args.input, args.reviewer, second=op == "series-reveal")
+            study_series.save(args.output, shown)
+            return 0
         await SERIES[op](args.input)
         print("Study operation completed.")
         return 0

@@ -297,3 +297,35 @@ keeps the reason for each exclusion. Preserve the entire directory, including
 `registration.json`, and anchor that manifest externally before decisions.
 Changing a population or plan invalidates replay. Every file retains the
 32 MiB limit. Split large batches before registration.
+
+### Lock both rounds across every batch
+
+Use the registered directory as `--input practice` with each operation below.
+Only the operator may read the study directory. Transfer each export solely
+to the assigned reviewer under supervised timing. Keep the operator's files
+and reviewer outputs separate.
+
+1. Use `series-view --reviewer R00000002 --output R2-first.json` to produce
+   that reviewer's price-only charts. Repeat for each eligible reviewer.
+2. Record the first choices in `first-000001.json` and subsequent matching
+   batch files. Use each eligible case ID exactly once in its original batch.
+   Supply `{}` for an all-excluded batch. Each choice contains `price`,
+   `rationale`, `opened_at` and `locked_at`. Use actual review times with
+   explicit offsets, the registered duration and one Watch per chart.
+3. Run `series-lock` once. Anchor the resulting private `lock.json`. It binds
+   every first choice and second view. The private seed determines a permutation
+   of dates, reviewers and conditions for each three-by-three Latin square.
+   Each reviewer sees each condition once per block. Each date occurs once
+   in each condition.
+4. Run `series-reveal --reviewer R00000002 --output R2-second.json` for
+   that reviewer. Repeat for the others. No second look can start before the
+   last first lock across all batches. A reviewer cannot have overlapping
+   windows. Use the same budget even when the choice stays unchanged.
+5. Save choices in `final-000001.json` and subsequent batches, then run
+   `series-final`. Preserve and externally anchor `final.json` before outcomes.
+
+Balance constrains assignment. It cannot prove independent responses or
+remove carryover between decisions. Register order, concealment and review
+procedures in advance. A separate methods review must address within-block
+dependence and the scope of any inference. The local clock checks validate
+the submitted records only.
