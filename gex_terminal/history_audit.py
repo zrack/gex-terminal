@@ -69,6 +69,11 @@ def session_issue(day, record, contract, short):
 
 def validate_prints(data, observed):
     fields = expected_move.example()
+    for field in ("sessions", "short_sessions"):
+        values = data[field]
+        require(isinstance(values, list) and all(isinstance(v, str) and date.fromisoformat(v).isoformat() == v
+                                                 for v in values) and len(set(values)) == len(values),
+                "Supply a list of distinct canonical calendar dates.")
     projection = data.get("projection")
     require(set(data) <= set(fields) and (projection is None or isinstance(projection, dict)),
             "Unexpected original map field.")

@@ -74,3 +74,14 @@ class HistoryAudit(unittest.TestCase):
         d["sessions"]["2026-08-24"]["times"][0] = {"price": 6175}
         with self.assertRaises(ValueError):
             audit.build(d)
+
+    def test_calendar_keys_cannot_hide_outcomes(self):
+        from gex_terminal import expected_move, calibration
+        d = audit.example()
+        cfg = d["plan"]["inputs"]
+        row = cfg["cases"][0]
+        row["map"] = expected_move.build({**row["map"]["inputs"],
+                                          "short_sessions": {"2026-08-25": {"price": 6175}}})
+        d["plan"] = calibration.register(cfg)
+        with self.assertRaisesRegex(ValueError, "calendar dates"):
+            audit.build(d)
