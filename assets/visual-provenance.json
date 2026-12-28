@@ -431,6 +431,114 @@
       "sha256": "cbb96377211d8cb7485eba82a725823595cfcff4bfdb0ef584de4eb649c51069",
       "viewBox": "0 0 640 856",
       "width": 640
+    },
+    {
+      "bytes": 147498,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "png",
+      "height": 820,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/exposure-landscape.png",
+      "settings": "Exposure landscape in profile, nearest expiry removed.",
+      "sha256": "22fa8308b6028aa4f769c0bad256e65e6fe2b2d56a1c0111d85aaea2a479a317",
+      "viewBox": null,
+      "width": 1200
+    },
+    {
+      "bytes": 154400,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "png",
+      "height": 820,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/expiry-removal.png",
+      "settings": "Persistence, 6,000 selected, nearest expiry removed, original expiries shown.",
+      "sha256": "18277c50c0e23c0357ab7ab3705f30e3b3b9b2193b0ac2320a2d3bc0bb0f48b2",
+      "viewBox": null,
+      "width": 1200
+    },
+    {
+      "bytes": 3100,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "svg",
+      "height": 548,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/model-walls.svg",
+      "settings": "Gamma walls before and after removing the 7 a.m. Pacific expiry.",
+      "sha256": "ccbf3d109ee0e92af013fd5158b058ef3d23968bf15f54f37437de5bfcd448a5",
+      "viewBox": "0 0 1200 548",
+      "width": 1200
+    },
+    {
+      "bytes": 3069,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "svg",
+      "height": 655,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/model-walls-mobile.svg",
+      "settings": "Narrow layout. Gamma walls before and after removing the 7 a.m. Pacific expiry.",
+      "sha256": "4995bdbaad21f41a9cf05f718c83d0df714a6328319eb6a2cfe053f98204bf07",
+      "viewBox": "0 0 660 655",
+      "width": 660
+    },
+    {
+      "bytes": 4579,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "svg",
+      "height": 580,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/spx-basis.svg",
+      "settings": "Daily SPX levels and ESU26 projection at the confluence cutoff.",
+      "sha256": "661833b5f732a7b2b9110951742e6b12a75087a6f452e00923ad6b2a6306be51",
+      "viewBox": "0 0 1200 580",
+      "width": 1200
+    },
+    {
+      "bytes": 4564,
+      "capture_batch": "wind-tunnel-lab-2026-12-27",
+      "format": "svg",
+      "height": 626,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/spx-basis-mobile.svg",
+      "settings": "Narrow layout. Daily SPX levels and ESU26 projection at the confluence cutoff.",
+      "sha256": "663689d3b2669cd2d4d30bea878ed4694c62c2417af365f7ba9d71e5acbacfda",
+      "viewBox": "0 0 660 626",
+      "width": 660
+    },
+    {
+      "bytes": 6637,
+      "capture_batch": "expected-move-2026-12-27",
+      "format": "svg",
+      "height": 660,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/expected-move.svg",
+      "settings": "Wide daily and weekly SPX and ESU26 levels.",
+      "sha256": "f3eb42412c2cff41dc1ceca5b2a2e1ab0af57399d208bc15d9a72599be996762",
+      "viewBox": "0 0 1200 660",
+      "width": 1200
+    },
+    {
+      "bytes": 7996,
+      "capture_batch": "expected-move-2026-12-27",
+      "format": "svg",
+      "height": 884,
+      "kind": "illustrative_product_artwork",
+      "path": "assets/workspace/expected-move-mobile.svg",
+      "settings": "Narrow daily and weekly SPX and ESU26 levels.",
+      "sha256": "5245c31ea9d67862aafe7b8d68ce1464d4329839c86a8942bb8aee49f25956c1",
+      "viewBox": "0 0 660 884",
+      "width": 660
+    },
+    {
+      "bytes": 79452,
+      "capture_batch": "expected-move-2026-12-27",
+      "format": "png",
+      "height": 589,
+      "kind": "runtime_capture",
+      "path": "assets/workspace/expected-move-screen.png",
+      "settings": "Standalone Expected move example in Overview.",
+      "sha256": "25a6dcc34c3f5f85cde1fcca59373fd418e4503abfcbffd0a430ceaac4277ce4",
+      "viewBox": null,
+      "width": 774
     }
   ],
   "browser": {
@@ -760,6 +868,30 @@
       },
       "settings": "Bundled synthetic ES Wind Tunnel Lab, checkpoint 33, volume proxy, nearest expiry removed. No other stress.",
       "pixel_policy": "Illustrative SVG charts from the calculation. Three strikes shown, walls from the full calculation."
+    },
+    "wind-tunnel-lab-2026-12-27": {
+      "capture_date_local": "2026-12-27",
+      "timezone": "America/Los_Angeles",
+      "runtime_application_version": "0.9.0",
+      "runtime_source_commit": "36bcd503255bc7b1613f507eb894bf61d31f5411",
+      "python": "3.12.16",
+      "browser": "Chrome 159.0.8154.113 via Playwright 1.66.1",
+      "source_sha256": "71cd795e19bd89a878013b5ffadb449b9bc59c76dee738c59287240bd1e31525",
+      "checkpoint_sha256": "613757c2384e537df340012ab88b77040cd2e99f32eb9b321ffdcc919c86b279",
+      "confluence_sha256": "7b5a4e2d38cf07403e964706a62ba45da1d6fdd1ef1d710218d45f67e46a4feb",
+      "settings": "Synthetic ES Wind Tunnel Lab, checkpoint 33. Screenshots use volume proxy with only the nearest expiry removed. Diagrams use the Confluence example for ESU26.",
+      "pixel_policy": "Unedited browser regions from the research tabs down, 1200x820 within 1200x1040 at scale 1. SVGs are explanatory diagrams."
+    },
+    "expected-move-2026-12-27": {
+      "capture_date_local": "2026-12-27",
+      "timezone": "America/Los_Angeles",
+      "runtime_application_version": "0.9.0",
+      "runtime_source_commit": "36bcd503255bc7b1613f507eb894bf61d31f5411",
+      "python": "3.12.16",
+      "browser": "Chrome 159.0.8154.113 via Playwright 1.66.1",
+      "map_sha256": "d2ee949c5569fd146359080fadccbe590c7101df2542f577488c8f4d3be5b035",
+      "settings": "Overview, Expected move, Synthetic example. August 21 close, daily and five-session maps for SPX and ESU26 with a +25 basis.",
+      "pixel_policy": "Unedited expanded map panel from a 1180x850 viewport at device scale 1. SVGs show the same levels on a common point scale."
     }
   }
 }

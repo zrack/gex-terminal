@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="884" viewBox="0 0 660 884" role="img" aria-labelledby="title desc">
+<title id="title">Daily and weekly expected moves on SPX and ESU26</title>
+<desc id="desc">Synthetic August 21 close. Each row shows a lower wall, lower shelf, anchor, upper shelf and upper wall. The SPX anchor is 6,000. ESU26 adds 25 points. The modeled move is 60 points for one session and 134.16 for five.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11283b"/><stop offset=".65" stop-color="#091827"/><stop offset="1" stop-color="#0c1d2d"/></linearGradient>
+</defs>
+<rect width="660" height="884" rx="20" fill="url(#bg)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="52" fill="#60e5f5" font-size="21" font-weight="700" text-anchor="start" letter-spacing="2">EXPECTED MOVE MAP</text>
+<text x="626" y="52" fill="#b4c8db" font-size="20" font-weight="700" text-anchor="end" letter-spacing="2">SYNTHETIC</text>
+<text x="34" y="111" fill="#f3f7fc" font-size="41" font-weight="700" text-anchor="start">One close, two horizons</text>
+<text x="34" y="154" fill="#b4c8db" font-size="26" font-weight="500" text-anchor="start">ESU26 basis   +25 points</text>
+<path d="M34 185H626" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<path d="M330 415V617" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 9"/>
+<text x="34" y="233" fill="#f3f7fc" font-size="27" font-weight="700" text-anchor="start">Daily  ·  1 session</text>
+<text x="626" y="233" fill="#f3f7fc" font-size="27" font-weight="700" text-anchor="end">±60 points</text>
+<path d="M78 365H582" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<path d="M217.30 365H442.70" fill="none" stroke="#275364" stroke-width="22" stroke-linecap="round" />
+<path d="M217.30 365H442.70" fill="none" stroke="#9ec8d2" stroke-width="2" stroke-linecap="round" />
+<path d="M217.3 351L82 321v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M217.3 379L82 409v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="82" y="291" fill="#60e5f5" font-size="29" font-weight="700" text-anchor="middle">5,940</text>
+<text x="82" y="454" fill="#ffca66" font-size="29" font-weight="700" text-anchor="middle">5,965</text>
+<path d="M217.3 350v30" fill="none" stroke="#f3f7fc" stroke-width="6" stroke-linecap="round" />
+<path d="M273.65 351L206 321v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M273.65 379L206 409v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="206" y="291" fill="#60e5f5" font-size="29" font-weight="700" text-anchor="middle">5,970</text>
+<text x="206" y="454" fill="#ffca66" font-size="29" font-weight="700" text-anchor="middle">5,995</text>
+<circle cx="273.65" cy="365" r="7" fill="#0b1c2a" stroke="#f3f7fc" stroke-width="5"/>
+<path d="M330 351L330 321v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M330 379L330 409v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="330" y="291" fill="#60e5f5" font-size="29" font-weight="700" text-anchor="middle">6,000</text>
+<text x="330" y="454" fill="#ffca66" font-size="29" font-weight="700" text-anchor="middle">6,025</text>
+<path d="M330 350l15 15-15 15-15-15Z" fill="#f3f7fc"/>
+<path d="M386.35 351L454 321v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M386.35 379L454 409v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="454" y="291" fill="#60e5f5" font-size="29" font-weight="700" text-anchor="middle">6,030</text>
+<text x="454" y="454" fill="#ffca66" font-size="29" font-weight="700" text-anchor="middle">6,055</text>
+<circle cx="386.35" cy="365" r="7" fill="#0b1c2a" stroke="#f3f7fc" stroke-width="5"/>
+<path d="M442.7 351L578 321v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M442.7 379L578 409v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="578" y="291" fill="#60e5f5" font-size="29" font-weight="700" text-anchor="middle">6,060</text>
+<text x="578" y="454" fill="#ffca66" font-size="29" font-weight="700" text-anchor="middle">6,085</text>
+<path d="M442.7 350v30" fill="none" stroke="#f3f7fc" stroke-width="6" stroke-linecap="round" />
+<text x="34" y="543" fill="#f3f7fc" font-size="27" font-weight="700" text-anchor="start">Weekly  ·  5 sessions</text>
+<text x="626" y="543" fill="#f3f7fc" font-size="27" font-weight="700" text-anchor="end">±134.16 points</text>
+<path d="M78 675H582" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<path d="M78.00 675H582.00" fill="none" stroke="#275364" stroke-width="22" stroke-linecap="round" />
+<path d="M78.00 675H582.00" fill="none" stroke="#9ec8d2" stroke-width="2" stroke-linecap="round" />
+<path d="M78 661L82 631v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M78 689L82 719v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="82" y="601" fill="#60e5f5" font-size="25" font-weight="700" text-anchor="middle">5,865.84</text>
+<text x="82" y="764" fill="#ffca66" font-size="25" font-weight="700" text-anchor="middle">5,890.84</text>
+<path d="M78 660v30" fill="none" stroke="#f3f7fc" stroke-width="6" stroke-linecap="round" />
+<path d="M204 661L206 631v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M204 689L206 719v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="206" y="601" fill="#60e5f5" font-size="25" font-weight="700" text-anchor="middle">5,932.92</text>
+<text x="206" y="764" fill="#ffca66" font-size="25" font-weight="700" text-anchor="middle">5,957.92</text>
+<circle cx="204" cy="675" r="7" fill="#0b1c2a" stroke="#f3f7fc" stroke-width="5"/>
+<path d="M330 661L330 631v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M330 689L330 719v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="330" y="601" fill="#60e5f5" font-size="25" font-weight="700" text-anchor="middle">6,000</text>
+<text x="330" y="764" fill="#ffca66" font-size="25" font-weight="700" text-anchor="middle">6,025</text>
+<path d="M330 660l15 15-15 15-15-15Z" fill="#f3f7fc"/>
+<path d="M456 661L454 631v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M456 689L454 719v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="454" y="601" fill="#60e5f5" font-size="25" font-weight="700" text-anchor="middle">6,067.08</text>
+<text x="454" y="764" fill="#ffca66" font-size="25" font-weight="700" text-anchor="middle">6,092.08</text>
+<circle cx="456" cy="675" r="7" fill="#0b1c2a" stroke="#f3f7fc" stroke-width="5"/>
+<path d="M582 661L578 631v-11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<path d="M582 689L578 719v11" fill="none" stroke="#547389" stroke-width="2" stroke-linecap="round" />
+<text x="578" y="601" fill="#60e5f5" font-size="25" font-weight="700" text-anchor="middle">6,134.16</text>
+<text x="578" y="764" fill="#ffca66" font-size="25" font-weight="700" text-anchor="middle">6,159.16</text>
+<path d="M582 660v30" fill="none" stroke="#f3f7fc" stroke-width="6" stroke-linecap="round" />
+<path d="M34 807H626" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<text x="34" y="853" fill="#60e5f5" font-size="25" font-weight="600" text-anchor="start">SPX</text>
+<text x="116" y="853" fill="#b4c8db" font-size="24" font-weight="500" text-anchor="start">top row</text>
+<text x="345" y="853" fill="#ffca66" font-size="25" font-weight="600" text-anchor="start">ESU26</text>
+<text x="447" y="853" fill="#b4c8db" font-size="24" font-weight="500" text-anchor="start">bottom row</text>
+</g>
+</svg>

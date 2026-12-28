@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="655" viewBox="0 0 660 655" role="img" aria-labelledby="title desc">
+<title id="title">Modeled ES walls before and after expiry removal</title>
+<desc id="desc">All three models start at 6,000. Without the 7 a.m. Pacific expiry the volume models select 6,050 and open interest selects 5,950. The ES price stays at 6,005.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11283b"/><stop offset=".65" stop-color="#091827"/><stop offset="1" stop-color="#0c1d2d"/></linearGradient>
+  <linearGradient id="branch"><stop stop-color="#60e5f5"/><stop offset="1" stop-color="#ffca66"/></linearGradient>
+</defs>
+<rect width="660" height="655" rx="20" fill="url(#bg)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="52" fill="#60e5f5" font-size="21" font-weight="700" text-anchor="start" letter-spacing="2">GAMMA WALL</text>
+<text x="626" y="52" fill="#b4c8db" font-size="20" font-weight="700" text-anchor="end" letter-spacing="2">SYNTHETIC ES</text>
+<text x="34" y="108" fill="#f3f7fc" font-size="39" font-weight="700" text-anchor="start">One wall, three models</text>
+<path d="M34 141H626" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<path d="M175 340H303" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 10"/>
+<path d="M175 340C223.64 340 254.36 216 303 216" fill="none" stroke="url(#branch)" stroke-width="6" stroke-linecap="round" />
+<circle cx="303" cy="216" r="9" fill="#0b1c2a" stroke="#ffca66" stroke-width="5"/>
+<text x="331" y="228" fill="#ffca66" font-size="46" font-weight="700" text-anchor="start">6,050</text>
+<path d="M175 340C223.64 340 254.36 464 303 464" fill="none" stroke="url(#branch)" stroke-width="6" stroke-linecap="round" />
+<circle cx="303" cy="464" r="9" fill="#0b1c2a" stroke="#ffca66" stroke-width="5"/>
+<text x="331" y="476" fill="#ffca66" font-size="46" font-weight="700" text-anchor="start">5,950</text>
+<text x="34" y="306" fill="#b4c8db" font-size="23" font-weight="600" text-anchor="start">Original</text>
+<text x="34" y="355" fill="#60e5f5" font-size="44" font-weight="700" text-anchor="start">6,000</text>
+<text x="34" y="397" fill="#f3f7fc" font-size="24" font-weight="600" text-anchor="start">All three</text>
+<circle cx="175" cy="340" r="11" fill="#0b1c2a" stroke="#60e5f5" stroke-width="5"/>
+<text x="331" y="268" fill="#f3f7fc" font-size="24" font-weight="600" text-anchor="start">Volume proxy</text>
+<text x="331" y="302" fill="#f3f7fc" font-size="24" font-weight="600" text-anchor="start">Directionalized volume</text>
+<text x="331" y="516" fill="#f3f7fc" font-size="24" font-weight="600" text-anchor="start">Open interest</text>
+<path d="M34 577H626" fill="none" stroke="#36516a" stroke-width="2" stroke-linecap="round" />
+<text x="34" y="625" fill="#b4c8db" font-size="23" font-weight="500" text-anchor="start">7 a.m. Pacific expiry removed</text>
+<text x="626" y="625" fill="#f3f7fc" font-size="23" font-weight="700" text-anchor="end">ES at 6,005</text>
+</g>
+</svg>
