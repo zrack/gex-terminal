@@ -260,3 +260,56 @@ verifies the downloaded decision against its checksum.
 The 0.9 walkthrough adds `ledger.png` after a synthetic weekly review and
 journal reload. It checks filtering, archive recovery, and the original
 receipt opened from the ledger. All images are regenerated on each CI run.
+
+## Wind Tunnel Lab and Confluence
+
+The [landscape](workspace/exposure-landscape.png) and
+[heatmap](workspace/expiry-removal.png) show two views of a single
+synthetic calculation in the [source build](https://github.com/zrack/gex-terminal/commit/36bcd503255bc7b1613f507eb894bf61d31f5411).
+Use **ES Wind Tunnel Lab** at the last checkpoint (index 33). Keep the volume
+proxy and zero price, volatility and time shifts. In Overview, select the
+6,000 strike and remove the nearest expiry. Capture Persistence with
+**Original expiries** selected. Switch to Exposure landscape and rotate
+the 3D chart to see the two surfaces in profile.
+
+Both screenshots use the app's own controls and unedited Chrome pixels.
+The viewport is 1200 × 1040 at device scale 1. The capture starts at the
+research tabs and spans 1200 × 820 pixels. Browser time is Pacific.
+See the [visual inventory](visual-provenance.json) for hashes and versions.
+
+The two new diagrams are editable SVGs. Reproduce the values from an installed
+source checkout in a private folder with new filenames.
+
+```sh
+gex-terminal wind-tunnel research confluence --output lab.json
+gex-terminal wind-tunnel research verify-confluence --input lab.json
+```
+
+- **Model walls** ([wide](workspace/model-walls.svg), [narrow](workspace/model-walls-mobile.svg)).
+  Compare each model's `gamma_wall` with `without_nearest.gamma_wall`
+  under `inputs.agreement.result.models`. The branches compare calculations
+  at fixed spot. No time passes.
+- **SPX basis** ([wide](workspace/spx-basis.svg), [narrow](workspace/spx-basis-mobile.svg)).
+  Compare the `spx` and `es` levels under `inputs.map.result.maps.daily`.
+  The fixture declares ESU26 and a +30 basis at 13:35 UTC on September 4.
+  The separate Expected move example uses +25 on August 21.
+
+### Standalone Expected Move Map
+
+The [desktop diagram](workspace/expected-move.svg), [phone diagram](workspace/expected-move-mobile.svg)
+and [results panel](workspace/expected-move-screen.png) use the August 21
+synthetic close. In **Overview → Expected move**, choose **Synthetic example**.
+The screenshot captures the expanded panel in Chrome at a viewport of
+1180 × 850 and device scale 1. The synthetic ESU26 and SPX observations
+at 20:00 UTC give a basis of 6,025 − 6,000 = 25 points.
+
+```sh
+gex-terminal wind-tunnel research map --output map.json
+gex-terminal wind-tunnel research verify-map --input map.json --output replay.json
+```
+
+Use each horizon under `result.maps`. The diagrams place the two anchors
+on the same vertical line. Horizontal distance measures points from the
+respective anchor on a common scale. The labels show native SPX and
+projected ESU26 levels rounded to two decimal places where needed. No
+price path or later observations enter the illustration.
