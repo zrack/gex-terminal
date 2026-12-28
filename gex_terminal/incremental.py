@@ -52,17 +52,21 @@ def checked_plan(record):
     return plan
 
 
+def price_chart(case, seconds):
+    before, refs = case["preset"]["inputs"], case["preset"]["result"]
+    cutoff = stamp(refs["cutoff"])
+    return {"preset": before["preset"], "spot": refs["spot"], "references": refs["references"],
+            "prices": [[(stamp(p["time"])-cutoff).total_seconds(), p["price"]] for p in before["prices"]],
+            "seconds": seconds, "watches": 1}
+
+
 def charts(record):
     plan = checked_plan(record)
     views = {}
     for key, case in sorted(plan["cases"].items()):
         if key in record["result"]["exclusions"]:
             continue
-        before, refs = case["preset"]["inputs"], case["preset"]["result"]
-        cutoff = stamp(refs["cutoff"])
-        views[key] = {"preset": before["preset"], "spot": refs["spot"], "references": refs["references"],
-                      "prices": [[(stamp(p["time"])-cutoff).total_seconds(), p["price"]] for p in before["prices"]],
-                      "seconds": plan["seconds"], "watches": 1}
+        views[key] = price_chart(case, plan["seconds"])
     return views
 
 
@@ -128,6 +132,32 @@ def map_view(record, case):
     return r["maps"]["daily"]["es"]
 
 
+async def second_chart(view, case, arm, evidence, first_price, origin):
+    require(set(evidence) <= {"map", "confluence", "synthetic_gamma"}, "Unsupported reveal input.")
+    view.update(arm=arm, first=first_price)
+    if arm == "price":
+        return view
+    view["projected"] = map_view(evidence.get("map"), case)
+    if arm == "price_em_gamma":
+        view["gamma"] = None
+        if not view["projected"]:
+            return view
+        if evidence.get("confluence"):
+            c = await confluence.verify(evidence["confluence"])
+            if (c["inputs"]["map"]["sha256"] == evidence["map"]["sha256"]
+                    and c["inputs"]["horizon"] == "daily" and not c["result"]["unavailable"]):
+                view["gamma"] = [{k: row[k] for k in ("role", "price", "model", "sign")}
+                                 for row in c["result"]["levels"]
+                                 if row["family"] == "native ES gamma" and row["status"] == "aligned"]
+        elif origin == "synthetic" and evidence.get("synthetic_gamma"):
+            g = evidence["synthetic_gamma"]
+            if (g["contract"] == case["preset"]["inputs"]["contract"]
+                    and stamp(g["at"]) == stamp(case["preset"]["result"]["cutoff"])
+                    and number(g["wall"], low=.25)):
+                view["gamma"] = [{"model": "synthetic raw volume", "role": "gamma_wall", "price": g["wall"]}]
+    return view
+
+
 async def reveal(data):
     require(set(data) == {"first", "evidence"}, "Keep future observations out of the second look.")
     locked = checked_first(data["first"])
@@ -140,29 +170,8 @@ async def reveal(data):
     for key, arm in locked["result"]["assignment"].items():
         case = plan["cases"][key]
         evidence = data["evidence"].get(key, {})
-        require(set(evidence) <= {"map", "confluence", "synthetic_gamma"}, "Unsupported reveal input.")
-        view = views[key]
-        view.update(arm=arm, first=locked["inputs"]["choices"][key]["price"])
-        if arm == "price":
-            continue
-        view["projected"] = map_view(evidence.get("map"), case)
-        if arm == "price_em_gamma":
-            view["gamma"] = None
-            if not view["projected"]:
-                continue
-            if evidence.get("confluence"):
-                c = await confluence.verify(evidence["confluence"])
-                if (c["inputs"]["map"]["sha256"] == evidence["map"]["sha256"]
-                        and c["inputs"]["horizon"] == "daily" and not c["result"]["unavailable"]):
-                    view["gamma"] = [{k: row[k] for k in ("role", "price", "model", "sign")}
-                                     for row in c["result"]["levels"]
-                                     if row["family"] == "native ES gamma" and row["status"] == "aligned"]
-            elif plan["origin"] == "synthetic" and evidence.get("synthetic_gamma"):
-                g = evidence["synthetic_gamma"]
-                if (g["contract"] == case["preset"]["inputs"]["contract"]
-                        and stamp(g["at"]) == stamp(case["preset"]["result"]["cutoff"])
-                        and number(g["wall"], low=.25)):
-                    view["gamma"] = [{"model": "synthetic raw volume", "role": "gamma_wall", "price": g["wall"]}]
+        await second_chart(views[key], case, arm, evidence, locked["inputs"]["choices"][key]["price"],
+                           plan["origin"])
     return seal("incremental-reveal", data, {"views": views})
 
 
