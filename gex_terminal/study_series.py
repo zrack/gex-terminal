@@ -164,16 +164,20 @@ def population(root, registration):
         yield batch, {k: v for k, v in cases.items() if k not in registration["result"]["exclusions"]}
 
 
+def example_plan():
+    return dict(study_id="practice", origin="synthetic", preset="opening",
+                limits=paired_review.thresholds(), seed="offline-series-practice", seconds=60,
+                watch_budget=1, selection=incremental.SELECTION, control=incremental.CONTROL,
+                stopping=STOP, design=DESIGN, reserved_days=[], protocol_sha256=digest("practice"),
+                batch_count=2, registered=9)
+
+
 async def example(root):
     """Synthetic population only. No choice or observation path files."""
     fixture = await incremental.example()
     reveal = fixture["final"]["inputs"]["reveal"]["inputs"]
     original = reveal["first"]["inputs"]["plan"]["inputs"]["cases"]
-    plan = dict(study_id="practice", origin="synthetic", preset="opening",
-                limits=paired_review.thresholds(), seed="offline-series-practice", seconds=60,
-                watch_budget=1, selection=incremental.SELECTION, control=incremental.CONTROL,
-                stopping=STOP, design=DESIGN, reserved_days=[], protocol_sha256=digest("practice"),
-                batch_count=2, registered=9)
+    plan = example_plan()
     rows = {}
     for i in range(9):
         source = f"C{i % 3:02d}"
