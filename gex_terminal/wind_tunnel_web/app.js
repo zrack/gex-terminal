@@ -215,12 +215,79 @@
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
   let agreementGeneration = 0;
+  function svgNode(tag, attrs = {}) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    return element;
+  }
+
+  function comparisonChart(kind, label, source, title) {
+    const chart = node('figure', undefined, kind);
+    const caption = node('figcaption');
+    caption.append(node('span', label), node('span', source));
+    chart.append(caption, node('h3', title));
+    return chart;
+  }
+
+  function comparisonTable(table, label) {
+    const scroll = node('div', undefined, 'comparison-table');
+    scroll.tabIndex = 0;
+    table.setAttribute('aria-label', label);
+    scroll.append(table);
+    return scroll;
+  }
+
+  function wallChart(r) {
+    const available = c => c?.status === 'available' && Number.isFinite(c.gamma_wall);
+    if (r.unavailable || r.population_mismatch || !r.removed_expiry ||
+        !r.models.every(c => available(c) && available(c.without_nearest))) {
+      return node('p', r.unavailable || 'Wall chart unavailable. Check the removal status for each model.');
+    }
+    // Branch only from a shared original strike. Different starting walls get separate rows.
+    const groups = new Map();
+    for (const c of r.models) {
+      if (!groups.has(c.gamma_wall)) groups.set(c.gamma_wall, new Map());
+      const branches = groups.get(c.gamma_wall), wall = c.without_nearest.gamma_wall;
+      if (!branches.has(wall)) branches.set(wall, []);
+      branches.get(wall).push(modelNames[c.model]);
+    }
+    const chart = comparisonChart('wall-chart', 'Gamma wall', r.inputs_at_cutoff.origin + ' ' + r.source.symbol,
+      groups.size === 1 ? 'One wall, three models' : 'Three models, different walls');
+    const labels = node('div', undefined, 'comparison-line');
+    labels.append(node('span', 'Original'), node('span', 'Without nearest expiry'));
+    chart.append(labels);
+    const descending = ([a], [b]) => b - a;
+    for (const [original, branches] of [...groups].sort(descending)) {
+      const row = node('div', undefined, 'wall-row');
+      const start = node('div', undefined, 'wall-original');
+      start.append(node('strong', formatNumber(original, 6)));
+      if (groups.size === 1) start.append(node('span', 'All three'));
+      const links = svgNode('svg', {viewBox:'0 0 100 100', preserveAspectRatio:'none', 'aria-hidden':true});
+      const end = node('div', undefined, 'wall-branches');
+      [...branches].sort(descending).forEach(([wall, names], i) => {
+        const y = (i + .5) * 100 / branches.size;
+        links.append(svgNode('path', {d:'M0 50 C38 50 62 ' + y + ' 100 ' + y, 'vector-effect':'non-scaling-stroke'}));
+        const branch = node('div');
+        branch.append(node('strong', formatNumber(wall, 6)), ...names.map(name => node('span', name)));
+        end.append(branch);
+      });
+      row.append(start, links, end);
+      chart.append(row);
+    }
+    const foot = node('div', undefined, 'comparison-line');
+    const expiry = new Date(r.removed_expiry).toLocaleString('en-US', {
+      timeZone:'America/Los_Angeles', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
+    foot.append(node('span', expiry + ' Pacific expiry removed'), node('strong', r.source.symbol + ' held at ' + formatNumber(r.spot, 6)));
+    chart.append(foot);
+    return chart;
+  }
+
   async function compareThree(file) {
     const generation = ++agreementGeneration;
     const original = state.calculation;
     if (!original) return;
     const target = $('#agreement-result');
-    target.textContent = 'Calculating from the original checkpoint…';
+    target.replaceChildren(node('p', 'Calculating from the original checkpoint…'));
     try {
       const request = {...original.request, spot_shift:0, iv_shift:0, time_advance:0, exclude_nearest_expiry:false};
       if (file && file.size > maxReceiptBytes) throw new Error('Receipt exceeds 32 MiB.');
@@ -256,7 +323,8 @@
         r.source.symbol,r.source.checkpoint_sha256.slice(0,12)].join(' · ')),
         node('p','OI dates ' + (ctx.oi_reference_dates.join(', ') || 'unavailable') + ' · undated OI rows ' +
           ctx.oi_undated + ' · oldest event (s) ' + (ctx.oldest_event_seconds ?? 'unknown') + ' · undated events ' + ctx.undated_events),
-        table, node('p', votes('Walls',r.walls)), node('p', votes('Signs',r.signs)), node('p','As of ' + r.source.as_of +
+        wallChart(r), comparisonTable(table, 'Positioning models at the same checkpoint'),
+        node('p', votes('Walls',r.walls)), node('p', votes('Signs',r.signs)), node('p','As of ' + r.source.as_of +
         '. Separate quantity sources. Terminal selected uses positive volume then OI. No fallback in these columns.'));
       const save = node('button','Save comparison');
       save.onclick = () => {
@@ -266,9 +334,94 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       };
-      target.append(node('p', r.unavailable || 'Scenario removes ' + r.removed_expiry + '. Original stays in the Wall row.'), save);
+      if (r.removed_expiry) target.append(node('p', 'Scenario removes ' + r.removed_expiry + '. Original stays in the Wall row.'));
+      target.append(save);
     } catch (err) { if (generation === agreementGeneration && original === state.calculation) target.textContent = err.message; }
   }
+  function anchorTime(inputs, result) {
+    const date = new Date(inputs.anchor_at).toLocaleDateString('en-US',
+      {timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric'});
+    const label = node('time', 'SPX anchor · ' + date + (result.scenario === 'cash-open' ? ' · Cash open' : ' · Cash close'));
+    label.setAttribute('datetime', inputs.anchor_at);
+    return label;
+  }
+
+  function basisChart({map, horizon}, result) {
+    const {inputs, result:projection} = map;
+    const levels = projection.maps[horizon];
+    if (!levels) return node('p', 'Map unavailable · ' + projection.status);
+    const projected = !result.unavailable && !levels.unavailable && levels.es && Number.isFinite(projection.basis);
+    const basis = projection.basis;
+    let digits = Math.max(moveDigits(levels.em), projected && basis !== 0 ? moveDigits(Math.abs(basis)) : 2);
+    const quoteDigits = Math.max(6, digits);
+    // Both rows must retain every decimal shown in the quoted basis.
+    while (projected && digits < quoteDigits && formatNumber(basis, digits) !== formatNumber(basis, quoteDigits)) digits++;
+    const price = value => formatNumber(value, digits);
+    const chart = comparisonChart('basis-chart', 'Expected move', inputs.origin + ' ' + (projected ? projection.contract : 'SPX'),
+      projected ? signed(basis, quoteDigits) + (Math.abs(basis) === 1 ? ' point' : ' points') + ' at every level' : 'Native SPX levels');
+    const times = node('div', undefined, 'basis-times');
+    times.append(anchorTime(inputs, projection));
+    if (projected) times.append(node('time', 'Basis as of ' + projection.as_of));
+    chart.append(times);
+    const label = node('div', undefined, 'comparison-line');
+    label.append(node('strong', 'SPX', 'move-spx'), node('span',
+      (horizon === 'daily' ? 'Daily' : 'Weekly') + ' expected move ±' + price(levels.em)));
+    chart.append(label);
+    // One scale across both rows. Limit extreme offsets to one interval and disclose compression.
+    const offset = projected ? basis / (levels.em / 2) : 0;
+    const shift = Math.max(-1, Math.min(1, offset));
+    const ladder = node('div', undefined, 'basis-levels');
+    const rail = svgNode('svg', {'aria-hidden':true, height:projected ? 84 : 24});
+    function at(i, es) {
+      return (1 + i + (es ? shift : -shift) / 2) * 100 / 6 + '%';
+    }
+    if (projected) {
+      moveLevels.forEach((key, i) => rail.append(svgNode('line', {
+        x1:at(i, false), y1:12, x2:at(i, true), y2:72, class:key === 'lower_shelf' ? 'shelf-link' : 'basis-link'
+      })));
+    }
+    function addRow(values, es) {
+      const y = es ? 72 : 12, family = es ? 'move-es' : 'move-spx';
+      const row = node('div', undefined, 'basis-prices ' + family);
+      const name = es ? projection.contract : 'SPX';
+      row.setAttribute('data-label', name);
+      row.setAttribute('role', 'list');
+      row.setAttribute('aria-label', name);
+      rail.append(svgNode('line', {x1:at(0, es), x2:at(4, es), y1:y, y2:y, class:family, stroke:'currentColor'}));
+      moveLevels.forEach((key, i) => {
+        const text = price(values[key]), shelf = key === 'lower_shelf';
+        if (text.length > 6) ladder.classList.add('long-prices');
+        if (text.length > 10) ladder.classList.add('extra-long');
+        const value = node('span', text);
+        value.style.left = at(i, es);
+        value.setAttribute('role', 'listitem');
+        value.setAttribute('aria-label', key.replaceAll('_', ' ') + ' ' + text);
+        row.append(value);
+        rail.append(svgNode('circle', {cx:at(i, es), cy:y, class:family, r:shelf ? 7 : 4, stroke:'currentColor'}));
+      });
+      ladder.append(row);
+    }
+    addRow(levels.spx, false);
+    ladder.append(rail);
+    chart.append(ladder);
+    if (projected) {
+      addRow(levels.es, true);
+      const {es, spx} = inputs.projection;
+      const calc = node('div', undefined, 'comparison-line');
+      calc.append(node('strong', projection.contract, 'move-es'),
+        node('span', 'Basis ' + formatNumber(es, quoteDigits) + ' − ' + formatNumber(spx, quoteDigits) + ' = ' + signed(basis, quoteDigits)));
+      chart.append(calc);
+      if (Math.abs(offset) > 1.000001) chart.append(node('p', 'Horizontal offset compressed.', 'move-precision basis-compressed'));
+    } else if (levels.unavailable) {
+      chart.append(node('p', levels.unavailable));
+    }
+    const foot = node('div', undefined, 'comparison-line');
+    foot.append(node('strong', 'Lower shelf'), node('strong', 'SPX ' + price(levels.spx.lower_shelf) +
+      (projected ? ' → ' + projection.contract + ' ' + price(levels.es.lower_shelf) : ''), projected ? 'move-es' : 'move-spx'));
+    chart.append(foot);
+    return chart;
+  }
+
   let confluenceGeneration = 0;
   async function showConfluence(file) {
     const generation = ++confluenceGeneration, target = $('#confluence-output');
@@ -277,7 +430,7 @@
       if (file && file.size > maxReceiptBytes) throw new Error('Receipt exceeds 32 MiB.');
       const {inputs:d,result:r} = await api('confluence', {method:'POST',rawBody:file ? await file.text() : '{"example":true}'});
       if (generation !== confluenceGeneration) return;
-      target.append(node('h3', [d.map.inputs.origin,r.contract,r.as_of,d.horizon].join(' · ')),
+      target.append(node('h3', [d.map.inputs.origin,r.contract,'ES checkpoint ' + r.as_of,d.horizon].join(' · ')),
         node('p', r.unavailable || 'From ' + r.spot + ' · upper room ' + formatNumber(r.to_upper_wall) +
           ' · lower room ' + formatNumber(r.to_lower_wall) + ' pts · tolerance ' + d.tolerance_ticks + ' ticks'));
       const table = node('table');
@@ -292,7 +445,7 @@
         row(groups.join(', '),v.family,modelNames[v.model] || v.model,v.role,v.sign,
           ...[v.price,v.points,v.ticks,v.em_units].map(n => formatNumber(n,3)),v.status,v.contract,v.as_of,v.source);
       });
-      target.append(table);
+      target.append(basisChart(d, r), comparisonTable(table, 'Confluence levels and source receipts'));
     } catch (err) { if (generation === confluenceGeneration) target.textContent = err.message; }
   }
   // The verified receipt owns the prices and horizons. Only the marker positions
@@ -306,12 +459,8 @@
   function moveScale(map, extent, contract) {
     const scale = node('div', undefined, 'move-scale');
     scale.setAttribute('aria-hidden', 'true'); // The table below names every value.
-    const rail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    function draw(tag, attrs) {
-      const element = document.createElementNS(rail.namespaceURI, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      rail.append(element);
-    }
+    const rail = svgNode('svg');
+    const draw = (tag, attrs) => rail.append(svgNode(tag, attrs));
     function prices(label, levels, family) {
       const row = node('div', undefined, 'move-prices ' + family);
       row.append(node('span', label));
@@ -382,9 +531,7 @@
     }
     const key = node('div', undefined, 'move-key');
     key.append(node('span', 'Wall'), node('span', 'Shelf'), node('span', 'Anchor'));
-    const date = new Date(inputs.anchor_at).toLocaleDateString('en-US',
-      {timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric'});
-    key.append(node('time', 'SPX anchor · ' + date + (opening ? ' · Cash open' : ' · Cash close')));
+    key.append(anchorTime(inputs, result));
     chart.append(key);
     return chart;
   }

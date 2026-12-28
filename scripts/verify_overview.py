@@ -6,8 +6,62 @@ import math
 import tempfile
 
 from playwright.async_api import async_playwright
-from gex_terminal import expected_move
+from gex_terminal import confluence, expected_move
 from gex_terminal.wind_tunnel_server import start_server
+
+
+async def check_comparisons(page):
+    wall, basis = page.locator(".wall-chart"), page.locator(".basis-chart")
+    assert await wall.locator(".wall-branches strong").all_text_contents() == ["6,050", "5,950"]
+    assert "SPX 5,970 → ESU26 6,000" in await basis.inner_text()
+    assert "SPX anchor · Sep 3, 2026 · Cash close" in await basis.inner_text()
+    assert "Basis as of 2026-09-04T13:35:00Z" in await basis.inner_text()
+    assert await basis.locator("circle").count() == 10
+
+    async def check_layout():
+        for width in (1280, 901, 390, 320):
+            await page.set_viewport_size({"width": width, "height": 880})
+            for selector in ("body", "#panel-overview", "#agreement-result", "#confluence-output",
+                             ".wall-chart", ".basis-chart"):
+                assert await page.locator(selector).evaluate("e => e.scrollWidth <= e.clientWidth"), (selector, width)
+            if not await basis.locator("svg").is_visible():
+                assert await basis.evaluate("""e => {
+                    const [spx, es] = e.querySelectorAll('.basis-prices');
+                    return [...spx.children].every((el, i) =>
+                        el.getBoundingClientRect().top === es.children[i].getBoundingClientRect().top);
+                }"""), width
+            for row in await basis.locator(".basis-prices").all():
+                assert await row.evaluate("""e => {
+                    const boxes = [...e.children].map(el => el.getBoundingClientRect());
+                    return boxes.slice(1).every((b, i) => b.left >= boxes[i].right || b.top >= boxes[i].bottom);
+                }"""), width
+    await check_layout()
+
+    async def upload(record):
+        await page.set_input_files("#confluence-file", {
+            "name": "group.json", "mimeType": "application/json", "buffer": json.dumps(record).encode()
+        })
+
+    data = await confluence.example()
+    inputs = data["map"]["inputs"]
+    projection = {**inputs["projection"], "spx": 6015.25}
+    record = expected_move.build({**inputs, "projection": projection})
+    await upload(await confluence.build({**data, "map": record, "horizon": "weekly"}))
+    await basis.get_by_text("SPX 5,970 → ESU26 5,959.75").wait_for()
+    assert "Weekly expected move" in await basis.inner_text()
+    await check_layout()
+    projection = {**inputs["projection"], "spx": 5974.875}
+    record = expected_move.build({**inputs, "projection": projection})
+    await upload(await confluence.build({**data, "map": record}))
+    await basis.get_by_text("SPX 5,970 → ESU26 6,000.125").wait_for()
+    assert "+30.125 points at every level" in await basis.inner_text()
+    await check_layout()
+    await upload(await confluence.build({**data, "contract": "ESZ26"}))
+    await basis.get_by_text("Native SPX levels").wait_for()
+    assert "SPX anchor · Sep 3, 2026 · Cash close" in await basis.inner_text()
+    assert "Basis as of" not in await basis.inner_text()
+    assert not await basis.locator(".move-es").count()
+    assert await basis.locator("circle").count() == 5
 
 
 async def check_map(page):
@@ -88,6 +142,7 @@ async def main():
             await page.click("#agreement")
             await page.wait_for_selector("#agreement-result table")
             assert "5950" in await page.inner_text("#agreement-result")
+            assert "ES held at 6,005" in await page.inner_text(".wall-chart")
             async with page.expect_download() as download:
                 await page.click("#agreement-result button")
             await page.set_input_files("#agreement-open", await (await download.value).path())
@@ -97,6 +152,7 @@ async def main():
             await page.click("#confluence-demo")
             await page.wait_for_selector("#confluence-output table")
             assert "ESU26" in await page.inner_text("#confluence-output")
+            await check_comparisons(page)
             await check_map(page)
             assert not errors, errors
             await browser.close()

@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- Wind Tunnel Overview now charts the [three-model wall comparison and SPX-to-ES projection](docs/offline-research.md#model-agreement-and-confluence) above their tables. Both charts also work with verified local receipts.
+
 - The [Expected Move Map](docs/offline-research.md#expected-move) now plots daily and weekly levels above the table in Wind Tunnel. The chart uses the same verified inputs for synthetic examples and saved receipts.
 
 - [Offline validation path](docs/validation-path.md) adds interrupted-study accounting, a separate practice kit, historical input checks, synthetic methods diagnostics and the historical ES study decision.
