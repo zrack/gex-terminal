@@ -38,3 +38,37 @@ chain only as permitted. Honor consent and deletion even when removing
 records prevents replay. Follow the organizer's withdrawal procedure for
 any request after finalization. Local files cannot enforce custody or
 prevent someone from deleting a stop marker. Externally anchor each stage.
+
+## 12F.7 Human pilot preparation
+
+This separate practice edition uses synthetic observations and a public
+practice seed. Do not distribute it as an authorized human study. It leaves
+the September and October cohorts and the six-person discovery task intact.
+
+```sh
+mkdir -m 700 rehearsal
+gex-terminal wind-tunnel research pilot-prepare --input rehearsal
+gex-terminal wind-tunnel research verify-pilot-prepare --input rehearsal
+gex-terminal wind-tunnel research pilot-record --input rehearsal/private/slots.json --output blank-check.json
+```
+
+The participant folder contains only the task and a blank consent form.
+The private folder contains the frozen operator instructions, kit identity,
+blank practice log and one registered opening-range population. Verify before
+use. Rehearse [the two rounds](offline-research.md#lock-both-rounds-across-every-batch)
+inside `rehearsal/private`. Each of 30 slots sees three cases, with ten
+blocks spanning 30 synthetic dates. Three minutes per round gives three
+participant-hours of chart observation across all slots, before overhead.
+
+Keep the blank log unchanged. Rehearse updates on a private copy. Mark
+unfilled, declined, non-start, interrupted, withdrawn or completed. The
+`pilot-record` receipt counts all slots. Counts declare administrative
+progress only. They cannot prove consent, chronology or decisions. Record no
+names, recordings, contacts or notes in these files. Keep permissions separate
+and treat blank as no. Stop on any withdrawal or exposure incident.
+
+Before real participation the owner must approve the protocol, delivery,
+contact and incentive terms, consent, deletion plan, eligible population,
+private seed and externally anchored build and study identities. Keep
+participant and operator materials separate. This packet generated no
+recruitment, acceptance, observation or outcome evidence.
