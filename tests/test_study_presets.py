@@ -31,3 +31,14 @@ class PresetTests(unittest.TestCase):
         self.assertNotIn("ema8", [x["id"] for x in levels["levels"]])
         del d["prices"][2:4]
         self.assertFalse(build(d)["result"]["eligible"])
+
+    def test_cutoff_applies_to_every_observation_in_receipt(self):
+        for patch in ({"time": "2026-08-24T14:00:01Z"}, {"contract": "ESZ26"}):
+            d = example()
+            d["personal"].update(patch)
+            with self.assertRaises(ValueError):
+                build(d)
+        d = example()
+        d["prices"][-1]["time"] = "2026-08-24T14:00:00.000000001Z"
+        with self.assertRaises(ValueError):
+            build(d)

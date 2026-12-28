@@ -33,3 +33,13 @@ thresholds. Running each installed command separately produced the same
 bytes as the combined replay. The synthetic calibration covered one of
 two daily cases and one weekly case. The numerical and offline Databento
 checks passed. Predictive validity remains unmeasured.
+
+## Independent review checks
+
+For 12E, one tick short must leave both edge and reaction untouched. Confirm
+that a malformed clock preserves the denominator and contradictory complete
+paths stop the comparison. For 12F, export both views for two reviewers.
+Check for disjoint IDs, the final first lock across the batch and overlapping
+review times. Keep future personal markers out of preset files. The current
+registration cap cannot deliver the default contrast precision even with
+independent cases. The examples leave that gate closed.

@@ -165,9 +165,13 @@ For calibration, register one row per ES date or week. Use original maps
 projected at the preceding close. A missing map is `null`. Supply cash-session
 paths keyed by case and scheduled date, including open and close. Record
 offset timestamps and the same ES contract throughout. Five minutes is the
-maximum gap. An abbreviated session ends at 13:00 Eastern.
+maximum gap. An abbreviated session ends at 13:00 Eastern. Use a nonblank
+string ID for each case and the same observations wherever daily and weekly
+paths share a contract and date. Conflicting complete paths stop scoring.
+A malformed observation time leaves that case unknown.
 
-An observation at or beyond an edge counts as a touch. A breach requires a
+Register `first_touch` as `at or beyond` for both the calibration edge and
+its reaction. A print one tick short cannot trigger either. A breach requires a
 strict crossing outside. A return to the edge or inside counts as re-entry.
 A close on the wall is inside. Reactions start at the first observed edge
 touch and cannot cross overnight. The largest absolute excursion from the
@@ -187,6 +191,7 @@ separate. Never show a reviewer the template, private files or later prices.
 
 | Operation after `gex-terminal wind-tunnel research` | Input | Purpose |
 | --- | --- | --- |
+| `study-commitment` | Complete private evidence file by ID, including any known missing cases | Put the returned `evidence_sha256` in the plan. Supply the identical file at reveal. |
 | `incremental-plan` | Plan template with preset receipts, pseudonymous reviewers, unseen case IDs, training dates, fresh private random seed, time and thresholds | Register before decisions. Use sequential opaque IDs in intended order. |
 | `study-view` | Plan receipt | Show each reviewer only their own price charts and references. |
 | `study-first` | Prior plan and one choice per eligible ID | Lock first price and rationale before assigning within reviewer and preset. |
@@ -195,6 +200,15 @@ separate. Never show a reviewer the template, private files or later prices.
 | `study-final` | Prior reveal and one choice per eligible ID | Lock final choices including unchanged Watches. |
 | `incremental` | Prior final lock and subsequent price observations by ID | Score both choices and the controls on one path. |
 | `verify-incremental` | Completed receipt | Reproduce all stages, including exclusions and withheld comparisons. |
+
+Assign case IDs such as `C001` and `C002` using C followed by two to four
+digits. Keep dates and filenames in private records. Run each view separately,
+for example `gex-terminal wind-tunnel research study-view --input plan.json
+--reviewer R1 --output R1-first.json`. Repeat with the reveal receipt and a
+new output file. A multi-reviewer plan requires the reviewer pseudonym.
+Each reviewer can have only one chart under observation at a time. Start
+second looks after the entire batch has locked its first choices. Use review
+times for these decisions and market times for price observations.
 
 Give each operation a **new** `--output` file. Use `--input` for the new
 JSON object and `--prior` for each prior stage indicated above. Choice files
@@ -210,7 +224,14 @@ group observations linked by reviewer or session into connected components.
 The conservative Hoeffding half-width uses the sum of squared component
 weights and a 5% error budget divided across arms. Contrasts add the two
 half-widths. A single personal ledger cannot establish independent replication.
-The example thresholds and private seed are for practice. Missing coverage,
+The example thresholds and private seed are for practice. At the 1,000-case
+limit even an optimistic split of 500 independent cases per compared arm
+gives a contrast half-width of about 0.277. The default 0.10 precision gate
+therefore cannot clear in this design. A single personal ledger always
+contributes one reviewer component per scored arm. Keep the thresholds
+fixed and treat both examples as exercises in recording observations.
+
+Missing coverage,
 sample size or precision suppresses estimates. These outcomes support no
 execution or profit claims. A separate registered study must account for
 timing, fills, slippage and fees.

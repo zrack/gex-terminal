@@ -18,3 +18,10 @@ class Reactions(unittest.TestCase):
         self.assertEqual(reactions.build(d)["result"]["status"], "no touch")
         d["prices"].pop(2)
         self.assertEqual(reactions.build(d)["result"]["status"], "coverage gap")
+
+    def test_registration_and_observation_times(self):
+        d = reactions.example()
+        with self.assertRaises(ValueError):
+            reactions.register({**d["plan"]["inputs"], "direction": True})
+        d["prices"][1]["time"] = "malformed"
+        self.assertEqual(reactions.build(d)["result"]["status"], "invalid observation time")

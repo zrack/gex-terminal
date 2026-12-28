@@ -62,3 +62,43 @@ class Incremental(unittest.IsolatedAsyncioTestCase):
         del self.data["final"]["inputs"]["choices"]["C02"]
         with self.assertRaises(ValueError):
             await study.final(self.data["final"]["inputs"])
+
+    async def test_evidence_is_committed_before_first_watch(self):
+        reveal = self.shown["inputs"]
+        del reveal["evidence"]["C01"]
+        with self.assertRaisesRegex(ValueError, "registered inputs"):
+            await study.reveal(reveal)
+
+    async def test_reviewers_and_observation_intervals(self):
+        cfg = self.plan["inputs"]
+        cfg["cases"]["C02"]["user"] = "peer"
+        plan = study.register(cfg)
+        first = study.first({"plan": plan, "choices": self.lock["inputs"]["choices"]})
+        reveal = await study.reveal({**self.shown["inputs"], "first": first})
+        for record in (plan, reveal):
+            with self.assertRaisesRegex(ValueError, "--reviewer"):
+                await study.reviewer_view(record)
+            self.assertEqual(set(await study.reviewer_view(record, "peer")), {"C02"})
+            self.assertNotIn("C02", await study.reviewer_view(record, "practice"))
+        cfg["cases"]["ESU26-2026-08-24.csv"] = cfg["cases"].pop("C00")
+        with self.assertRaisesRegex(ValueError, "opaque"):
+            study.register(cfg)
+
+    async def test_batch_lock_and_overlap(self):
+        final = self.data["final"]["inputs"]
+        first = self.lock["inputs"]
+        final["choices"]["C00"] = first["choices"]["C01"]
+        with self.assertRaisesRegex(ValueError, "last first lock"):
+            await study.final(final)
+        final["choices"]["C00"] = final["choices"]["C01"]
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            await study.final(final)
+        first["choices"]["C00"] = first["choices"]["C01"]
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            study.first(first)
+
+    async def test_submicrosecond_path_is_unknown(self):
+        self.data["paths"]["C00"][-1]["time"] = "2026-08-24T14:30:00.000000001Z"
+        cases = (await study.build(self.data))["result"]["cases"]
+        self.assertEqual(cases["C00"]["unknown"], "invalid observation time")
+        self.assertIsNotNone(cases["C01"]["delta"])

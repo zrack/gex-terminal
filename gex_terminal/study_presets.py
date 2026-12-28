@@ -41,9 +41,12 @@ def build(data):
     if data["preset"] == "ema":
         required = ("ema8",)
     personal = data["personal"]
-    if personal and stamp(personal["time"]) <= cutoff and personal["contract"] == data["contract"]:
-        if number(personal["price"], low=.25) and personal["price"] % .25 == 0:
-            levels["personal"] = personal["price"]
+    if personal is not None:
+        require(isinstance(personal, dict) and set(personal) == {"time", "price", "contract"}
+                and stamp(personal["time"]) <= cutoff and personal["contract"] == data["contract"]
+                and number(personal["price"], low=.25) and personal["price"] % .25 == 0,
+                "Use a same-contract personal marker available at cutoff on the ES tick grid.")
+        levels["personal"] = personal["price"]
     spot = ticks[-1][1] if ticks and cutoff - ticks[-1][0] <= timedelta(minutes=5) else None
     return seal("es-preset", data, {
         "completed_10m_bars": 8 if data["preset"] == "ema" and "ema8" in levels else None,

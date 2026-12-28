@@ -13,10 +13,11 @@ def register(data):
             and data["origin"] in ("synthetic", "authorized-history") and data["calendar"]
             and number(data["vol_cut"], low=.01) and number(data["gap_em_cut"], low=.01)
             and 0 < len(data["cases"]) <= 1000, "Register population and segmentation thresholds.")
-    reactions.validate(data["reaction"])
+    reactions.validate(data["reaction"], crossing=True)
     identities, eligible = set(), {}
     for case in data["cases"]:
-        require(set(case) == {"id", "map", "horizon", "day", "contract"} and case["id"]
+        require(set(case) == {"id", "map", "horizon", "day", "contract"}
+                and isinstance(case["id"], str) and case["id"].strip()
                 and case["id"] not in eligible and case["horizon"] in ("daily", "weekly"),
                 "Supply distinct cases with original maps.")
         day = date.fromisoformat(case["day"])
@@ -49,7 +50,7 @@ def window(day, short):
             datetime.combine(d, time(13 if short else 16), em.EASTERN))
 
 
-def score(case, sessions, rule):
+def score(case, sessions, rule, observed):
     inputs, result = case["map"]["inputs"], case["map"]["result"]
     m = result["maps"][case["horizon"]]
     levels, paths = m["es"], []
@@ -61,6 +62,9 @@ def score(case, sessions, rule):
         points, error = reactions.path(sessions[day], case["contract"], start, close, include_start=True)
         if error or points[0][0] != start:
             return {"unknown": error or "missing open"}
+        key = (case["contract"], day)
+        require(observed.setdefault(key, points) == points,
+                "Conflicting complete paths for the same contract and session.")
         paths.append(points)
     prices = [p for session in paths for _, p in session]
     low, high = levels["lower_wall"], levels["upper_wall"]
@@ -109,10 +113,12 @@ def build(data):
     plan = check(data["plan"], "calibration-plan")
     invalid = reproduce(data["plan"], register(plan))["result"]["exclusions"]
     require(set(data["paths"]) <= set(invalid), "Unregistered path.")
+    observed = {}
     outcomes, strata, horizons = {}, defaultdict(list), defaultdict(list)
     for case in plan["cases"]:
         key, horizon = case["id"], case["horizon"]
-        row = {"unknown": invalid[key]} if invalid[key] else score(case, data["paths"].get(key), plan["reaction"])
+        row = {"unknown": invalid[key]} if invalid[key] else score(
+            case, data["paths"].get(key), plan["reaction"], observed)
         vol = None if not case["map"] else case["map"]["inputs"].get("vol_percent")
         bucket = "unknown" if not number(vol, low=.01) else "high" if vol >= plan["vol_cut"] else "low"
         gap = "unknown" if row["unknown"] else "large" if abs(row["gap_em"]) >= plan["gap_em_cut"] else "small"
@@ -136,7 +142,8 @@ def example():
     cases = [{"id": h, "day": d["sessions"][0], "horizon": h, "map": original, "contract": "ESU26"}
              for h in ("daily", "weekly")]
     cases.append({**cases[0], "id": "missing", "day": "2026-08-25", "map": None})
-    plan = register({"cases": cases, "vol_cut": 18, "gap_em_cut": .5, "reaction": reactions.rules(),
+    plan = register({"cases": cases, "vol_cut": 18, "gap_em_cut": .5,
+                     "reaction": {**reactions.rules(), "first_touch": "at or beyond"},
                      "calendar": d["calendar"], "origin": "synthetic"})
     paths = {}
     for day in d["sessions"]:

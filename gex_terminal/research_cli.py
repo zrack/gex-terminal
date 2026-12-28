@@ -6,6 +6,7 @@ from pathlib import Path
 from . import (calibration, confluence, expected_move, incremental, model_agreement,
                paired_review, reactions, study_presets)
 from .offline_receipts import require
+from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
 TOOLS = {"preset": study_presets, "map": expected_move, "agreement": model_agreement,
@@ -22,8 +23,9 @@ STAGES = {"study-first": (incremental.first, "plan", "choices"),
 def register(commands):
     cmd = commands.add_parser("research", help="Create or reopen offline research receipts.")
     cmd.add_argument("operation", choices=[*TOOLS, *("verify-" + k for k in TOOLS),
-                     *(k + "-plan" for k in PLANS), *sorted(set(STAGES).difference(TOOLS)), "study-view"])
+                     *(k + "-plan" for k in PLANS), *sorted(set(STAGES).difference(TOOLS)), "study-view", "study-commitment"])
     cmd.add_argument("--input", type=Path, help="Local JSON. Omit to use a synthetic example.")
+    cmd.add_argument("--reviewer", help="One registered pseudonym for study-view.")
     cmd.add_argument("--prior", type=Path, help="Previous locked incremental study stage.")
     cmd.add_argument("--template", action="store_true", help="Emit example inputs only.")
     cmd.add_argument("--output", type=Path, help="New private file. Defaults to stdout.")
@@ -35,14 +37,14 @@ async def resolve(result):
 
 async def run(args):
     op = args.operation
+    require(args.reviewer is None or op == "study-view", "Only study-view accepts --reviewer.")
     require(not args.prior or op in STAGES, "Only incremental study stages accept --prior.")
-    if op == "study-view":
+    if op == "study-commitment":
+        require(args.input and not args.template, "Select the complete offline evidence file.")
+        record = {"evidence_sha256": digest(read_artifact(args.input))}
+    elif op == "study-view":
         require(args.input and not args.template, "Select the plan or assigned reveal.")
-        source = read_artifact(args.input)
-        if source.get("schema") == "gex-terminal.incremental-plan.v1":
-            record = incremental.charts(source)
-        else:
-            record = (await incremental.checked_reveal(source))["result"]["views"]
+        record = await incremental.reviewer_view(read_artifact(args.input), args.reviewer)
     elif op.endswith("-plan"):
         module = PLANS[op.removesuffix("-plan")]
         if args.input:
@@ -67,5 +69,6 @@ async def run(args):
         else:
             data = read_artifact(args.input) if args.input else await resolve(tool.example())
             record = data if args.template else await resolve(tool.build(data))
+    require(len(canonical_bytes(record)) < MAX_JSON_BYTES, "Receipt exceeds the 32 MiB replay limit.")
     emit_artifact(record, args.output)
     return 0

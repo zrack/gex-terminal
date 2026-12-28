@@ -1,6 +1,7 @@
 """A distinct, operator-run three-arm protocol. Only the views go to a reviewer."""
 
 from datetime import date, timedelta
+import re
 import math
 
 from . import confluence, expected_move, paired_review, reactions, study_presets
@@ -14,8 +15,10 @@ SELECTION = "all registered unseen ES days at preset cutoff, independent of gamm
 
 
 def register(plan):
-    require(set(plan) == {"cases", "training", "seed", "origin", "limits", "seconds", "watch_budget",
+    require(set(plan) == {"cases", "training", "seed", "origin", "limits", "seconds", "watch_budget", "evidence_sha256",
                           "selection", "control"} and plan["selection"] == SELECTION and plan["control"] == CONTROL
+            and isinstance(plan["evidence_sha256"], str)
+            and re.fullmatch("[a-f0-9]{64}", plan["evidence_sha256"])
             and plan["origin"] in ("synthetic", "authorized-history")
             and type(plan["seconds"]) is int and 1 <= plan["seconds"] <= 3600
             and type(plan["watch_budget"]) is int and plan["watch_budget"] == 1
@@ -25,9 +28,10 @@ def register(plan):
     seen, exclusions = set(), {}
     training = {date.fromisoformat(d) for d in plan["training"]}
     for key, case in sorted(plan["cases"].items()):
-        require(isinstance(key, str) and key and set(case) == {"user", "preset", "familiar"}
+        require(isinstance(key, str) and re.fullmatch(r"C[0-9]{2,4}", key)
+                and set(case) == {"user", "preset", "familiar"}
                 and isinstance(case["user"], str) and case["user"].strip() and type(case["familiar"]) is bool,
-                "Identify the case, reviewer and familiarity.")
+                "Supply an opaque case ID (C plus 2–4 digits), reviewer and familiarity.")
         prefix = study_presets.verify(case["preset"])
         data = prefix["inputs"]
         require(data["origin"] == plan["origin"], "Keep synthetic and historical samples separate.")
@@ -69,14 +73,28 @@ def choose(item, seconds):
     pick({"id": "study", "price": item["price"], "rationale": item["rationale"]})
 
 
+def validate_intervals(plan, choices, *, after=None):
+    intervals = {}
+    for key, item in choices.items():
+        choose(item, plan["seconds"])
+        start, end = stamp(item["opened_at"]), stamp(item["locked_at"])
+        require(after is None or start >= after, "Second look precedes the last first lock.")
+        user = plan["cases"][key]["user"]
+        intervals.setdefault(user, []).append((start, end))
+    for windows in intervals.values():
+        windows.sort()
+        require(all(left[1] <= right[0] for left, right in zip(windows, windows[1:])),
+                "Reviewer observation periods overlap.")
+
+
 def first(data):
     require(set(data) == {"plan", "choices"}, "Lock only price-first choices.")
     plan = checked_plan(data["plan"])
     views = charts(data["plan"])
     require(set(data["choices"]) == set(views), "Supply one Watch per eligible case.")
+    validate_intervals(plan, data["choices"])
     strata = {}
     for key in sorted(views):
-        choose(data["choices"][key], plan["seconds"])
         user = plan["cases"][key]["user"]
         strata.setdefault((user, views[key]["preset"]), []).append(key)
     # Fixed private random seed, precommitted before the first choice. Do
@@ -116,6 +134,8 @@ async def reveal(data):
     plan_record = locked["inputs"]["plan"]
     plan = plan_record["inputs"]
     views = charts(plan_record)
+    require(digest(data["evidence"]) == plan["evidence_sha256"],
+            "The evidence file differs from the registered inputs.")
     require(set(data["evidence"]) <= set(views), "Unknown assignment.")
     for key, arm in locked["result"]["assignment"].items():
         case = plan["cases"][key]
@@ -150,15 +170,29 @@ async def checked_reveal(record):
     return reproduce(record, await reveal(check(record, "incremental-reveal")))
 
 
+async def reviewer_view(record, reviewer=None):
+    if record.get("schema") == "gex-terminal.incremental-plan.v1":
+        views = charts(record)
+        plan = record["inputs"]
+    else:
+        views = (await checked_reveal(record))["result"]["views"]
+        plan = record["inputs"]["first"]["inputs"]["plan"]["inputs"]
+    owners = {key: case["user"] for key, case in plan["cases"].items()}
+    users = set(owners.values())
+    if reviewer is None and len(users) == 1:
+        reviewer = next(iter(users))
+    require(reviewer in users, "Select a registered reviewer with --reviewer.")
+    return {key: view for key, view in views.items() if owners[key] == reviewer}
+
+
 async def final(data):
     require(set(data) == {"reveal", "choices"}, "Lock final Watches before scoring.")
     shown = await checked_reveal(data["reveal"])
     views = shown["result"]["views"]
     require(set(data["choices"]) == set(views), "A final choice is required for every assigned case.")
-    for key, choice in data["choices"].items():
-        choose(choice, views[key]["seconds"])
-        prior = shown["inputs"]["first"]["inputs"]["choices"][key]
-        require(stamp(choice["opened_at"]) >= stamp(prior["locked_at"]), "Second look precedes first lock.")
+    prior = shown["inputs"]["first"]["inputs"]
+    last_lock = max((stamp(c["locked_at"]) for c in prior["choices"].values()), default=None)
+    validate_intervals(prior["plan"]["inputs"], data["choices"], after=last_lock)
     return seal("incremental-final", data, {"locked": len(views)})
 
 
@@ -220,12 +254,14 @@ async def example():
         cases[key] = {"user": "practice", "preset": prefix, "familiar": False}
         cutoff = prefix["result"]["cutoff"]
         start = stamp(cutoff)
+        review = stamp("2026-09-09T15:00:00Z") + timedelta(minutes=i)
+
         def choice(price, offset):
             return {"price": price, "rationale": "Synthetic comparison",
-                    "opened_at": (start + timedelta(minutes=offset)).isoformat(),
-                    "locked_at": (start + timedelta(minutes=offset+1)).isoformat()}
+                    "opened_at": (review + timedelta(minutes=offset)).isoformat(),
+                    "locked_at": (review + timedelta(minutes=offset+1)).isoformat()}
         initial[key] = choice(6001, 0)
-        revised[key] = choice(6001 if i % 4 == 0 else 6003, 1)
+        revised[key] = choice(6001 if i % 4 == 0 else 6003, 12)
         close = (day - timedelta(days=3 if not day.weekday() else 1)).isoformat() + "T20:00:00Z"
         m = {**expected_move.example(), "calendar": "Synthetic one-day week", "sessions": [day.isoformat()],
              "prior_close": close, "cutoff": close, "anchor_at": close, "vol_at": close,
@@ -233,12 +269,13 @@ async def example():
         evidence[key] = {"map": expected_move.build(m),
                          "synthetic_gamma": {"contract": "ESU26", "at": cutoff, "wall": 6003}}
         paths[key] = reactions.observations(start, "ESU26", [6000, (6000, 6003, 6001, 6004)[i%4]] + [6000]*4)
-    cases["familiar"] = {**cases["C00"], "familiar": True}
-    cases["repeat"] = cases["C01"]
+    cases["C12"] = {**cases["C00"], "familiar": True}
+    cases["C13"] = cases["C01"]
+    # Missing evidence is part of the population before any assignment.
+    del evidence["C11"]
+    plan["evidence_sha256"] = digest(evidence)
     registration = register(plan)
     locked = first({"plan": registration, "choices": initial})
-    assigned = locked["result"]["assignment"]
-    del evidence[next(k for k in reversed(sorted(assigned)) if assigned[k] == "price_em_gamma")]
     paths["C07"].pop(2)
     shown = await reveal({"first": locked, "evidence": evidence})
     return {"final": await final({"reveal": shown, "choices": revised}), "paths": paths}

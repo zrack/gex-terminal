@@ -15,7 +15,10 @@ def path(points, contract, start, stop, *, include_start=False):
             return [], "contract change"
         if not number(row.get("price"), low=.01) or not row.get("time"):
             return [], "missing price or time"
-        t = stamp(row["time"])
+        try:
+            t = stamp(row["time"])
+        except (ValueError, OverflowError):
+            return [], "invalid observation time"
         if not (include_start and not prices and t == start) and not previous < t <= stop:
             return [], "outside window or unordered"
         if t - previous > timedelta(minutes=5):
@@ -29,8 +32,8 @@ def rules():
     return {"horizon_minutes": 10, "rejection": 2, "continuation": 2, "first_touch": "within one tick"}
 
 
-def validate(rule):
-    require(set(rule) == set(rules()) and rule["first_touch"] == "within one tick"
+def validate(rule, *, crossing=False):
+    require(set(rule) == set(rules()) and rule["first_touch"] == ("at or beyond" if crossing else "within one tick")
             and type(rule["horizon_minutes"]) is int and 1 <= rule["horizon_minutes"] <= 30
             and all(number(rule[k], low=.25) for k in ("rejection", "continuation")),
             "Specify first touch, positive thresholds and a fixed horizon.")
@@ -38,7 +41,7 @@ def validate(rule):
 
 def measure(prices, level, direction, rule, *, crossing=False):
     """Positive means movement in the declared continuation direction."""
-    validate(rule)
+    validate(rule, crossing=crossing)
     require(type(direction) is int and direction in (-1, 1), "Declare the approach sign.")
     for index, (t, price) in enumerate(prices):
         if (direction * (price-level) >= 0 if crossing else abs(price-level) <= .25):
@@ -68,7 +71,7 @@ def register(data):
     validate(data["rule"])
     require(set(data) == {"rule", "contract", "cutoff", "level", "direction", "reference"}
             and data["reference"] and data["contract"] and number(data["level"], low=.25)
-            and data["direction"] in (-1, 1), "Identify the reviewed Watch and its approach.")
+            and type(data["direction"]) is int and data["direction"] in (-1, 1), "Identify the reviewed Watch and its approach.")
     stamp(data["cutoff"])
     return seal("reaction-plan", data, {"window_minutes": 30})
 
