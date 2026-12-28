@@ -10,6 +10,11 @@ The workspace opens Personal baseline and blind review independently. Its
 familiarity reminder uses browser storage for sources launched in Explore
 from that workspace origin. A missing reminder cannot establish unseen status.
 
+Saved checkpoints may omit the contract month. Enter a known contract from
+the original record in Overview. That label stays in the current tab for
+that checkpoint and cannot establish a projection or change a receipt.
+The neutral launcher hides saved titles that could disclose a prior choice.
+
 ## Expected move
 
 Run these commands from a private folder outside the repository.
@@ -26,7 +31,7 @@ historical work, set `origin` to `manual` or `authorized-history`. Identify
 the source of each observation in `source`. Declare the exchange calendar,
 every scheduled date of the target week, any abbreviated dates, and the
 preceding SPX cash close. The operator owns the holiday list. Each scheduled
-session counts once. A one-day map uses the first date. Times need offsets.
+session counts once. A one-day map uses the first date. Times need offsets and at most six fractional digits.
 
 For a 6,000 close and annual volatility of 15.8745078664 percentage points,
 multiply 6,000 by 0.158745078664 and by the square root of sessions divided
@@ -39,12 +44,16 @@ at most five minutes earlier and a cutoff within five minutes of the close.
 For ES, supply a dated active contract, matching observed contract and
 synchronized ES and SPX prices at the declared projection cutoff. Both
 prints must be within five minutes and within one second of each other.
+Set `projection.active_on` to the Eastern date you verified the selected
+contract was active. Use the full year if the delivery code is ambiguous.
+The month check cannot determine the actual roll inside that month.
+A basis observed after the first session can project only the weekly map.
 A basis of 6,025 minus 6,000 adds 25 points to every native level. A new
 contract needs its own observations. Missing projection leaves SPX visible.
 
 For a separate gap scenario, include the entire original receipt as
 `original`, give a `reason`, and replace the anchor, volatility, observation
 times, cutoff and projection with the first 09:30 Eastern cash-open inputs.
-Keep the calendar and prior-close reference. Save under a new name. Reopening
+Use a parent already available at that cutoff. Keep the calendar and prior-close reference. Save under a new name. Reopening
 verifies the stored inputs and result without fetching later prices. Digests
 detect changes relative to a trusted original. They cannot prove provenance.

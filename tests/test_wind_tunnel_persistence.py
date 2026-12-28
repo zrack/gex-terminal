@@ -90,3 +90,24 @@ assert.equal(frontShare(grid, 6000), null);
 line.delete(first);
 assert.equal(frontShare(grid, 6000), null);
 """
+
+
+@unittest.skipUnless(shutil.which("node"), "requires Node.js")
+class OverviewTests(unittest.TestCase):
+    def test_tail_price_does_not_hide_rows_and_old_data_is_cleared(self):
+        root = files("gex_terminal").joinpath("wind_tunnel_web")
+        probe = r"""
+const app = fs.readFileSync(root + '/app.js', 'utf8');
+vm.runInThisContext(app.replace('  initialize();', '  globalThis.probe = {drawDistribution,invalidateCalculation};'));
+const target = new Element();
+probe.drawDistribution(target,'Strike',Array.from({length:10},(_,i)=>({key:i,label:String(i),net:i})),9);
+assert.equal(target.children[0].children[0].children[1].children.length,10);
+elements.get('#comparison-table tbody').append(new Element('tr'));
+elements.get('#source-fingerprint').textContent='prior';
+probe.invalidateCalculation();
+assert.equal(elements.get('#comparison-table tbody').children.length,0);
+assert(!elements.get('#source-fingerprint').textContent.includes('prior'));
+"""
+        result = subprocess.run([shutil.which("node"), "-e", BROWSER_DOM_HARNESS + probe, str(root)],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)

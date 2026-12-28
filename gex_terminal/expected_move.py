@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 import math
+import re
 from zoneinfo import ZoneInfo
 
 from .offline_receipts import check, number, reproduce, require, seal, stamp
@@ -72,6 +73,11 @@ def build(data):
         require(isinstance(parent, dict) and isinstance(parent.get("inputs"), dict)
                 and "original" not in parent["inputs"], "Reference a single original map.")
         old = verify(parent)["inputs"]
+        prior_projection = old.get("projection") or {}
+        require(parent["result"]["status"] == "available"
+                and all(stamp(prior_projection[k]) <= stamp(data["cutoff"])
+                        for k in ("as_of", "es_at", "spx_at") if prior_projection.get(k)),
+                "An opening scenario requires an original known by the new cutoff.")
         require(isinstance(data.get("reason"), str) and data["reason"].strip()
                 and all(data[k] == old[k] for k in ("sessions", "prior_close", "calendar", "short_sessions", "origin"))
                 and stamp(data["cutoff"]) > stamp(old["cutoff"]),
@@ -88,23 +94,36 @@ def verify(record):
 
 def projection_input(contract, instant, es, spx):
     return {"contract": contract, "es_contract": contract, "as_of": instant,
+            "active_on": stamp(instant).astimezone(EASTERN).date().isoformat(),
             "es": es, "es_at": instant, "spx": spx, "spx_at": instant}
 
 
 def projection(data, result):
-    import re
-
     p = data.get("projection") or {}
+    if not isinstance(p, dict):
+        return "missing projection"
     if not result["maps"]:
         return result["status"]
     if not all(number(p.get(k), low=.01) for k in ("spx", "es")) or not all(
             p.get(k) for k in ("as_of", "spx_at", "es_at", "contract", "es_contract")):
         return "missing synchronized prices or contract"
-    if not re.fullmatch(r"ES[HMUZ][0-9]{2,4}", p["contract"]) or p["contract"] != p["es_contract"]:
+    if not re.fullmatch(r"ES[HMUZ](?:[0-9]{1,2}|[0-9]{4})", p["contract"]) or p["contract"] != p["es_contract"]:
         return "different or unidentified ES contract"
     as_of, es_at, cash_at = (stamp(p[k]) for k in ("as_of", "es_at", "spx_at"))
     local = as_of.astimezone(EASTERN)
     day = local.date().isoformat()
+    suffix = p["contract"][3:]
+    month = 3 * ("HMUZ".index(p["contract"][2]) + 1)
+    scale = 10 ** len(suffix)
+    year = local.year // scale * scale + int(suffix)
+    if len(suffix) < 4 and year < local.year - scale // 2:
+        year += scale
+    if (year, month) < (local.year, local.month) or (len(suffix) == 1 and year >= local.year + 5):
+        return "expired or ambiguous ES delivery"
+    if p.get("active_on") != day:
+        return "missing active contract declaration for this date"
+    if "original" in data and as_of != stamp(data["cutoff"]):
+        return "opening basis must be frozen at the scenario cutoff"
     close = 1300 if day in data["short_sessions"] else 1600
     if as_of < stamp(data["cutoff"]) or max(es_at, cash_at) > as_of:
         return "future observation"
@@ -120,6 +139,9 @@ def projection(data, result):
         return "conflicting cash prints"
     basis = p["es"] - p["spx"]
     result.update(basis=basis, contract=p["contract"], as_of=p["as_of"], projection_unit="ES points")
-    for row in result["maps"].values():
+    for horizon, row in result["maps"].items():
+        if horizon == "daily" and local.date() > date.fromisoformat(data["sessions"][0]):
+            row["unavailable"] = "basis after daily session"
+            continue
         row["es"] = {key: level + basis for key, level in row["spx"].items()}
     return "available"

@@ -3,6 +3,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import math
+import re
 
 from .wind_tunnel_server import ReceiptError, canonical_bytes, digest
 
@@ -18,6 +19,8 @@ def number(value, *, low=0, high=1e8):
 
 def stamp(value):
     require(isinstance(value, str), "A timestamp with UTC offset is required.")
+    require(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})", value),
+            "Use ISO timestamps with explicit offsets and at most microsecond precision.")
     t = datetime.fromisoformat(value)
     require(t.tzinfo is not None, "An explicit UTC offset is required.")
     return t.astimezone(timezone.utc)

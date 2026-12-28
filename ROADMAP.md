@@ -106,7 +106,7 @@ Two tracks can progress alongside that order:
   are available. NQ needs independent evidence.
 
 The September 4 authorization covered the earlier offline priorities.
-The 0.10–0.12 sequence is approved for planning only. Customer discovery,
+The 0.10–0.12 sequence is authorized for offline implementation. Customer discovery,
 provider certification, research validation and commercial decisions retain
 their separate evidence requirements.
 

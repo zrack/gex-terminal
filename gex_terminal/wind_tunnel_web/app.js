@@ -67,6 +67,10 @@
     state.calculation = null;
     clearLandscape();
     if (persistence) persistence(null);
+    $('#comparison-table tbody').replaceChildren();
+    for (const id of ['#baseline-plot','#scenario-plot','#landscape-plot']) emptyPlot(id,'Waiting for a checkpoint','');
+    text('#compare-caption','');
+    text('#source-fingerprint','Calculation pending');
     $('#original-summary').replaceChildren();
     ++mapGeneration;
     $('#map-output').replaceChildren();
@@ -227,12 +231,13 @@
       row('Horizon', 'Level', 'SPX', r.contract || 'ES');
       for (const [key,map] of Object.entries(r.maps)) {
         for (const [name,level] of Object.entries(map.spx)) {
-          row(key + ' (' + map.n + ')', name.replaceAll('_',' '), formatNumber(level), formatNumber(map.es?.[name]));
+          row(key + ' (' + map.n + ')', name.replaceAll('_',' '), formatNumber(level), map.unavailable || formatNumber(map.es?.[name]));
         }
       }
       target.append(table, node('p','Volatility proxy only. Intraday containment and direction remain unknown.'));
     } catch (error) { if (generation === mapGeneration) target.textContent = error.message; }
   }
+  const contractLabels = new Map();
   let drill = {};
   function drawDistribution(target, title, rows, spot) {
     const section = node('section', undefined, 'distribution');
@@ -274,6 +279,7 @@
     }
     const pinned = rows.findIndex(row => row.key === drill[title]);
     if (pinned >= 0) start = Math.max(0, pinned - 5);
+    start = Math.min(start, Math.max(0, rows.length - 12));
     previous.onclick = () => { start = Math.max(0,start-12); page(); };
     next.onclick = () => { start += 12; page(); };
     table.append(caption,body);
@@ -290,9 +296,7 @@
     const pacific = Number.isFinite(+stamp) ? stamp.toLocaleString('en-US',
       {timeZone:'America/Los_Angeles', timeZoneName:'short'}) : 'Unknown time';
     const label = src.synthetic ? 'Synthetic replay' : 'Historical checkpoint';
-    const artifact = checkpointMetadata(report.request.terminal_checkpoint);
-    const ids = [...new Set((artifact.rows || []).map(r => r.underlying_contract_id).filter(Boolean))];
-    const contract = ids.length === 1 ? ids[0] : 'contract month unverified';
+    const contract = (src.symbol || '') + ' · contract month unverified';
     const detail = node('dl', undefined, 'overview-values');
     for (const [key, value] of [
       ['Underlying', b.spot > 0 ? b.spot : null], ['Net USD / 1% move', netOf(b)],
@@ -306,6 +310,25 @@
     target.replaceChildren(node('h3', [src.label || src.symbol || state.source, contract, pacific].join(' · ')),
       node('p', [label, b.model_label, src.source_ref || state.source].join(' · ')), detail,
       node('p', coverageSummary(coverageOf(b)) + ' ' + (b.reason || ''), 'chart-caption'));
+    if (src.source_kind === 'terminal_checkpoint' && ['ES','NQ'].includes(src.symbol)) {
+      const label = node('label','Operator contract for this checkpoint ');
+      const input = node('input');
+      input.placeholder = src.symbol + 'U26';
+      input.maxLength = 7;
+      input.pattern = src.symbol + '[HMUZ]([0-9]{1,2}|[0-9]{4})';
+      const key = src.checkpoint_sha256;
+      input.value = contractLabels.get(key) || '';
+      input.onchange = () => {
+        const value = input.value.trim().toUpperCase();
+        input.value = value;
+        if (!input.reportValidity()) return;
+        contractLabels.set(key,value);
+        overview(report);
+      };
+      label.append(input);
+      target.append(label);
+      if (input.value) target.querySelector('h3').textContent = [src.label, input.value + ' (operator)', pacific].join(' · ');
+    }
     if (b.status === 'available' && b.matrix?.strikes && b.contracts?.length) {
       const grid = GammaPersistence.build(report, coverageOf);
       const strikes = [...grid.original.totals].map(([key, net]) => ({key, label:String(key), net}));
@@ -577,9 +600,12 @@
   function setCheckpoint(position) {const checkpoint = state.checkpoints[position]; if (!checkpoint) return; state.checkpoint = checkpoint.index ?? checkpoint.event_index ?? checkpoint.checkpoint ?? position; $('#checkpoint').value = position; text('#checkpoint-label', timeLabel(checkpointTime(checkpoint))); text('#checkpoint-count', isTerminalSource() ? '1 frozen checkpoint · playback unavailable' : `${position + 1} of ${state.checkpoints.length} checkpoints`);}
   async function loadSource(session, desiredCheckpoint = undefined, preserveScenario = false, skipCalculation = false) {
     closeInvestigation();
+    state.checkpoints = [];
+    state.checkpoint = null;
+    for (const id of ['#checkpoint-label','#checkpoint-count','#checkpoint-start','#checkpoint-end']) text(id,'');
     stopPlayback(); clearTimeout(calculateTimer); state.controller?.abort(); state.revision++; const revision = ++state.sourceRevision; state.source = session; text('#spot-effective', 'Original price pending'); invalidateCalculation(); clearModels(); state.largeCheckpoint = false; state.landscapeRequested = false; renderPricingAssumptions(null); clearSearch(); state.busy = true; toggleBusy(); $('#source').value = session; status('Loading source checkpoint…');
     const source = currentSource();
-    state.terminalCheckpoint = isTerminalSource(source) ? source?.terminal_checkpoint || state.terminalCheckpoint : null;
+    state.terminalCheckpoint = isTerminalSource(source) ? source?.terminal_checkpoint || null : null;
     if (!preserveScenario) populateScenario({...emptyScenario, ...(isTerminalSource(source) ? source?.defaults : state.bundledDefaults), session});
     updateSourceContext(source);
     $('#play-replay').disabled = true; $('#checkpoint').disabled = true;

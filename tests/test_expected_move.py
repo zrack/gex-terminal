@@ -46,3 +46,34 @@ class ProjectionTests(unittest.TestCase):
         opened["result"]["basis"] = 25
         with self.assertRaises(ValueError):
             verify(opened)
+
+    def test_after_hours_and_incomplete_calendar(self):
+        from gex_terminal.expected_move import projection_input
+        d = example()
+        for instant in ("2026-08-24T12:00:00Z", "2026-08-24T19:00:00Z"):
+            d["short_sessions"] = ["2026-08-24"]
+            d["projection"] = projection_input("ESU26", instant, 6025, 6000)
+            self.assertNotIn("basis", build(d)["result"])
+        d["sessions"] = []
+        with self.assertRaises(ValueError):
+            build(d)
+
+    def test_later_basis_and_parent_cannot_leak(self):
+        from gex_terminal.expected_move import projection_input
+        d = example()
+        t = "2026-08-28T19:59:00Z"
+        late = build({**d, "projection": projection_input("ESU26", t, 6050, 6000)})
+        self.assertNotIn("es", late["result"]["maps"]["daily"])
+        self.assertIn("es", late["result"]["maps"]["weekly"])
+        opening = "2026-08-24T13:30:00Z"
+        with self.assertRaisesRegex(ValueError, "known"):
+            build({**d, "original": late, "reason": "gap", "cutoff": opening,
+                   "vol_at": opening, "anchor_at": opening,
+                   "projection": projection_input("ESU26", opening, 6025, 6000)})
+
+    def test_delivery_date_and_precision(self):
+        d = example()
+        for patch in [{"contract": "ESM25", "es_contract": "ESM25"}, {"active_on": "2026-08-20"}]:
+            self.assertNotIn("basis", build({**d, "projection": {**d["projection"], **patch}})["result"])
+        with self.assertRaises(ValueError):
+            build({**d, "vol_at": "2026-08-21T20:00:00.000000999Z"})

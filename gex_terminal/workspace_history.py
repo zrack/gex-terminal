@@ -107,7 +107,7 @@ class History:
                 store = ReceiptStore(path)
                 try:
                     for item in store.list():
-                        title = "Saved decision" if item["kind"] in BLIND_OPERATIONS else item["name"]
+                        title = "Saved decision" if item["kind"] in BLIND_OPERATIONS else "Saved exploration"
                         rows.append({"id": item["id"], "title": title, "mode": mode,
                                      "kind": item["kind"], "created_at": item["created_at"]})
                 finally:
