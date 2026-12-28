@@ -300,7 +300,7 @@ The [desktop diagram](workspace/expected-move.svg), [phone diagram](workspace/ex
 and [results panel](workspace/expected-move-screen.png) use the August 21
 synthetic close. In **Overview → Expected move**, choose **Synthetic example**.
 The screenshot captures the expanded panel in Chrome at a viewport of
-1180 × 850 and device scale 1. The synthetic ESU26 and SPX observations
+1180 × 1150 and device scale 1. The synthetic ESU26 and SPX observations
 at 20:00 UTC give a basis of 6,025 − 6,000 = 25 points.
 
 ```sh
@@ -308,7 +308,7 @@ gex-terminal wind-tunnel research map --output map.json
 gex-terminal wind-tunnel research verify-map --input map.json --output replay.json
 ```
 
-Use each horizon under `result.maps`. The diagrams place the two anchors
+Use each horizon under `result.maps`. The diagrams and the app place the two anchors
 on the same vertical line. Horizontal distance measures points from the
 respective anchor on a common scale. The labels show native SPX and
 projected ESU26 levels rounded to two decimal places where needed. No

@@ -295,6 +295,100 @@
       target.append(table);
     } catch (err) { if (generation === confluenceGeneration) target.textContent = err.message; }
   }
+  // The verified receipt owns the prices and horizons. Only the marker positions
+  // are computed here, on one points-per-pixel scale for both horizons.
+  const moveLevels = ['lower_wall', 'lower_shelf', 'anchor', 'upper_shelf', 'upper_wall'];
+  // Keep at least two significant digits when a shelf would disappear at cent precision.
+  function moveDigits(em) {
+    return em < .02 ? Math.min(20, 1 - Math.floor(Math.log10(em))) : 2;
+  }
+
+  function moveScale(map, extent, contract) {
+    const scale = node('div', undefined, 'move-scale');
+    scale.setAttribute('aria-hidden', 'true'); // The table below names every value.
+    const rail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    function draw(tag, attrs) {
+      const element = document.createElementNS(rail.namespaceURI, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      rail.append(element);
+    }
+    function prices(label, levels, family) {
+      const row = node('div', undefined, 'move-prices ' + family);
+      row.append(node('span', label));
+      moveLevels.forEach((key, i) => {
+        const value = node('strong', formatNumber(levels[key]));
+        if (value.textContent.length > 5) scale.classList.add('long-prices');
+        // At desktop widths short labels sit directly over their markers.
+        value.style.left = (2 - i) * (1 - ratio) * 100 + '%';
+        row.append(value);
+      });
+      return row;
+    }
+    const ratio = map.em / extent;
+    const at = i => (50 + (i - 2) * 20 * ratio) + '%';
+    const line = (x1, y1, x2, y2, stroke, width, kind = '') =>
+      draw('line', {x1, y1, x2, y2, stroke, 'stroke-width': width, class: kind});
+    rail.setAttribute('height', map.es ? 58 : 40);
+    line('10%', 29, '90%', 29, '#36516a', 1);
+    line(at(0), 29, at(4), 29, '#275364', 14);
+    line(at(0), 29, at(4), 29, '#9ec8d2', 1);
+    // Labels use the whole width even on a phone. Link them to the shorter
+    // daily interval without stretching that interval to the weekly span.
+    for (let i = 0; i < moveLevels.length; i++) {
+      const x = at(i), label = (10 + i * 20) + '%';
+      if (ratio < 1) {
+        line(label, 1, x, 20, '#69879e', 1, 'move-guide');
+        if (map.es) line(x, 38, label, 57, '#69879e', 1, 'move-guide');
+      }
+      if (i === 2) {
+        draw('rect', {x, y: 29, width: 13, height: 13, fill: 'currentColor',
+          class: 'move-anchor'});
+      } else if (i % 2) {
+        draw('circle', {cx: x, cy: 29, r: 4.5, fill: '#0b1c2a', stroke: 'currentColor', 'stroke-width': 3});
+      } else {
+        line(x, 20, x, 38, 'currentColor', 4);
+      }
+    }
+    scale.append(prices('SPX', map.spx, 'move-spx'), rail);
+    if (map.es) scale.append(prices(contract, map.es, 'move-es'));
+    return scale;
+  }
+
+  function moveChart({inputs, result}) {
+    const chart = node('figure', undefined, 'move-chart');
+    const heading = node('figcaption');
+    const opening = result.scenario === 'cash-open';
+    const title = opening ? 'One open, two horizons' : 'One close, two horizons';
+    const basis = result.contract ? result.contract + ' basis ' + signed(result.basis) + ' points' : 'SPX only';
+    heading.append(node('span', 'Expected Move Map'), node('span', inputs.origin));
+    const intro = node('div', undefined, 'move-intro');
+    const projection = node('strong', basis);
+    if (result.contract && result.as_of !== inputs.anchor_at) {
+      projection.append(node('time', 'Basis as of ' + result.as_of));
+    }
+    intro.append(node('h3', title), projection);
+    chart.append(heading, intro);
+    for (const [label, map] of [['Daily', result.maps.daily], ['Weekly', result.maps.weekly]]) {
+      const section = node('div', undefined, 'move-horizon');
+      const caption = node('h4');
+      caption.append(node('span', label + ' · ' + map.n + (map.n === 1 ? ' session' : ' sessions')),
+        node('span', '±' + formatNumber(map.em, moveDigits(map.em)) + ' points'));
+      section.append(caption, moveScale(map, result.maps.weekly.em, result.contract));
+      if (map.unavailable) section.append(node('p', result.contract + ' unavailable · ' + map.unavailable));
+      chart.append(section);
+    }
+    if (moveDigits(result.maps.daily.em) > 2) {
+      chart.append(node('p', 'Chart prices round to two decimals. The table shows finer differences.', 'move-precision'));
+    }
+    const key = node('div', undefined, 'move-key');
+    key.append(node('span', 'Wall'), node('span', 'Shelf'), node('span', 'Anchor'));
+    const date = new Date(inputs.anchor_at).toLocaleDateString('en-US',
+      {timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric'});
+    key.append(node('time', 'SPX anchor · ' + date + (opening ? ' · Cash open' : ' · Cash close')));
+    chart.append(key);
+    return chart;
+  }
+
   let mapGeneration = 0;
   async function openMap(file) {
     const generation = ++mapGeneration, target = $('#map-output');
@@ -304,22 +398,31 @@
       const record = await api('expected-move', {method:'POST', rawBody:file ? await file.text() : '{"example":true}'});
       if (generation !== mapGeneration) return;
       const {inputs:d, result:r} = record;
-      target.append(node('h3', [r.scenario, d.origin, d.source, d.cutoff].join(' · ')),
-        node('p', [d.calendar, d.vol_percent + '% annualized', r.formula, d.reason].filter(Boolean).join(' · ')),
-        node('p', r.contract ? r.contract + ' basis ' + signed(r.basis) + ' at ' + r.as_of : r.projection_status));
+      if (r.status === 'available') target.append(moveChart(record));
+      else target.append(node('h3', 'Map unavailable · ' + r.status));
+      const notes = node('div', undefined, 'move-notes');
+      notes.append(node('p', [r.scenario, d.origin, d.source, d.cutoff].join(' · ')),
+        node('p', [d.calendar, d.vol_percent != null ? d.vol_percent + '% annualized' : null,
+          r.formula, d.reason].filter(Boolean).join(' · ')));
+      if (r.status !== 'available') {target.append(notes); return;}
+      notes.append(node('p', r.contract ? r.contract + ' basis ' + signed(r.basis) + ' at ' + r.as_of : r.projection_status));
       const table = node('table');
-      const row = (...values) => {
-        const line = node('tr');
-        for (const value of values) line.append(node('td', value));
-        table.append(line);
-      };
-      row('Horizon', 'Level', 'SPX', r.contract || 'ES');
-      for (const [key,map] of Object.entries(r.maps)) {
-        for (const [name,level] of Object.entries(map.spx)) {
-          row(key + ' (' + map.n + ')', name.replaceAll('_',' '), formatNumber(level), map.unavailable || formatNumber(map.es?.[name]));
+      table.setAttribute('aria-label', 'Daily and weekly expected move levels');
+      const header = node('tr');
+      for (const title of ['Horizon', 'Level', 'SPX', r.contract || 'ES']) header.append(node('th', title));
+      table.append(header);
+      for (const [key, map] of Object.entries(r.maps)) {
+        const digits = moveDigits(map.em);
+        for (const name of moveLevels) {
+          const row = node('tr');
+          row.append(node('td', key + ' (' + map.n + ')'), node('td', name.replaceAll('_',' ')),
+            node('td', formatNumber(map.spx[name], digits)), node('td', map.unavailable || formatNumber(map.es?.[name], digits)));
+          table.append(row);
         }
       }
-      target.append(table, node('p','Volatility proxy only. Intraday containment and direction remain unknown.'));
+      const values = node('div', undefined, 'move-values');
+      values.append(table);
+      target.append(notes, values, node('p','Volatility proxy only. Intraday containment and direction remain unknown.', 'chart-caption'));
     } catch (error) { if (generation === mapGeneration) target.textContent = error.message; }
   }
   const contractLabels = new Map();

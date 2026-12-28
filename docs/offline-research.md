@@ -25,9 +25,18 @@ gex-terminal wind-tunnel research map --input inputs.json --output original.json
 gex-terminal wind-tunnel research verify-map --input original.json --output copy.json
 ```
 
-Open the receipt under **Overview → Expected move**. The synthetic example
-is independent of the active gamma checkpoint. For manual or authorized
-historical work, set `origin` to `manual` or `authorized-history`. Identify
+Under **Overview → Expected move**, choose **Synthetic example** or open a
+local map receipt. The [chart and table](../assets/workspace/expected-move-screen.png)
+use the verified map, independently of the active gamma checkpoint. Both
+horizons use the same point scale. The diamond marks the anchor, the circles
+show the shelves and the end bars mark the walls. On narrow screens, follow
+the guide lines from the labels to the markers. SPX appears above each range.
+The ES contract appears below it only when the projection applies to that horizon.
+If the basis comes from a later observation, its timestamp appears beside the
+basis. The footer identifies the SPX anchor. When prices round to the same
+value on the chart, check the extra decimal places in the table.
+
+For manual or authorized historical work, set `origin` to `manual` or `authorized-history`. Identify
 the source of each observation in `source`. Declare the exchange calendar,
 every scheduled date of the target week, any abbreviated dates, and the
 preceding SPX cash close. The operator owns the holiday list. Each scheduled

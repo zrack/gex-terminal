@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- The [Expected Move Map](docs/offline-research.md#expected-move) now plots daily and weekly levels above the table in Wind Tunnel. The chart uses the same verified inputs for synthetic examples and saved receipts.
+
 - [Offline validation path](docs/validation-path.md) adds interrupted-study accounting, a separate practice kit, historical input checks, synthetic methods diagnostics and the historical ES study decision.
 
 - [12F.1–12F.5](docs/work-packets/GEX-12F-SCALE.md) add precision planning, one registration across multiple private files, balanced reviewer views, global scoring and offline replay.

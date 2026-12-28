@@ -529,14 +529,14 @@
       "width": 660
     },
     {
-      "bytes": 79452,
-      "capture_batch": "expected-move-2026-12-27",
+      "bytes": 232672,
+      "capture_batch": "expected-move-chart-2026-12-27",
       "format": "png",
-      "height": 589,
+      "height": 1170,
       "kind": "runtime_capture",
       "path": "assets/workspace/expected-move-screen.png",
-      "settings": "Standalone Expected move example in Overview.",
-      "sha256": "25a6dcc34c3f5f85cde1fcca59373fd418e4503abfcbffd0a430ceaac4277ce4",
+      "settings": "Daily and weekly map above the matching receipt table in Overview.",
+      "sha256": "aa76d1e5f8a142ff71005e47c7f2170a471a41d1ee7706dc12fd3b1363428bca",
       "viewBox": null,
       "width": 774
     }
@@ -891,7 +891,23 @@
       "browser": "Chrome 159.0.8154.113 via Playwright 1.66.1",
       "map_sha256": "d2ee949c5569fd146359080fadccbe590c7101df2542f577488c8f4d3be5b035",
       "settings": "Overview, Expected move, Synthetic example. August 21 close, daily and five-session maps for SPX and ESU26 with a +25 basis.",
-      "pixel_policy": "Unedited expanded map panel from a 1180x850 viewport at device scale 1. SVGs show the same levels on a common point scale."
+      "pixel_policy": "SVGs show native and projected levels on a common point scale."
+    },
+    "expected-move-chart-2026-12-27": {
+      "capture_date_local": "2026-12-27",
+      "timezone": "America/Los_Angeles",
+      "runtime_application_version": "0.9.0",
+      "python": "3.12.16",
+      "browser": "Chrome 159.0.8154.113 via Playwright 1.66.1",
+      "map_sha256": "d2ee949c5569fd146359080fadccbe590c7101df2542f577488c8f4d3be5b035",
+      "settings": "Overview, Expected move, Synthetic example. August 21 close, daily and five-session maps for SPX and ESU26 with a +25 basis.",
+      "runtime_base_commit": "f3ed893677993211fb5e86312a08cd4fbebc2a45",
+      "web_source_sha256": {
+        "app.css": "7086c39688d5b24bccb357e0b1dddefcc89283058a4447d51123bd41d8b436f2",
+        "app.js": "1913c0f57f1fc23d9c9add798f01c557096a6984824fc1371ec3d494b531c67b",
+        "index.html": "2248557a0d5d0beb8cc9a72bbe212219df790bde97e7c2a1785f6e0335fba7e9"
+      },
+      "pixel_policy": "Unedited expanded Expected move panel from a 1180x1150 viewport at device scale 1."
     }
   }
 }

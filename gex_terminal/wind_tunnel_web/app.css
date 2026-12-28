@@ -293,3 +293,76 @@
 .distribution span.negative {background:#ef7887;left:auto;right:50%}
 .distribution button[aria-pressed=true],.persistence-scroll th.selected-expiry {outline:2px solid #ffbd35;outline-offset:-2px}
 .map-panel {padding:1rem 0;overflow:auto}.map-panel summary{color:#47d5c5;cursor:pointer}.map-panel label{display:block;margin:1rem 0}
+
+/* The map shares the Overview column with the scenario controls on desktop. */
+#map-output {container-type:inline-size;overflow-wrap:anywhere}
+#panel-overview input[type=file] {max-width:100%}
+#agreement-result {overflow-x:auto}
+.app-header:has(#header-source) {flex-wrap:wrap}
+.move-chart {
+  --spx:#60e5f5;
+  --es:#ffca66;
+  margin:8px 0 16px;
+  padding:clamp(12px,3.8cqi,36px);
+  background:linear-gradient(135deg,#11283b,#091827 65%,#0c1d2d);
+  border:1px solid var(--border);
+  border-radius:14px;
+  color:#f3f7fc;
+  font-family:Arial,Helvetica,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.move-chart figcaption,.move-intro,.move-horizon h4,.move-key {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;
+}
+.move-chart figcaption {
+  text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:clamp(11px,1.7cqi,16px);
+  color:#b4c8db;
+}
+.move-chart figcaption span:first-child,.move-spx {color:var(--spx)}
+.move-intro {margin:14px 0 20px}
+.move-intro h3 {font-size:clamp(21px,3.7cqi,34px);line-height:1.15}
+.move-intro strong,.move-key,.move-horizon p {color:#b4c8db;font-size:clamp(13px,2cqi,18px)}
+.move-intro time,.move-precision {display:block;color:#b4c8db;font-size:13px;line-height:1.5;font-weight:400}
+.move-precision {margin:0 0 14px}
+.move-horizon {position:relative;padding:20px 0}
+.move-intro + .move-horizon,.move-key {border-top:1px solid #36516a}
+.move-horizon + .move-horizon::before {
+  content:"";position:absolute;bottom:calc(100% - 25px);height:40px;
+  left:calc(50% + 2.5rem);border-left:1px dashed #45607a;
+}
+.move-horizon h4 {margin:0 0 14px;font-size:clamp(15px,2.35cqi,22px)}
+.move-scale {margin-left:5rem}
+.move-scale svg {width:100%;display:block;margin:3px 0;stroke-linecap:round}
+.move-anchor {transform-box:fill-box;transform-origin:center;transform:translate(-50%,-50%) rotate(45deg)}
+.move-prices {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;
+  font-size:clamp(13px,2.2cqi,20px);text-align:center;
+}
+.move-prices span {position:absolute;left:-5rem;font-weight:bold}
+.move-es {color:var(--es)}
+.move-horizon p {margin:8px 0 0}
+.move-key {justify-content:flex-start;padding-top:17px;gap:12px 24px}
+.move-key span {display:flex;align-items:center;gap:9px}
+.move-key span::before {content:"";background:#f3f7fc;width:3px;height:15px;border-radius:2px}
+.move-key span:nth-child(2)::before {width:11px;height:11px;border-radius:50%;border:3px solid #f3f7fc;background:none}
+.move-key span:nth-child(3)::before {width:10px;height:10px;border-radius:0;transform:rotate(45deg)}
+.move-key time {margin-left:auto}
+.move-notes {color:var(--muted);font-size:13px;line-height:1.6}
+.move-values {overflow-x:auto;margin-top:12px}
+.move-values th,.move-values td {padding:8px;font-size:12px}
+@container (min-width:660px) {
+  .move-scale:not(.long-prices) strong {position:relative}
+  .move-scale:not(.long-prices) .move-guide {display:none}
+}
+@container (max-width:580px) {
+  .move-scale {margin-left:0}
+  .move-prices span {position:static;grid-column:1/-1;text-align:left;margin-bottom:6px;font-size:12px}
+  .move-es span {order:1;margin:6px 0 0}
+  .move-prices {font-size:clamp(10px,3.75cqi,15px)}
+  .move-horizon + .move-horizon::before {display:none}
+  .move-horizon {padding:15px 0}
+  .move-key {gap:12px 18px}
+  .move-key time {width:100%}
+  .move-values th,.move-values td {padding:7px 4px;font-size:11px}
+  .move-values td:nth-child(2),.move-values td:last-child {white-space:normal;overflow-wrap:normal}
+}
