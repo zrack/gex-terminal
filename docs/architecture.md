@@ -1,5 +1,11 @@
 # Architecture
 
+The [validation path](validation-path.md) adds an interrupted terminal state
+to private series directories. Both locks and reviewer exports check for a
+stop before use. The pilot kit, source preflight and methods simulations
+produce separate local receipts. The historical decision replays those
+receipts without changing the scoring, commercial or provider gates.
+
 The [offline research](offline-research.md) commands use typed, content-digested files outside the legacy receipt store. Overview reads the original calculation. The SPX calendar and ES projection are independent of pricing day counts and consumer state. Model Agreement evaluates each quantity source on one frozen checkpoint. Confluence verifies both source receipts before grouping levels. [ADR 007](decisions/ADR-007-offline-validation.md) describes the private stage receipts and reviewer views. [ADR 008](decisions/ADR-008-multi-batch-study.md) covers v2 registration and dependencies across files.
 
 `gex-terminal` has two user-facing components: **Terminal**, a Textual dashboard

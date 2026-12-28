@@ -4,7 +4,7 @@ from inspect import isawaitable
 from pathlib import Path
 
 from . import (calibration, confluence, expected_move, history_audit, incremental, methods_review, model_agreement,
-               paired_review, pilot_kit, pilot_record, reactions, study_allocation, study_feasibility, study_operations, study_presets, study_scoring, study_series)
+               paired_review, pilot_kit, pilot_record, reactions, study_allocation, study_decision, study_feasibility, study_operations, study_presets, study_scoring, study_series)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
@@ -18,7 +18,8 @@ SERIES = {"pilot-prepare": pilot_kit.prepare, "verify-pilot-prepare": pilot_kit.
           "series-example": study_series.example, "series-register": study_series.register,
           "verify-series-register": study_series.registered}
 
-TOOLS = {"methods-review": methods_review,
+TOOLS = {"study-decision": study_decision,
+         "methods-review": methods_review,
          "history-audit": history_audit,
          "pilot-kit": pilot_kit, "pilot-record": pilot_record,
          "study-operations": study_operations,
