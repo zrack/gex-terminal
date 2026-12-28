@@ -72,6 +72,10 @@
     text('#compare-caption','');
     text('#source-fingerprint','Calculation pending');
     $('#original-summary').replaceChildren();
+    $('#agreement-result').replaceChildren();
+    $('#confluence-output').replaceChildren();
+    ++agreementGeneration;
+    ++confluenceGeneration;
     ++mapGeneration;
     $('#map-output').replaceChildren();
     $('.metric-strip').hidden = true;
@@ -210,6 +214,87 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  let agreementGeneration = 0;
+  async function compareThree(file) {
+    const generation = ++agreementGeneration;
+    const original = state.calculation;
+    if (!original) return;
+    const target = $('#agreement-result');
+    target.textContent = 'Calculating from the original checkpoint…';
+    try {
+      const request = {...original.request, spot_shift:0, iv_shift:0, time_advance:0, exclude_nearest_expiry:false};
+      if (file && file.size > maxReceiptBytes) throw new Error('Receipt exceeds 32 MiB.');
+      const payload = file ? {rawBody:await file.text()} : {body:request};
+      if (file && JSON.parse(payload.rawBody)?.schema !== 'gex-terminal.agreement.v1') throw new Error('Choose a comparison receipt.');
+      const raw = await api('agreement', {method:'POST',...payload,text:true});
+      if (generation !== agreementGeneration || original !== state.calculation) return;
+      const {result:r} = JSON.parse(raw);
+      const table = node('table');
+      const row = (name, fn) => {
+        const tr = node('tr');
+        tr.append(node('th',name));
+        for (const model of r.models) tr.append(node('td',String(fn(model) ?? 'Unavailable')));
+        table.append(tr);
+      };
+      row('Source', c => modelNames[c.model]);
+      row('USD / 1% move', c => c.net_usd_per_percent);
+      row('Net sign', c => c.sign);
+      row('Wall', c => c.gamma_wall);
+      row('Wall after removal', c => c.without_nearest?.gamma_wall);
+      row('Removal status', c => c.without_nearest?.reason || c.without_nearest?.status);
+      row('Contributors', c => c.contributors);
+      row('Priced / selected', c => c.priced + ' / ' + c.selected);
+      row('Max IV age (s)', c => c.iv_age_seconds);
+      row('Unknown IV ages', c => c.unknown_iv_ages);
+      row('Known IV ages', c => c.known_iv_ages);
+      row('Direction coverage', c => c.directional_coverage);
+      row('Status', c => c.reason || c.status);
+      const votes = (label, tally) => label + ' · ' + tally.available + '/3 available · ' +
+        Object.entries(tally.groups).map(([key, names]) => key + ' (' + names.length + ')').join(' / ');
+      const ctx = r.inputs_at_cutoff;
+      target.replaceChildren(node('p', [file ? 'Verified comparison' : 'Checkpoint',ctx.origin,r.source.label,
+        r.source.symbol,r.source.checkpoint_sha256.slice(0,12)].join(' · ')),
+        node('p','OI dates ' + (ctx.oi_reference_dates.join(', ') || 'unavailable') + ' · undated OI rows ' +
+          ctx.oi_undated + ' · oldest event (s) ' + (ctx.oldest_event_seconds ?? 'unknown') + ' · undated events ' + ctx.undated_events),
+        table, node('p', votes('Walls',r.walls)), node('p', votes('Signs',r.signs)), node('p','As of ' + r.source.as_of +
+        '. Separate quantity sources. Terminal selected uses positive volume then OI. No fallback in these columns.'));
+      const save = node('button','Save comparison');
+      save.onclick = () => {
+        const link = node('a');
+        link.href = URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+        link.download = 'agreement.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+      target.append(node('p', r.unavailable || 'Scenario removes ' + r.removed_expiry + '. Original stays in the Wall row.'), save);
+    } catch (err) { if (generation === agreementGeneration && original === state.calculation) target.textContent = err.message; }
+  }
+  let confluenceGeneration = 0;
+  async function showConfluence(file) {
+    const generation = ++confluenceGeneration, target = $('#confluence-output');
+    target.replaceChildren();
+    try {
+      if (file && file.size > maxReceiptBytes) throw new Error('Receipt exceeds 32 MiB.');
+      const {inputs:d,result:r} = await api('confluence', {method:'POST',rawBody:file ? await file.text() : '{"example":true}'});
+      if (generation !== confluenceGeneration) return;
+      target.append(node('h3', [d.map.inputs.origin,r.contract,r.as_of,d.horizon].join(' · ')),
+        node('p', r.unavailable || 'From ' + r.spot + ' · upper room ' + formatNumber(r.to_upper_wall) +
+          ' · lower room ' + formatNumber(r.to_lower_wall) + ' pts · tolerance ' + d.tolerance_ticks + ' ticks'));
+      const table = node('table');
+      const row = (...cells) => {
+        const tr = node('tr');
+        for (const cell of cells) tr.append(node('td', String(cell ?? '—')));
+        table.append(tr);
+      };
+      row('Group','Family','Model','Level','Net sign','ES','Points','Ticks','EM','Status','Contract','As of','Source');
+      r.levels.forEach((v,i) => {
+        const groups = r.clusters.flatMap((g,n) => g.members.includes(i) ? [n+1] : []);
+        row(groups.join(', '),v.family,modelNames[v.model] || v.model,v.role,v.sign,
+          ...[v.price,v.points,v.ticks,v.em_units].map(n => formatNumber(n,3)),v.status,v.contract,v.as_of,v.source);
+      });
+      target.append(table);
+    } catch (err) { if (generation === confluenceGeneration) target.textContent = err.message; }
+  }
   let mapGeneration = 0;
   async function openMap(file) {
     const generation = ++mapGeneration, target = $('#map-output');
@@ -1428,6 +1513,18 @@
     }
   }
   function bindEvents() {
+    $('#confluence-demo').onclick = () => showConfluence();
+    $('#confluence-file').onchange = event => {
+      const file = event.target.files[0];
+      if (file) showConfluence(file);
+      event.target.value = '';
+    };
+    $('#agreement').onclick = () => compareThree();
+    $('#agreement-open').onchange = e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (file) compareThree(file);
+    };
     $('#map-demo').onclick = () => openMap();
     $('#map-file').onchange = event => {
       const file = event.target.files[0];

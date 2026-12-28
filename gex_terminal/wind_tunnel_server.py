@@ -760,6 +760,27 @@ def create_app(workspace: Path | str, *, token: str | None = None,
 
     for path in app[ASSETS_KEY]:
         app.router.add_get(path, static_asset)
+    async def confluence_view(request):
+        from . import confluence
+        body = await read_body(request)
+
+        async def read():
+            if body == {"example": True}:
+                return await confluence.build(await confluence.example())
+            return await confluence.verify(body)
+
+        return await run_bounded(request, read, kind="models")
+
+    app.router.add_post("/api/confluence", confluence_view)
+
+    async def agreement(request):
+        from .model_agreement import build, verify
+        body = await read_body(request)
+        operation = verify if body.get("schema") == "gex-terminal.agreement.v1" else build
+        return await run_bounded(request, lambda: operation(body), kind="models")
+
+    app.router.add_post("/api/agreement", agreement)
+
     async def open_map(request):
         from . import expected_move
 
