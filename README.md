@@ -85,7 +85,7 @@ way price will go or whether it will stay inside the walls.
 <details>
 <summary><strong>See the daily and weekly levels in Wind Tunnel</strong></summary>
 
-![The app’s Expected move table for the August 21 synthetic close, with both sets of SPX walls, shelves and anchors alongside the ESU26 projection.](assets/workspace/expected-move-screen.png)
+![The app’s Expected Move Map and table for the August 21 synthetic close, with both sets of SPX walls, shelves and anchors alongside the ESU26 projection.](assets/workspace/expected-move-screen.png)
 
 [Full-size results](assets/workspace/expected-move-screen.png) · [Save and verify a map](docs/offline-research.md#expected-move)
 

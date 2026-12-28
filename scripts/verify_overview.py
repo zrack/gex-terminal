@@ -1,11 +1,59 @@
 """Optional local Chrome acceptance check. Run from a build with Playwright installed."""
 
 import asyncio
+import json
 import math
 import tempfile
 
 from playwright.async_api import async_playwright
+from gex_terminal import expected_move
 from gex_terminal.wind_tunnel_server import start_server
+
+
+async def check_map(page):
+    await page.click(".map-panel:not(#confluence) summary")
+    await page.click("#map-demo")
+    await page.wait_for_selector("#map-output table")
+    chart = page.locator(".move-chart")
+    assert await chart.locator(".move-prices strong").count() == 20
+    assert "6,085" in await chart.inner_text()
+    assert "±134.16 points" in await chart.inner_text()
+    for width in (1280, 901, 390, 320):
+        await page.set_viewport_size({"width": width, "height": 880})
+        for selector in ("body", "#panel-overview", ".move-chart"):
+            assert await page.locator(selector).evaluate("e => e.scrollWidth <= e.clientWidth"), (selector, width)
+        for band in await chart.locator(".move-scale").all():
+            assert await band.evaluate("""e => {
+                const marks = e.querySelectorAll('line[stroke-width="4"]');
+                const left = marks[0].getBoundingClientRect().x;
+                const right = marks[1].getBoundingClientRect().x;
+                const anchor = e.querySelector('rect').getBoundingClientRect();
+                return Math.abs((left + right - anchor.left - anchor.right) / 2) < 1;
+            }""")
+
+    async def upload(record):
+        await page.set_input_files("#map-file", {
+            "name": "receipt.json", "mimeType": "application/json", "buffer": json.dumps(record).encode()
+        })
+
+    later = expected_move.projection_input("ESU26", "2026-08-25T14:00:00Z", 5961.75, 6000)
+    record = expected_move.build({**expected_move.example(), "projection": later})
+    await upload(record)
+    await chart.get_by_text("ESU26 unavailable · basis after daily session").wait_for()
+    assert await chart.locator(".move-es").count() == 1
+    assert "5,961.75" in await chart.inner_text()
+    assert "Basis as of 2026-08-25T14:00:00Z" in await chart.inner_text()
+    assert "SPX anchor · Aug 21, 2026" in await chart.inner_text()
+
+    record = expected_move.build({**expected_move.example(), "origin": "manual", "vol_percent": 0.0001})
+    await upload(record)
+    await chart.get_by_text("±0.00038 points").wait_for()
+    assert "5,999.99962" in await page.inner_text("#map-output table")
+    assert not await chart.locator(".move-intro time").count()
+    record["result"]["basis"] = 0
+    await upload(record)
+    await page.get_by_text("Unknown or damaged research receipt.").wait_for()
+    assert not await chart.count()
 
 
 async def main():
@@ -15,7 +63,7 @@ async def main():
         runner, url = await start_server(workspace, port=0)
         try:
             browser = await pw.chromium.launch(channel="chrome")
-            page = await browser.new_page()
+            page = await browser.new_page(locale="en-US")
             page.set_default_timeout(8000)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -49,10 +97,7 @@ async def main():
             await page.click("#confluence-demo")
             await page.wait_for_selector("#confluence-output table")
             assert "ESU26" in await page.inner_text("#confluence-output")
-            await page.click(".map-panel:not(#confluence) summary")
-            await page.click("#map-demo")
-            await page.wait_for_selector("#map-output table")
-            assert "6,085" in await page.inner_text("#map-output")
+            await check_map(page)
             assert not errors, errors
             await browser.close()
         finally:
