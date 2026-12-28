@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- [Offline validation path](docs/validation-path.md) adds interrupted-study accounting, a separate practice kit, historical input checks, synthetic methods diagnostics and the historical ES study decision.
+
 - [12F.1–12F.5](docs/work-packets/GEX-12F-SCALE.md) add precision planning, one registration across multiple private files, balanced reviewer views, global scoring and offline replay.
 
 - [0.12 work](docs/work-packets/GEX-12-VALIDATION.md) adds saved ES presets, paired and reaction reports, original-map calibration and separate three-arm offline studies.

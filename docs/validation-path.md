@@ -135,3 +135,52 @@ No candidate changes the research contract. Before considering a replacement,
 obtain independent methods sign-off, prespecify the estimand and missingness
 rule, justify simultaneous coverage under the actual design and validate on
 untouched data under a new identity.
+
+## 12F.9 Confirmatory study decision
+
+**Decision as of December 28, 2026. Abandon the proposed historical ES
+sampling design for confirmation. Defer a confirmatory study.** Continue
+offline preparation and keep product discovery and descriptive calibration
+on their own evidence tracks.
+
+[CME's first trade dates](https://www.cmegroup.com/media-room/historical-first-trade-dates)
+place the USD E-mini S&P 500 launch on September 9, 1997. Counting every
+weekday through the review date gives an upper bound of 7,645 dates. Even
+assuming complete rights, no holidays, no missing observations and unlimited
+reviewers, there can be at most 2,548 disjoint three-date blocks. The best
+equal-weight contrast half-width is about 0.1226. The registered ceiling
+remains 0.10. Neither recruiting more reviewers for those dates nor splitting
+the study into more files can close the gap.
+
+At least 3,830 independent complete blocks per preset would be needed under
+ideal conditions. That means 11,490 reviewers, 11,490 distinct dates and
+34,470 assignments. The practice budget of two one-minute rounds per case
+implies 1,149 participant-hours of chart review before overhead. Missing
+observations, dependencies or reserved dates can make the requirement harder.
+
+Run `study-decision --output review.json` and
+`verify-study-decision --input review.json`. The receipt includes reproducible
+operations, kit, practice log, 12E inventory and methods inputs. The frozen
+calendar bound is sufficient to rule out the historical design regardless
+of practice completion. The example contains no observed participants or
+historical price corpus. The software cannot authorize a study or launch.
+
+### Conditions for reconsideration
+
+| Decision | Evidence needed |
+| --- | --- |
+| Abandon the current historical design | Its most favorable possible session count already misses precision. Retain its reference scorer and records. |
+| Defer confirmation | A replacement still lacks independent methodological acceptance, operational evidence, rights and a feasible registered population. |
+| Consider a future go decision | Obtain a new evaluation identity and owner approval. Independently demonstrate simultaneous coverage, power for the registered useful difference, dependence and attrition handling, eligible dates, reviewer capacity, consent, funding and feasibility before exposing untouched outcomes. |
+
+Keep each [research gate](research-governance.md) and [commercial gate](../ROADMAP.md#priority-and-gate-map)
+in force. Preserve 30 scored observations per arm, 95% coverage, the 0.10
+half-width and the 0.05 lower-bound requirement. Preserve reporting of
+adverse, null and unknown results. No alternative method is promoted here.
+
+The next proposed human work remains the original six consented guided
+intake observations and the separate six-person weekly decision task under
+their own protocols. The 30-slot rehearsal cannot replace either. A paid
+descriptive offer still needs its own partner, rights, observed replacement,
+retention and economic evidence. A visit cannot substantiate profit or
+execution. Any execution study needs its own registration and costs.
