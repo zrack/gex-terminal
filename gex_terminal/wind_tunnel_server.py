@@ -776,7 +776,7 @@ def create_app(workspace: Path | str, *, token: str | None = None,
     async def agreement(request):
         from .model_agreement import build, verify
         body = await read_body(request)
-        operation = verify if "schema" in body else build
+        operation = verify if body.get("schema") == "gex-terminal.agreement.v1" else build
         return await run_bounded(request, lambda: operation(body), kind="models")
 
     app.router.add_post("/api/agreement", agreement)
