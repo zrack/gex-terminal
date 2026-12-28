@@ -4,13 +4,14 @@ from inspect import isawaitable
 from pathlib import Path
 
 from . import (calibration, confluence, expected_move, incremental, model_agreement,
-               paired_review, reactions, study_allocation, study_feasibility, study_presets, study_series)
+               paired_review, reactions, study_allocation, study_feasibility, study_presets, study_scoring, study_series)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
 VIEWS = ("series-view", "series-reveal")
-SERIES = {"series-lock": study_allocation.lock, "series-final": study_allocation.final,
+SERIES = {"series-score": study_scoring.score, "verify-series-score": study_scoring.verify,
+          "series-lock": study_allocation.lock, "series-final": study_allocation.final,
           "series-example": study_series.example, "series-register": study_series.register,
           "verify-series-register": study_series.registered}
 

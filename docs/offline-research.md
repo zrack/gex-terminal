@@ -329,3 +329,44 @@ remove carryover between decisions. Register order, concealment and review
 procedures in advance. A separate methods review must address within-block
 dependence and the scope of any inference. The local clock checks validate
 the submitted records only.
+
+### Reproduce the whole study
+
+After anchoring the final choices, provide `paths-000001.json` and the
+other matching batches. Include every assigned ID and no excluded IDs.
+Use the same next 30 minutes of ES observations for all reviewers of a
+session. Each observation needs `contract`, `time` with UTC offset and
+`price`. Preserve missing paths as explicit `null` values. Gaps, invalid
+clocks and contract changes remain unknown under the original visit rule.
+
+```sh
+gex-terminal wind-tunnel research series-score --input practice
+gex-terminal wind-tunnel research verify-series-score --input practice
+```
+
+Keep `report.json`, all `scores-*.json` files and the complete input chain.
+Verification regenerates every score from the registered cases, both choice
+rounds and the shared paths. A different case, control, batch or digest
+invalidates replay. The per-case files preserve both distances, nearest
+price and mirrored control. The report counts exclusions, gains, losses,
+ties, unchanged choices and unknown reasons across all files.
+
+The v2 analysis links cases through shared reviewers, ES dates **and
+randomized blocks**. It preserves indirect links through unscored assignments.
+Within an arm, all three cases drawn from one Latin square share an allocation
+decision. Enter one component of size three per independent complete block
+when using the feasibility calculator. Merge components for linked blocks.
+The calculator's default independent-row example is optimistic for this design.
+
+With complete equal-sized blocks and no links between them, the 0.10
+contrast half-width requires at least 3,830 independent blocks per preset,
+or 34,470 assignments in total. More observations from the same reviewers
+or dates need not add independent information. Missing scores can reduce
+precision or coverage. A passing width permits an estimate only. Retain
+null and adverse outcomes and require separate evidence for any claim.
+
+Pin the exact Python interpreter, dependencies and source revision or wheel
+digest alongside the protocol. The original scorer sums floating-point
+weights in the runtime's evaluation order. Different Python versions can
+round a very close boundary differently. Verify with the registered runtime
+and preserve the original result on any mismatch.
