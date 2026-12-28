@@ -152,7 +152,9 @@ async def register(root):
     return record
 
 
-async def registered(root):
+async def registered(root, *, closeout=False):
+    require(closeout or not any((root / name).exists() for name in ("stops.json", "interrupted.json")),
+            "Study stopped. Only interruption accounting is available.")
     original = read_artifact(root / "registration.json")
     rebuilt, roster = await inventory(root)
     return reproduce(original, rebuilt), roster

@@ -47,8 +47,8 @@ async def chart(case, plan, key, first=None, assignment=None):
     return view
 
 
-async def prepare(root):
-    registration, roster = await series.registered(root)
+async def prepare(root, *, closeout=False):
+    registration, roster = await series.registered(root, closeout=closeout)
     plan = registration["inputs"]
     eligible = {k: row for k, row in roster.items() if k not in registration["result"]["exclusions"]}
     require(eligible, "No complete eligible blocks.")
@@ -74,9 +74,9 @@ async def lock(root):
     return record
 
 
-async def locked(root):
+async def locked(root, *, closeout=False):
     record = read_artifact(root / "lock.json")
-    state = await prepare(root)
+    state = await prepare(root, closeout=closeout)
     reproduce(record, state[-1])
     return state
 
