@@ -4,10 +4,13 @@ from inspect import isawaitable
 from pathlib import Path
 
 from . import (calibration, confluence, expected_move, incremental, model_agreement,
-               paired_review, reactions, study_feasibility, study_presets)
+               paired_review, reactions, study_feasibility, study_presets, study_series)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
+
+SERIES = {"series-example": study_series.example, "series-register": study_series.register,
+          "verify-series-register": study_series.registered}
 
 TOOLS = {"study-feasibility": study_feasibility, "preset": study_presets, "map": expected_move, "agreement": model_agreement,
          "confluence": confluence, "calibration": calibration, "reaction": reactions,
@@ -22,9 +25,9 @@ STAGES = {"study-first": (incremental.first, "plan", "choices"),
 
 def register(commands):
     cmd = commands.add_parser("research", help="Create or reopen offline research receipts.")
-    cmd.add_argument("operation", choices=[*TOOLS, *("verify-" + k for k in TOOLS),
+    cmd.add_argument("operation", choices=[*SERIES, *TOOLS, *("verify-" + k for k in TOOLS),
                      *(k + "-plan" for k in PLANS), *sorted(set(STAGES).difference(TOOLS)), "study-view", "study-commitment"])
-    cmd.add_argument("--input", type=Path, help="Local JSON. Omit to use a synthetic example.")
+    cmd.add_argument("--input", type=Path, help="Local JSON, or a private directory for series operations.")
     cmd.add_argument("--reviewer", help="One registered pseudonym for study-view.")
     cmd.add_argument("--prior", type=Path, help="Previous locked incremental study stage.")
     cmd.add_argument("--template", action="store_true", help="Emit example inputs only.")
@@ -39,6 +42,13 @@ async def run(args):
     op = args.operation
     require(args.reviewer is None or op == "study-view", "Only study-view accepts --reviewer.")
     require(not args.prior or op in STAGES, "Only incremental study stages accept --prior.")
+    if op in SERIES:
+        require(args.input and args.input.is_dir() and not args.input.is_symlink()
+                and not args.template and not args.output,
+                "Supply a private study directory via --input. Series files have fixed names.")
+        await SERIES[op](args.input)
+        print("Study operation completed.")
+        return 0
     if op == "study-commitment":
         require(args.input and not args.template, "Select the complete offline evidence file.")
         record = {"evidence_sha256": digest(read_artifact(args.input))}
