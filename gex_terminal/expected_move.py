@@ -1,6 +1,6 @@
 """Offline SPX volatility proxy. Its calendar is independent of option pricing."""
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 import math
 import re
 from zoneinfo import ZoneInfo
@@ -35,7 +35,7 @@ def schedule(data):
             "Declare scheduled trading dates in order within one week.")
     prior = stamp(data["prior_close"]).astimezone(EASTERN)
     require(1 <= (days[0] - prior.date()).days <= 4 and prior.weekday() < 5
-            and prior.strftime("%H:%M:%S") in ("16:00:00", "13:00:00"),
+            and prior.time() in (time(16), time(13)),
             "Declare the preceding scheduled cash close.")
     return days
 
@@ -124,7 +124,7 @@ def projection(data, result):
         return "missing active contract declaration for this date"
     if "original" in data and as_of != stamp(data["cutoff"]):
         return "opening basis must be frozen at the scenario cutoff"
-    close = 1300 if day in data["short_sessions"] else 1600
+    close = time(13 if day in data["short_sessions"] else 16)
     if as_of < stamp(data["cutoff"]) or max(es_at, cash_at) > as_of:
         return "future observation"
     if as_of - min(es_at, cash_at) > FRESH or abs(es_at - cash_at) > timedelta(seconds=1):
@@ -133,7 +133,7 @@ def projection(data, result):
         et = t.astimezone(EASTERN)
         if t != stamp(data["prior_close"]) and (
             day not in data["sessions"] or et.date() != local.date() or
-            not 93000 <= int(et.strftime("%H%M%S")) <= close * 100):
+            not time(9, 30) <= et.time() <= close):
             return "outside declared cash session"
     if cash_at == stamp(data["anchor_at"]) and p["spx"] != data["anchor"]:
         return "conflicting cash prints"

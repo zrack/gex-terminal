@@ -77,3 +77,14 @@ class ProjectionTests(unittest.TestCase):
             self.assertNotIn("basis", build({**d, "projection": {**d["projection"], **patch}})["result"])
         with self.assertRaises(ValueError):
             build({**d, "vol_at": "2026-08-21T20:00:00.000000999Z"})
+
+    def test_close_includes_only_the_exact_boundary(self):
+        from gex_terminal.expected_move import projection_input
+        for short, hour in (([], 20), (["2026-08-24"], 17)):
+            for suffix, valid in (("", True), (".000001", False)):
+                ts = f"2026-08-24T{hour}:00:00{suffix}Z"
+                record = build({**example(), "short_sessions": short,
+                                "projection": projection_input("ESU26", ts, 6025, 6000)})
+                self.assertEqual("basis" in record["result"], valid)
+        with self.assertRaises(ValueError):
+            build({**example(), "prior_close": "2026-08-21T20:00:00.001Z"})
