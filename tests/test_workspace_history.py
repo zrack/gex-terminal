@@ -53,3 +53,12 @@ class WorkspaceHistoryTests(unittest.TestCase):
         finally:
             store.close()
         self.assertNotIn("5000 broke", str(self.history.summary()))
+
+    def test_exploration_names_only_appear_inside_explore(self):
+        store = ReceiptStore(self.history.store("explore"))
+        try:
+            store.save(assemble_receipt("ES 6000 wall", "calculate", {"request": {}}))
+            self.assertNotIn("6000 wall", str(self.history.summary()))
+            self.assertEqual(store.list()[0]["name"], "ES 6000 wall")
+        finally:
+            store.close()

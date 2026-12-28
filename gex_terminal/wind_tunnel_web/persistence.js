@@ -125,12 +125,14 @@ const GammaPersistence = (() => {
       bar.querySelector('button:last-child').disabled = start + limit >= size;
     }
 
+    let selection;
     function draw() {
       const side = grid[view.value];
       const columns = grid.expiries.slice(colStart, colStart + pageCols);
       const header = element('tr', '');
       for (const title of ['Strike', ...columns.map(e => e.label), 'Original net', 'Scenario net']) {
         const th = element('th', title);
+        if (columns.some(e => e.label === title && e.key === selection?.Expiry)) th.classList.add('selected-expiry');
         th.scope = 'col';
         header.append(th);
       }
@@ -141,7 +143,7 @@ const GammaPersistence = (() => {
         th.scope = 'row';
         button.type = 'button';
         button.value = strike;
-        button.addEventListener('click', () => {selected = strike; inspect();});
+        button.addEventListener('click', () => {selected = strike; if (selection) selection.Strike = strike; inspect();});
         th.append(button);
         tr.append(th);
         for (const expiry of columns) {
@@ -185,7 +187,7 @@ const GammaPersistence = (() => {
       });
     }
 
-    return function update(report) {
+    return function update(report, drill) {
       grid = report && build(report, coverageOf);
       const available = Boolean(grid?.strikes.length);
       get('.persistence-content').hidden = !available;
@@ -194,6 +196,12 @@ const GammaPersistence = (() => {
         detail.replaceChildren();
         message.textContent = report ? (report.scenario.reason || report.baseline.reason || 'No priced contracts.') : 'Waiting for a valid calculation.';
         return;
+      }
+      if (drill !== selection) {
+        selection = drill;
+        selected = drill?.Strike;
+        colStart = Math.max(0,grid.expiries.findIndex(e => e.key === drill?.Expiry));
+        view.value = 'original';
       }
       const notes = [];
       if (report.scenario.status !== 'available') notes.push('Scenario unavailable. ' + report.scenario.reason);

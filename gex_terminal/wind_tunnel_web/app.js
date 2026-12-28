@@ -10,7 +10,7 @@
   const launchCapability = new URLSearchParams(location.hash.slice(1)).get('cap');
   let tabCapability = launchCapability;
   try {if (launchCapability) sessionStorage.setItem(capabilityStorageKey, launchCapability); else tabCapability = sessionStorage.getItem(capabilityStorageKey);} catch (_) { /* A blocked store still permits the current launch link. */ }
-  const state = {capability: tabCapability, sources: [], checkpoints: [], source: null, checkpoint: null, terminalCheckpoint: null, bundledDefaults: null, view: 'landscape', calculation: null, surface: null, search: null, revision: 0, controller: null, surfaceController: null, surfaceBusy: false, largeCheckpoint: false, landscapeRequested: false, searchController: null, sourceRevision: 0, playback: null, saving: false, valid: true, busy: false, searchBusy: false, webgl: null, surfaceRequest: null, loadedSearchGrid: null, models: null, modelsRequest: null, modelsController: null, modelsBusy: false, strikeRange: 'focused'};
+  const state = {capability: tabCapability, sources: [], checkpoints: [], source: null, checkpoint: null, terminalCheckpoint: null, bundledDefaults: null, view: 'overview', calculation: null, surface: null, search: null, revision: 0, controller: null, surfaceController: null, surfaceBusy: false, largeCheckpoint: false, landscapeRequested: false, searchController: null, sourceRevision: 0, playback: null, saving: false, valid: true, busy: false, searchBusy: false, webgl: null, surfaceRequest: null, loadedSearchGrid: null, models: null, modelsRequest: null, modelsController: null, modelsBusy: false, strikeRange: 'focused'};
   const intake = {revision: 0, controller: null, verified: null, busy: false};
   const investigation = {controller: null, report: null, selection: null};
   const savedTimeline = {capture: null, controller: null, markers: [], cache: new Map()};
@@ -67,6 +67,15 @@
     state.calculation = null;
     clearLandscape();
     if (persistence) persistence(null);
+    $('#comparison-table tbody').replaceChildren();
+    for (const id of ['#baseline-plot','#scenario-plot','#landscape-plot']) emptyPlot(id,'Waiting for a checkpoint','');
+    text('#compare-caption','');
+    text('#source-fingerprint','Calculation pending');
+    $('#original-summary').replaceChildren();
+    ++mapGeneration;
+    $('#map-output').replaceChildren();
+    $('.metric-strip').hidden = true;
+    $('#result-notice').hidden = true;
   }
   function scheduleCalculation() {stopPlayback(); clearSearch(); clearModels(); state.revision++; clearTimeout(calculateTimer); state.controller?.abort(); invalidateCalculation(); $('.metric-strip').hidden = true; renderPricingAssumptions(null); state.busy = false; const request = requestFromControls(); toggleBusy(); if (!request) {status('Invalid scenario inputs', true); text('#scenario-state', 'Inputs need attention'); return;} status('Assumptions changed · recalculating…'); text('#scenario-state', 'Recalculating…'); calculateTimer = setTimeout(() => state.view === 'models' ? calculateModels() : calculate(), 180);}
   function emptyPlot(selector, title, description = '') {const target = $(selector); if (window.Plotly && target.data) Plotly.purge(target); target.classList.add('plot-empty'); target.replaceChildren(node('strong', title), node('p', description));}
@@ -201,16 +210,149 @@
   function stateUsable(value) {return Number.isFinite(netOf(value));}
   function changeDescription(request) {const items = []; if (request.spot_shift) items.push(`${signed(request.spot_shift)} price points`); if (request.iv_shift) items.push(`${signed(request.iv_shift)} volatility points`); if (request.time_advance) items.push(`${formatNumber(request.time_advance)} minutes advanced`); if (request.exclude_nearest_expiry) items.push('nearest expiry removed'); return items.length ? items.join(' · ') : 'No scenario assumptions changed.';}
   function updateFingerprint() {const kind = state.view === 'models' && state.models ? 'Models' : state.view === 'fragility' && state.search ? 'Search' : state.view === 'landscape' && state.surface ? 'Surface' : 'Scenario'; const report = kind === 'Models' ? state.models : kind === 'Search' ? state.search : kind === 'Surface' ? state.surface : state.calculation; const fingerprint = report?.result_sha256; text('#source-fingerprint', fingerprint ? `${kind} result ${fingerprint.slice(0, 12)} · ${kind === 'Models' ? 'separate quantity models' : modelNames[$('#position-model').value]}` : 'Local calculations. No market connection.');}
+  let mapGeneration = 0;
+  async function openMap(file) {
+    const generation = ++mapGeneration, target = $('#map-output');
+    target.replaceChildren();
+    try {
+      if (file && file.size > maxReceiptBytes) throw new Error('Map exceeds 32 MiB.');
+      const record = await api('expected-move', {method:'POST', rawBody:file ? await file.text() : '{"example":true}'});
+      if (generation !== mapGeneration) return;
+      const {inputs:d, result:r} = record;
+      target.append(node('h3', [r.scenario, d.origin, d.source, d.cutoff].join(' · ')),
+        node('p', [d.calendar, d.vol_percent + '% annualized', r.formula, d.reason].filter(Boolean).join(' · ')),
+        node('p', r.contract ? r.contract + ' basis ' + signed(r.basis) + ' at ' + r.as_of : r.projection_status));
+      const table = node('table');
+      const row = (...values) => {
+        const line = node('tr');
+        for (const value of values) line.append(node('td', value));
+        table.append(line);
+      };
+      row('Horizon', 'Level', 'SPX', r.contract || 'ES');
+      for (const [key,map] of Object.entries(r.maps)) {
+        for (const [name,level] of Object.entries(map.spx)) {
+          row(key + ' (' + map.n + ')', name.replaceAll('_',' '), formatNumber(level), map.unavailable || formatNumber(map.es?.[name]));
+        }
+      }
+      target.append(table, node('p','Volatility proxy only. Intraday containment and direction remain unknown.'));
+    } catch (error) { if (generation === mapGeneration) target.textContent = error.message; }
+  }
+  const contractLabels = new Map();
+  let drill = {};
+  function drawDistribution(target, title, rows, spot) {
+    const section = node('section', undefined, 'distribution');
+    const table = node('table'), caption = node('caption'), body = node('tbody');
+    const peak = rows.reduce((n,r) => Math.max(n, Math.abs(r.net)), 0);
+    let start = 0;
+    const previous = node('button', 'Previous'), next = node('button', 'Next');
+    function page() {
+      const end = Math.min(start + 12, rows.length);
+      caption.textContent = title + ' · ' + (start + 1) + '–' + end + ' of ' + rows.length +
+        ' · priced net USD per 1% move' + (spot ? ' · ◆ price ' + spot : ' · Pacific');
+      body.replaceChildren();
+      for (let i = start; i < end; i++) {
+        const {key, label, net} = rows[i];
+        const tr = node('tr'), th = node('th'), chart = node('td');
+        const open = node('button', label);
+        open.setAttribute('aria-pressed', String(drill[title] === key));
+        open.onclick = () => {
+          drill = {[title]: key, source: state.source, checkpoint: state.checkpoint};
+          setView('persistence', true);
+        };
+        th.append(open);
+        const bar = node('span', '', net < 0 ? 'negative' : 'positive');
+        bar.style.width = (peak ? 50 * Math.abs(net) / peak : 0) + '%';
+        chart.append(bar);
+        tr.append(th, chart, node('td', String(net)));
+        body.append(tr);
+      }
+      previous.disabled = !start;
+      next.disabled = end === rows.length;
+    }
+    if (spot) {
+      const at = rows.findIndex(r => r.key >= spot);
+      const index = at < 0 ? rows.length - 1 : at;
+      if (index >= 0 && rows.length) {
+        rows[index].label += spot === rows[index].key ? ' ◆' : at < 0 ? ' ↑◆' : ' ↓◆';
+        start = Math.max(0, index - 5);
+      }
+    }
+    const pinned = rows.findIndex(row => row.key === drill[title]);
+    if (pinned >= 0) start = Math.max(0, pinned - 5);
+    start = Math.min(start, Math.max(0, rows.length - 12));
+    previous.onclick = () => { start = Math.max(0,start-12); page(); };
+    next.onclick = () => { start += 12; page(); };
+    table.append(caption,body);
+    section.append(table);
+    if (rows.length > 12) section.append(previous,next);
+    target.append(section);
+    page();
+  }
+  function overview(report) {
+    if (drill.source !== state.source || drill.checkpoint !== state.checkpoint) drill = {};
+    const {baseline: b, source: src = {}} = report;
+    const target = $('#original-summary');
+    const stamp = new Date(b.as_of);
+    const pacific = Number.isFinite(+stamp) ? stamp.toLocaleString('en-US',
+      {timeZone:'America/Los_Angeles', timeZoneName:'short'}) : 'Unknown time';
+    const label = src.synthetic ? 'Synthetic replay' : 'Historical checkpoint';
+    const contract = (src.symbol || '') + ' · contract month unverified';
+    const detail = node('dl', undefined, 'overview-values');
+    for (const [key, value] of [
+      ['Underlying', b.spot > 0 ? b.spot : null], ['Net USD / 1% move', netOf(b)],
+      ['Gamma wall', wallOf(b)], ['Call wall', b.matrix?.call_wall_strike],
+      ['Put wall', b.matrix?.put_wall_strike], ['Oldest known IV (s)', b.iv_freshness?.max_age_seconds]
+    ]) {
+      const pair = node('div');
+      pair.append(node('dt', key), node('dd', Number.isFinite(value) ? String(value) : 'Unavailable'));
+      detail.append(pair);
+    }
+    target.replaceChildren(node('h3', [src.label || src.symbol || state.source, contract, pacific].join(' · ')),
+      node('p', [label, b.model_label, src.source_ref || state.source].join(' · ')), detail,
+      node('p', coverageSummary(coverageOf(b)) + ' ' + (b.reason || ''), 'chart-caption'));
+    if (src.source_kind === 'terminal_checkpoint' && ['ES','NQ'].includes(src.symbol)) {
+      const label = node('label','Operator contract for this checkpoint ');
+      const input = node('input');
+      input.placeholder = src.symbol + 'U26';
+      input.maxLength = 7;
+      input.pattern = src.symbol + '[HMUZ]([0-9]{1,2}|[0-9]{4})';
+      const key = src.checkpoint_sha256;
+      input.value = contractLabels.get(key) || '';
+      input.onchange = () => {
+        const value = input.value.trim().toUpperCase();
+        input.value = value;
+        if (!input.reportValidity()) return;
+        contractLabels.set(key,value);
+        overview(report);
+      };
+      label.append(input);
+      target.append(label);
+      if (input.value) target.querySelector('h3').textContent = [src.label, input.value + ' (operator)', pacific].join(' · ');
+    }
+    if (b.status === 'available' && b.matrix?.strikes && b.contracts?.length) {
+      const grid = GammaPersistence.build(report, coverageOf);
+      const strikes = [...grid.original.totals].map(([key, net]) => ({key, label:String(key), net}));
+      const expiries = grid.expiries.map(({key,label}) => {
+        let net = 0;
+        for (const line of grid.original.cells.values()) net += line.get(key)?.net ?? 0;
+        return {key,label,net};
+      }).filter(row => [...grid.original.cells.values()].some(line => line.has(row.key)));
+      drawDistribution(target, 'Strike', strikes, b.spot);
+      drawDistribution(target, 'Expiry', expiries);
+    }
+    status('Overview ready · original checkpoint');
+  }
   let persistence;
   function renderPersistence(report) {
     if (state.view !== 'persistence') return;
     persistence ??= GammaPersistence.mount($('#panel-persistence'), () => $('#remove-expiry').click(), coverageOf);
-    persistence(report);
+    persistence(report, drill);
     if (report) status('Persistence ready · priced contracts only');
   }
   function renderCalculation() {
     const report = state.calculation; if (!report) return;
     $('.metric-strip').hidden = state.view === 'models'; renderPricingAssumptions(report);
+    if (state.view === 'overview') overview(report);
     renderPersistence(report);
     const base = report.baseline, scenario = report.scenario;
     text('#metric-baseline-net', money(netOf(base))); text('#metric-scenario-net', money(netOf(scenario))); text('#metric-baseline-wall', formatNumber(wallOf(base))); text('#metric-scenario-wall', formatNumber(wallOf(scenario)));
@@ -363,9 +505,9 @@
       state.calculation = report; if (state.source === terminalSession && report.request?.terminal_checkpoint) state.terminalCheckpoint = report.request.terminal_checkpoint; renderCalculation();
       const large = isTerminalSource() && Number(report.baseline?.counts?.source_rows || 0) > 500;
       const firstLargeLoad = large && !state.largeCheckpoint; state.largeCheckpoint = large;
-      if (firstLargeLoad && !state.landscapeRequested && state.view !== 'models' && state.view !== 'persistence') setView('compare');
+      if (firstLargeLoad && !state.landscapeRequested && state.view !== 'models' && !['overview', 'persistence'].includes(state.view)) setView('compare');
       if (state.view === 'models') await calculateModels(false, request, revision);
-      else if (state.view !== 'persistence') {
+      else if (!['overview', 'persistence'].includes(state.view)) {
         if (!large || state.view === 'landscape') await calculateLandscape(request, revision);
         else status('Compare ready · open Landscape for a coarse 3 × 3 grid (9 calculated samples).');
       }
@@ -458,9 +600,12 @@
   function setCheckpoint(position) {const checkpoint = state.checkpoints[position]; if (!checkpoint) return; state.checkpoint = checkpoint.index ?? checkpoint.event_index ?? checkpoint.checkpoint ?? position; $('#checkpoint').value = position; text('#checkpoint-label', timeLabel(checkpointTime(checkpoint))); text('#checkpoint-count', isTerminalSource() ? '1 frozen checkpoint · playback unavailable' : `${position + 1} of ${state.checkpoints.length} checkpoints`);}
   async function loadSource(session, desiredCheckpoint = undefined, preserveScenario = false, skipCalculation = false) {
     closeInvestigation();
+    state.checkpoints = [];
+    state.checkpoint = null;
+    for (const id of ['#checkpoint-label','#checkpoint-count','#checkpoint-start','#checkpoint-end']) text(id,'');
     stopPlayback(); clearTimeout(calculateTimer); state.controller?.abort(); state.revision++; const revision = ++state.sourceRevision; state.source = session; text('#spot-effective', 'Original price pending'); invalidateCalculation(); clearModels(); state.largeCheckpoint = false; state.landscapeRequested = false; renderPricingAssumptions(null); clearSearch(); state.busy = true; toggleBusy(); $('#source').value = session; status('Loading source checkpoint…');
     const source = currentSource();
-    state.terminalCheckpoint = isTerminalSource(source) ? source?.terminal_checkpoint || state.terminalCheckpoint : null;
+    state.terminalCheckpoint = isTerminalSource(source) ? source?.terminal_checkpoint || null : null;
     if (!preserveScenario) populateScenario({...emptyScenario, ...(isTerminalSource(source) ? source?.defaults : state.bundledDefaults), session});
     updateSourceContext(source);
     $('#play-replay').disabled = true; $('#checkpoint').disabled = true;
@@ -474,7 +619,7 @@
   function stopPlayback() {if (state.playback) clearInterval(state.playback); state.playback = null; $('#play-replay').setAttribute('aria-label', 'Play replay checkpoints'); $('#play-replay').title = 'Play checkpoints'; $('#play-replay').classList.remove('playing'); const image = document.createElement('img'); image.src = '/static/icons/play.svg'; image.alt = ''; $('#play-replay').replaceChildren(image);}
   function playReplay() {if (state.playback) {stopPlayback(); return;} if (isTerminalSource() || state.checkpoints.length < 2) return; if (Number($('#checkpoint').value) >= state.checkpoints.length - 1) setCheckpoint(0); $('#play-replay').setAttribute('aria-label', 'Pause replay checkpoints'); $('#play-replay').title = 'Pause checkpoints'; $('#play-replay').classList.add('playing'); $('#play-replay').replaceChildren(node('span', 'Pause')); calculate(); state.playback = setInterval(() => {if (state.busy) return; const next = Number($('#checkpoint').value) + 1; if (next >= state.checkpoints.length) {stopPlayback(); return;} clearSearch(); setCheckpoint(next); calculate();}, 1000);}
   function setView(view, focus = false) {const previousView = state.view; state.view = view; if (view !== 'models' && state.modelsBusy) clearModels(); $('.metric-strip').hidden = view === 'models' || !state.calculation; $('#result-notice').hidden = view === 'models' || !state.calculation; $('.pricing-coverage').hidden = view === 'models'; $('.search-controls').hidden = view === 'models'; $('#position-model').disabled = view === 'models'; $('#model-control-note').hidden = view !== 'models'; if (view === 'landscape') state.landscapeRequested = true; else if (state.surfaceBusy) clearLandscape(); for (const tab of $$('.tabs button')) {const active = tab.dataset.view === view; tab.setAttribute('aria-selected', active); tab.tabIndex = active ? 0 : -1; $(`#panel-${tab.dataset.view}`).hidden = !active; if (active && focus) tab.focus();}
-    const copy = {landscape: ['Find what changes the structure.', 'Change the assumptions. See how the modeled exposure responds.'], compare: ['Branch a market moment.', 'See exactly which assumption changes the modeled structure.'], persistence: ['Does the wall survive expiration?', 'Pick a strike. Remove the nearest expiry and compare the remaining gamma.'], fragility: ['How far does the conclusion hold?', 'Test a claim within explicit bounds. Inspect the smallest tested change.'], models: ['Does the conclusion survive the model?', 'Compare default and directionalized exposure from the same saved inputs.']}[view]; text('#view-title', copy[0]); text('#view-description', copy[1]); if (view === 'landscape') {if (state.surface) renderLandscape().catch(chartError); else if (state.calculation && !state.busy) calculateLandscape().catch(chartError);} if (previousView === 'models' && ['compare', 'landscape', 'fragility', 'persistence'].includes(view) && !state.calculation && !state.busy && !state.searchBusy && state.source) calculate(); if (view === 'compare') {renderCompare(); if (state.calculation && !state.busy) status('Compare ready · source and pricing coverage preserved');} if (view === 'persistence' && !state.calculation) renderPersistence(null); if (view === 'fragility') renderMap(); if (view === 'models') {updateModelBounds(); if (state.models) renderModels(); else if (!state.busy && !state.modelsBusy) calculateModels();} else if (state.calculation) renderCalculation(); updateFingerprint(); toggleBusy();}
+    const copy = {overview: ['Market overview', 'Read the original checkpoint before changing assumptions.'], landscape: ['Find what changes the structure.', 'Change the assumptions. See how the modeled exposure responds.'], compare: ['Branch a market moment.', 'See exactly which assumption changes the modeled structure.'], persistence: ['Does the wall survive expiration?', 'Pick a strike. Remove the nearest expiry and compare the remaining gamma.'], fragility: ['How far does the conclusion hold?', 'Test a claim within explicit bounds. Inspect the smallest tested change.'], models: ['Does the conclusion survive the model?', 'Compare default and directionalized exposure from the same saved inputs.']}[view]; text('#view-title', copy[0]); text('#view-description', copy[1]); if (view === 'landscape') {if (state.surface) renderLandscape().catch(chartError); else if (state.calculation && !state.busy) calculateLandscape().catch(chartError);} if (previousView === 'models' && ['overview', 'compare', 'landscape', 'fragility', 'persistence'].includes(view) && !state.calculation && !state.busy && !state.searchBusy && state.source) calculate(); if (view === 'compare') {renderCompare(); if (state.calculation && !state.busy) status('Compare ready · source and pricing coverage preserved');} if (view === 'persistence' && !state.calculation) renderPersistence(null); if (view === 'fragility') renderMap(); if (view === 'models') {updateModelBounds(); if (state.models) renderModels(); else if (!state.busy && !state.modelsBusy) calculateModels();} else if (state.calculation) renderCalculation(); updateFingerprint(); toggleBusy();}
   function searchRequest() {const request = requestFromControls(); if (!request) return null; if (!$('#search-price').checkValidity() || !$('#search-iv').checkValidity() || !$('#search-price').value || !$('#search-iv').value) {toast('Enter positive price and IV search bounds within the displayed ranges.'); return null;} const count = Number($('#search-samples').value); const loaded = $('#search-samples').value === 'loaded' ? state.loadedSearchGrid : null; const price = Number($('#search-price').value), iv = Number($('#search-iv').value); return {...request, x_axis: 'spot_shift', y_axis: 'iv_shift', x_values: loaded ? loaded.x : linspace(-price, price, count), y_values: loaded ? loaded.y : linspace(-iv, iv, count), claim: $('#claim').value, comparison_model: $('#comparison-model').value};}
   async function runSearch(override) {stopPlayback(); const request = override || searchRequest(); if (!request) return; const revision = state.revision; state.searchController?.abort(); const controller = new AbortController(); state.searchController = controller; state.searchBusy = true; toggleBusy(); setView('fragility'); status('Searching a finite grid of local scenarios…'); $('#apply-breaking-case').hidden = true; $('#search-result').replaceChildren(node('p', 'CALCULATING', 'eyebrow'), node('h3', 'Testing the bounds…'), node('p', 'Each point is a fresh model calculation. No market data is requested.'));
     try {const report = await post('search', request, controller.signal); if (controller.signal.aborted || revision !== state.revision) return; state.search = report; renderMap(); renderSearchResult(); updateFingerprint(); status('Bounded search complete · tested cases only');}
@@ -1283,6 +1428,12 @@
     }
   }
   function bindEvents() {
+    $('#map-demo').onclick = () => openMap();
+    $('#map-file').onchange = event => {
+      const file = event.target.files[0];
+      if (file) openMap(file);
+      event.target.value = '';
+    };
     $('#open-session').addEventListener('click', showIntake); $('#session-file').addEventListener('change', changeIntakeFile); $('#intake-rights').addEventListener('change', () => {if (!$('#intake-rights').checked) {discardIntake(); text('#intake-status', 'Permission check cleared. Verify again before opening this file.');} toggleIntake();}); $('#verify-session').addEventListener('click', verifySession); $('#open-intake-checkpoint').addEventListener('click', openIntakeCheckpoint); $('#cancel-intake').addEventListener('click', () => {discardIntake(); $('#intake-dialog').close();}); $('#intake-dialog').addEventListener('cancel', discardIntake); $('#intake-dialog').addEventListener('close', discardIntake);
     $('#source').addEventListener('change', event => loadSource(event.target.value));
     $('#scan-saved-flips').addEventListener('click', scanSavedFlips);
@@ -1342,7 +1493,7 @@
       const preferred = available.find(source => sourceName(source) === catalog.defaults?.session)
         || available.find(source => sourceName(source) === 'wind-tunnel-lab') || available[0];
       if (!preferred) throw new Error('No supported local research sources are installed.');
-      select.disabled = false;
+      select.disabled = false; setView('overview');
       await loadSource(sourceName(preferred), catalog.defaults?.checkpoint);
     }
     catch (error) {text('#connection-error', error.message); $('#connection-error').hidden = false; status('Local service unavailable', true); emptyPlot('#landscape-plot', 'Could not load the research workspace.', error.message);}

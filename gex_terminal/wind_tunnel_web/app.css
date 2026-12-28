@@ -280,3 +280,16 @@
   .study-workspace .investigation-snapshots, .study-drilldown .investigation-snapshots {grid-template-columns: repeat(2, minmax(0, 1fr));}
   .blind-study-page th, .blind-study-page td {padding-inline: 8px;}
 }
+
+.overview-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1rem}
+.overview-values dt {color:#9eb4ca;font-size:.8rem}
+.overview-values dd {margin:.35rem 0;color:#47d5c5;font:600 .95rem monospace;overflow-wrap:anywhere}
+#panel-overview {overflow:auto;padding:1rem}
+.distribution {overflow-x:auto;margin-top:1.2rem}
+.distribution table {width:100%;font:12px monospace}
+.distribution caption {text-align:left;padding:.6rem;color:#afc6dd}
+.distribution td:first-of-type {width:40%;min-width:80px;position:relative;background:linear-gradient(to right,transparent 49.8%,#71879a 50%,transparent 50.2%)}
+.distribution span {position:absolute;height:40%;top:30%;background:#35ccb8;left:50%}
+.distribution span.negative {background:#ef7887;left:auto;right:50%}
+.distribution button[aria-pressed=true],.persistence-scroll th.selected-expiry {outline:2px solid #ffbd35;outline-offset:-2px}
+.map-panel {padding:1rem 0;overflow:auto}.map-panel summary{color:#47d5c5;cursor:pointer}.map-panel label{display:block;margin:1rem 0}

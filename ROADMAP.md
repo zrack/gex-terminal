@@ -8,10 +8,10 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 
 ## Release sequence
 
-**December 27, 2026 · Planned only.** The next three core releases retain
+**December 27, 2026 · Local implementation, unreleased.** The next three core releases retain
 Market Overview, Model Agreement and Personal Edge Validation, and add an
 independent expected-move map, confluence analysis and Wind Tunnel validation.
-Implementation has not started. Release numbers set the order and carry no
+See [0.10 implementation](docs/work-packets/GEX-10-MAP.md). Release numbers set the order and carry no
 delivery dates. The calculation, display and research layers remain part of
 the MIT core; no commercial launch or provider-readiness change is implied.
 
@@ -106,7 +106,7 @@ Two tracks can progress alongside that order:
   are available. NQ needs independent evidence.
 
 The September 4 authorization covered the earlier offline priorities.
-The 0.10–0.12 sequence is approved for planning only. Customer discovery,
+The 0.10–0.12 sequence is authorized for offline implementation. Customer discovery,
 provider certification, research validation and commercial decisions retain
 their separate evidence requirements.
 
@@ -878,15 +878,9 @@ phase uses them as a gate.
 
 ## Immediate Continuation Point
 
-**Planning checkpoint.** The first planned deployment remains
-[10A · Session summary](#0100-market-overview). When implementation begins,
-limit that increment to the summary and protected chart-first entry. The
-three added core workstreams are 0.10 expected-move map (10D–10E), 0.11
-confluence (11D), and 0.12 Wind Tunnel validation (12E–12F), in that order
-and with the earlier increments intact. Each is ready for a separate work
-packet and implementation authorization. No release is in progress; the
-roadmap authorizes planning only, not live data collection, purchases,
-commercial delivery or implementation.
+**Engineering checkpoint.** Local implementation follows the increment order
+above. Review and release remain separate. The work grants no live collection,
+purchase, distribution or commercialization authority.
 
 Follow the [Current Work Order](#current-work-order): recruit and run six
 consented observations using the prepared October guided-intake cohort and its

@@ -12,7 +12,7 @@
   const tools = [
     ['explore', 'Explore & investigate', 'Inspect strike exposure, test model assumptions and trace the contracts behind a flip.', 0, 2],
     ['blind-study', 'Blind replay study', 'Lock a set of calls before scoring them against the always-holds baseline.', 0, 8, true],
-    ['blind-review', 'Blind replay review', 'Read a flip, then reveal the modeled sign and price path 30 minutes later.', 1, 2],
+    ['blind-review', 'Blind replay review', 'Outcome-blind flip study. Use Personal baseline for a price-first decision.', 1, 2],
     ['decision-brief', 'Decision brief', 'Watch or pass on a frozen wall and call whether price will visit it.', 1, 2],
     ['level-watchlist', 'Level watchlist', 'Choose a wall by distance, inspect its drivers and compare with the closest.', 1, 2],
     ['watch-scorecard', 'Watch / Pass scorecard', 'Allocate a fixed Watch budget across saved sessions and inspect missed tests.', 2, 12, true],
@@ -21,6 +21,11 @@
   const clock = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles',
   });
+  const explored = new Set();
+  function familiar(id) {
+    try { return explored.has(id) || localStorage.getItem('gex.explored.' + id) === 'yes'; }
+    catch { return explored.has(id); }
+  }
   let captures = [], selected = [], mode = 'explore', busy = false;
   const buttons = new Map();
 
@@ -79,6 +84,9 @@
       const label = button.querySelector('strong');
       if (valid) {
         label.textContent = count ? 'Open with selection' : 'Try synthetic data';
+        if (key.startsWith('blind-') && selected.some(familiar)) {
+          label.append(node('span', ' · Familiar source', 'warning'));
+        }
         if (key === mode) label.append(node('span', ' · Selected', 'return'));
       } else {
         label.textContent = 'Select ' + Math.max(min, 1) + '–' + max + (single ? ' from one market' : ' saved sessions');
@@ -153,6 +161,13 @@
         if (tab.closed) throw new Error('The new tab was closed. Open the tool again to continue.');
         tab.location.replace(link.href);
         launched = true;
+        if (key === 'explore') {
+          for (const id of selected) {
+            explored.add(id);
+            try { localStorage.setItem('gex.explored.' + id, 'yes'); } catch {}
+          }
+          updateBaseline();
+        }
         mode = key;
         await api('preferences', {mode, captures: selected});
         notice('Tool opened in a separate tab. Refresh this workspace to see newly saved receipts.');
@@ -251,6 +266,9 @@
     $('#baseline-hint').textContent = !eligible ? 'Select one saved session or clear the selection to practice.' :
       synthetic ? 'The synthetic example uses a fixed 7:00 a.m. Pacific cutoff. Practice outcomes are illustrative.' :
       'Leave the cutoff blank for the default 7:00 a.m. Pacific review. Select a date and time for another cutoff.';
+    if (eligible && !synthetic && familiar(selected[0])) {
+      $('#baseline-hint').textContent += ' Familiar source · exploration opened in this browser. Use unseen cases for research.';
+    }
     cutoff.disabled = busy || synthetic || !eligible;
     $('#baseline-start').disabled = busy || !buttons.size || !eligible;
     for (const el of base.querySelectorAll('#baseline-form button, .choices button, #baseline-download, #baseline-price, #baseline-reason')) {

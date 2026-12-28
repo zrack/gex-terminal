@@ -104,7 +104,7 @@ separate estimates; agreement is conditional on those inputs and does not
 establish dealer identity or predictive accuracy. Unavailable IV stays excluded
 and pricing coverage remains visible.
 
-Frozen checkpoints above 500 source rows open in **Compare**. Their landscape
+Exploration starts in [Overview](offline-research.md). For checkpoints above 500 rows, the landscape uses a smaller grid. The landscape
 is calculated only when requested, using a labeled 3 × 3 preview (nine sampled
 points); all contracts participate. The mesh between those points is an
 interpolation. A failed landscape request leaves the valid comparison and
@@ -213,7 +213,7 @@ failed inspection leaves the current validated research source available.
    volume are separate proxies; the workbench never sums them.
 3. Change spot, IV or elapsed time, or remove the nearest expiry. Inspect the
    original and scenario metrics and contract contributions.
-4. Explore **Exposure landscape**, **Compare**, **Persistence**, **Fragility map** or **Model comparison**.
+4. Explore **Overview**, **Exposure landscape**, **Compare**, **Persistence**, **Fragility map** or **Model comparison**.
    Save a useful scenario and reopen it from **Saved scenarios**.
 
 The landscape prices a spot/time grid with the selected IV and expiry settings.

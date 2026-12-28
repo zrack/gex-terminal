@@ -1,4 +1,4 @@
-"""Large frozen sources open useful comparisons before optional landscapes."""
+"""Large frozen sources open Overview before optional landscapes."""
 import asyncio
 from importlib.resources import files
 import json
@@ -63,7 +63,7 @@ const artifact = JSON.parse(fs.readFileSync(0, 'utf8')).artifact, originalArtifa
 let rowCount = 2164, surfaceFailure = false, requests = [];
 const defaults = {session: 'terminal-checkpoint', checkpoint: 0, model: 'terminal_selected', fallback_dte: .25, risk_free_rate: .045};
 const source = {name: 'terminal-checkpoint', label: 'Saved NQ full session', symbol: 'NQ', source_kind: 'terminal_checkpoint', status: 'available', terminal_checkpoint: artifact, defaults};
-const tabs = ['landscape', 'compare', 'fragility'].map(view => {const tab = new Element('button'); tab.dataset = {view}; return tab;});
+const tabs = ['overview', 'landscape', 'compare', 'fragility'].map(view => {const tab = new Element('button'); tab.dataset = {view}; return tab;});
 document.querySelectorAll = selector => selector === '.tabs button' ? tabs : [];
 const coverage = {status: 'partial', selected_contract_count: 2164, priced_contract_count: 2161, selected_quantity: 47679, priced_quantity: 47673, unpriced_contract_count: 3, unpriced_quantity: 6};
 const excluded = {contract_id: 'unpriced', expiry: '2026-10-16', quantity: 6, reason: 'iv_unavailable', iv_provenance: {status: 'outside_no_arbitrage_bounds', option_price: 508, lower_bound: 529.61}};
@@ -88,8 +88,8 @@ const renderedText = element => [element.textContent, ...element.children.map(re
 async function settle() {for (let count = 0; browser.state.surfaceBusy && count < 100; count++) await new Promise(setImmediate); assert.equal(browser.state.surfaceBusy, false);}
 (async () => {
   await browser.initialize();
-  assert.equal(browser.state.view, 'compare');
-  assert.equal(tabs.find(tab => tab.dataset.view === 'compare')['aria-selected'], true);
+  assert.equal(browser.state.view, 'overview');
+  assert.equal(tabs.find(tab => tab.dataset.view === 'overview')['aria-selected'], true);
   assert.equal(surfaces().length, 0, 'Large initialization must not calculate an eager landscape');
   assert(browser.state.calculation);
   const calculation = browser.state.calculation, coverageBefore = renderedText(elements.get('#pricing-coverage-content'));

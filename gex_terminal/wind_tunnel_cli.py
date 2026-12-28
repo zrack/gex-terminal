@@ -47,6 +47,8 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="gex-terminal wind-tunnel",
                                      description="Explore bundled scenarios or an explicit frozen Terminal checkpoint in a local browser.")
     commands = result.add_subparsers(dest="command")
+    from .research_cli import register
+    register(commands)
     ledger = commands.add_parser("ledger", help="Summarize personal decisions or export a private JSON archive.")
     ledger.add_argument("--workspace", type=Path, default=Path("wind_tunnel_workspace"))
     ledger.add_argument("--output", type=Path, help="Write all completed decisions and notes to a new file.")
@@ -538,6 +540,9 @@ async def serve_scorecards(args) -> int:
 
 
 async def run(args) -> int:
+    if args.command == "research":
+        from .research_cli import run as research
+        return await research(args)
     if args.command == "restore-ledger":
         from .ledger_io import restore
         print(json.dumps(restore(read_artifact(args.archive), args.workspace)))
