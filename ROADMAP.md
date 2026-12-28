@@ -8,7 +8,7 @@ belongs in [Competitive Landscape](docs/market-analysis.md).
 
 ## Release sequence
 
-**December 27, 2026 · Local implementation, unreleased.** The next three core releases retain
+**December 27, 2026 · Independently reviewed, unreleased.** The next three core releases retain
 Market Overview, Model Agreement and Personal Edge Validation, and add an
 independent expected-move map, confluence analysis and Wind Tunnel validation.
 See [0.10 implementation](docs/work-packets/GEX-10-MAP.md), [0.11 implementation](docs/work-packets/GEX-11-CONFLUENCE.md)
@@ -879,8 +879,10 @@ phase uses them as a gate.
 
 ## Immediate Continuation Point
 
-**Engineering checkpoint.** Local implementation follows the increment order
-above. Review and release remain separate. The work grants no live collection,
+**Engineering checkpoint.** Independent review covered the offline
+implementation of 10A–10E, 11A–11D and 12A–12F. The work packets record
+the fixture checks. Release, participant evidence and independent history
+remain separate steps. The work grants no live collection,
 purchase, distribution or commercialization authority.
 
 Follow the [Current Work Order](#current-work-order): recruit and run six

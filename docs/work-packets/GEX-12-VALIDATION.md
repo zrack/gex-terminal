@@ -43,3 +43,9 @@ Check for disjoint IDs, the final first lock across the batch and overlapping
 review times. Keep future personal markers out of preset files. The current
 registration cap cannot deliver the default contrast precision even with
 independent cases. The examples leave that gate closed.
+
+The independent recheck passed 52 focused tests. An installed wheel also
+replayed each stage from separate files. In a second synthetic run the
+operator assigned one case to a second reviewer. The two reviewers saw
+one and eleven cases respectively at both stages, with no shared case IDs.
+The command rejected a missing or unknown reviewer.

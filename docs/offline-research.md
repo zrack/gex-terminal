@@ -231,9 +231,8 @@ therefore cannot clear in this design. A single personal ledger always
 contributes one reviewer component per scored arm. Keep the thresholds
 fixed and treat both examples as exercises in recording observations.
 
-Missing coverage,
-sample size or precision suppresses estimates. These outcomes support no
-execution or profit claims. A separate registered study must account for
+Missing coverage, sample size or precision suppresses estimates. These
+outcomes support no execution or profit claims. A separate registered study must account for
 timing, fills, slippage and fees.
 
 [Research governance](research-governance.md) still controls rights,
