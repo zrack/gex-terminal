@@ -40,6 +40,11 @@ async def main():
             await page.click("#agreement")
             await page.wait_for_selector("#agreement-result table")
             assert "5950" in await page.inner_text("#agreement-result")
+            async with page.expect_download() as download:
+                await page.click("#agreement-result button")
+            await page.set_input_files("#agreement-open", await (await download.value).path())
+            await page.wait_for_selector("#agreement-result :text('Verified comparison')")
+            assert "5950" in await page.inner_text("#agreement-result")
             await page.click("#confluence summary")
             await page.click("#confluence-demo")
             await page.wait_for_selector("#confluence-output table")

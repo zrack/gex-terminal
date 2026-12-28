@@ -774,9 +774,10 @@ def create_app(workspace: Path | str, *, token: str | None = None,
     app.router.add_post("/api/confluence", confluence_view)
 
     async def agreement(request):
-        from .model_agreement import build
+        from .model_agreement import build, verify
         body = await read_body(request)
-        return await run_bounded(request, lambda: build(body), kind="models")
+        operation = verify if "schema" in body else build
+        return await run_bounded(request, lambda: operation(body), kind="models")
 
     app.router.add_post("/api/agreement", agreement)
 

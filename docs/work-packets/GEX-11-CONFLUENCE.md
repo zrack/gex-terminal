@@ -26,3 +26,11 @@ files byte for byte. The boundary fixture uses the square root of 252 as
 its volatility percent so a half-point span is exact. With the rounded
 10D input the computed span is just over two ticks and correctly separates.
 The local checks leave contract identity and data rights with the operator.
+
+## Independent review checks
+
+Lab 31 has 16 OI contributors and 15 volume contributors. Shared votes and
+removal must be absent. Lab 4 removes the only expiry and must explain the
+empty result. A simulated saved checkpoint cannot join an authorized-history
+map. Test default IVs, copied digests and mismatched markets before accepting
+a cluster. The Chrome check saves and reopens the three columns.

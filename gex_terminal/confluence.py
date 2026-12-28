@@ -47,14 +47,18 @@ async def build(data):
     receipt = em.verify(data["map"])
     projection = receipt["result"]
     src, spot = agreement["source"], agreement["spot"]
+    require(src["symbol"] == "ES", "Confluence requires an ES checkpoint.")
     cutoff = stamp(src["as_of"])
     reason = None
     if projection["projection_status"] != "available":
         reason = projection["projection_status"]
-    elif (src["symbol"] != "ES" or data["contract_checkpoint"] != src["checkpoint_sha256"]
+    elif (data["contract_checkpoint"] != src["checkpoint_sha256"]
           or projection["contract"] != data["contract"]):
         reason = "contract or checkpoint mismatch"
-    elif src["synthetic"] != (receipt["inputs"]["origin"] == "synthetic"):
+    elif (data["horizon"] == "daily" and cutoff.astimezone(em.EASTERN).date().isoformat()
+          not in (receipt["inputs"]["sessions"][0], stamp(receipt["inputs"]["prior_close"]).astimezone(em.EASTERN).date().isoformat())):
+        reason = "outside daily horizon"
+    elif agreement["inputs_at_cutoff"]["origin"] != ("synthetic" if receipt["inputs"]["origin"] == "synthetic" else "observed"):
         reason = "incompatible source populations"
     elif stamp(projection["as_of"]) != cutoff or receipt["inputs"]["projection"]["es"] != spot:
         reason = "cutoff or underlying mismatch"
@@ -64,31 +68,43 @@ async def build(data):
     horizon = projection["maps"].get(data["horizon"], {})
     bounds = horizon.get("es", {})
 
-    def add(family, role, price, source, lineage, model, sign=None, status="aligned"):
-        distance = price - spot if price is not None else None
+    def add(family, role, price, source, lineage, model, sign=None, status="aligned",
+            *, contract, as_of):
+        if reason and status == "aligned":
+            status = reason
+        distance = price - spot if status == "aligned" and price is not None else None
         levels.append({"family": family, "role": role, "price": price, "unit": "ES points",
+                       "contract": contract, "as_of": as_of,
                        "source": source, "lineage": lineage, "model": model, "sign": sign,
                        "status": status, "points": distance, "ticks": distance * 4 if distance is not None else None,
                        "em_units": distance / horizon["em"] if distance is not None and not reason else None})
 
     for role in ("lower_wall", "lower_shelf", "upper_shelf", "upper_wall"):
         add("SPX volatility", role, bounds.get(role), receipt["sha256"], "SPX projection",
-            projection["formula"], status=reason or "aligned")
+            projection["formula"], status=reason or "aligned",
+            contract=projection.get("contract"), as_of=projection.get("as_of"))
     for c in agreement["models"]:
         issue = c["reason"]
         if not issue and (c["priced"] != c["selected"] or c["iv_age_seconds"] is None
-                          or c["iv_age_seconds"] > 300):
+                          or c["known_iv_ages"] != c["priced"] or c["unknown_iv_ages"] or c["iv_age_seconds"] > 300):
             issue = "stale or incomplete pricing"
         for role in ("gamma_wall", "call_wall", "put_wall", "flip"):
             add("native ES gamma", role, c[role], src["checkpoint_sha256"], "ES options",
-                c["model"], c["sign"], issue or ("missing" if c[role] is None else "aligned"))
+                c["model"], c["sign"], issue or ("missing" if c[role] is None else "aligned"),
+                contract="ESU26" if src["session"] == "wind-tunnel-lab" else data["contract"],
+                as_of=src["as_of"])
+    reserved = {receipt["sha256"], data["agreement"]["sha256"], src["checkpoint_sha256"],
+                src["source_sha256"], "spx projection", "es options", "native es gamma", "spx volatility"}
     seen = set()
     for item in data["observations"]:
         family, source, price = item["family"], item["source"], item.get("price")
         require(family in ("opening-range", "personal") and isinstance(source, str) and source.strip(),
                 "Supply a named price source.")
+        identity = " ".join(source.casefold().split()).removeprefix("sha256:").strip()
         status = "aligned"
-        if not number(price, low=.01):
+        if identity in reserved or not identity:
+            status = "duplicate"
+        elif not number(price, low=.01):
             price, status = None, "missing"
         elif item.get("contract") != data["contract"]:
             status = "contract mismatch"
@@ -97,11 +113,12 @@ async def build(data):
         elif family == "opening-range" and (item.get("complete") is not True
                 or cutoff.astimezone(em.EASTERN).hour < 10):
             status = "incomplete opening range"
-        elif (source, price) in seen:
+        elif (identity, price) in seen:
             status = "duplicate"
         if status == "aligned":
-            seen.add((source, price))
-        add(family, item.get("role", family), price, source, "price:" + source, "observed", status=status)
+            seen.add((identity, price))
+        add(family, item.get("role", family), price, source, "price:" + identity, "observed",
+            status=status, contract=item.get("contract"), as_of=item.get("as_of"))
     return seal("confluence", data, {
         "as_of": src["as_of"], "contract": data["contract"], "spot": spot, "levels": levels,
         "signs": agreement["signs"], "unavailable": reason,

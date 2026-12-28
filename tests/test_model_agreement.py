@@ -28,3 +28,22 @@ class AgreementTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([m["without_nearest"]["gamma_wall"] for m in r["result"]["models"]],
                          [5950, 6050, 6050])
         self.assertIn("unavailable", (await agreement.build({"session": "zero-gamma-flip"}))["result"])
+
+    async def test_unmatched_contracts_and_empty_removal(self):
+        r = (await agreement.build({**agreement.example(), "checkpoint": 31}))["result"]
+        self.assertEqual([c["contributors"] for c in r["models"]], [16, 15, 15])
+        self.assertFalse(r["walls"]["groups"])
+        self.assertNotIn("removed_expiry", r)
+        self.assertIn("Different", r["unavailable"])
+        r = (await agreement.build({**agreement.example(), "checkpoint": 4}))["result"]
+        self.assertTrue(all(m["without_nearest"]["reason"] for m in r["models"]))
+
+    async def test_direction_and_pricing_are_separate(self):
+        from tests.test_wind_tunnel_models import saved_checkpoint
+
+        d = await saved_checkpoint(known=False, unpriced=False)
+        r = (await agreement.build({"terminal_checkpoint": d}))["result"]
+        self.assertEqual(r["inputs_at_cutoff"]["origin"], "synthetic")
+        self.assertEqual(r["inputs_at_cutoff"]["oldest_event_seconds"], 0)
+        c = r["models"][2]
+        self.assertEqual((c["selected"], c["priced"], c["unpriced"], c["contributors"]), (2, 2, 0, 0))

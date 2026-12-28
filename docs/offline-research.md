@@ -90,3 +90,17 @@ have one options lineage. Positive distance means a level is above spot.
 Negative room means price is beyond that wall. The IV age screen uses five
 minutes for this comparison. Change the tolerance in the inputs and save a
 new receipt to compare group membership. No group indicates a probability.
+
+Use **Verify saved comparison** to reopen a saved three-model comparison.
+Check the displayed source, digest and time before comparing it with a chart.
+A priced option can lack a usable trade direction. The contributor count
+shows how many rows entered the model. If contributors differ by contract
+or pricing inputs, the receipt keeps the standalone results and withholds
+shared votes and expiry removal. An empty scenario explains why it has no wall.
+
+The input summary reports the oldest checkpoint event and any missing OI
+reference dates. A default IV without an observation age cannot qualify a
+gamma level for a cluster. Each level carries its own contract and cutoff.
+Use one stable source name per independent observation. Relabeling a copy
+cannot establish independence. The tool recognizes repeated identifiers and
+reserved receipt digests, but cannot verify a person's source declaration.
