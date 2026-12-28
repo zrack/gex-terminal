@@ -110,7 +110,9 @@ def build(data):
                              "effective_groups_one_common_reviewer": 1},
     }
     return seal("methods-review", data, {
-        "reference_blocks_for_width": required, "randomization": randomization(),
+        "reference_blocks_for_width": required,
+        "minimum_scope": "Theoretical equal-block minima. Use actual scorer widths for boundary checks.",
+        "randomization": randomization(),
         "candidates": {k: dict(v, adopted=False) for k, v in candidates.items()},
         "stress": {s: stress(data, s) for s in SCENARIOS}, "promotion_allowed": False,
         "scope": "Synthetic diagnostics only. No independent empirical methods approval."})
