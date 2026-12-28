@@ -295,11 +295,11 @@
 .map-panel {padding:1rem 0;overflow:auto}.map-panel summary{color:#47d5c5;cursor:pointer}.map-panel label{display:block;margin:1rem 0}
 
 /* The map shares the Overview column with the scenario controls on desktop. */
-#map-output {container-type:inline-size;overflow-wrap:anywhere}
+#map-output,#agreement-result,#confluence-output {container-type:inline-size;overflow-wrap:anywhere}
 #panel-overview input[type=file] {max-width:100%}
-#agreement-result {overflow-x:auto}
+.comparison-table {overflow-x:auto;overflow-wrap:normal}
 .app-header:has(#header-source) {flex-wrap:wrap}
-.move-chart {
+:is(.move-chart,.wall-chart,.basis-chart) {
   --spx:#60e5f5;
   --es:#ffca66;
   margin:8px 0 16px;
@@ -311,14 +311,14 @@
   font-family:Arial,Helvetica,sans-serif;
   font-variant-numeric:tabular-nums;
 }
-.move-chart figcaption,.move-intro,.move-horizon h4,.move-key {
+:is(.move-chart,.wall-chart,.basis-chart) figcaption,.move-intro,.move-horizon h4,.move-key {
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;
 }
-.move-chart figcaption {
+:is(.move-chart,.wall-chart,.basis-chart) figcaption {
   text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:clamp(11px,1.7cqi,16px);
   color:#b4c8db;
 }
-.move-chart figcaption span:first-child,.move-spx {color:var(--spx)}
+:is(.move-chart,.wall-chart,.basis-chart) figcaption span:first-child,.move-spx {color:var(--spx)}
 .move-intro {margin:14px 0 20px}
 .move-intro h3 {font-size:clamp(21px,3.7cqi,34px);line-height:1.15}
 .move-intro strong,.move-key,.move-horizon p {color:#b4c8db;font-size:clamp(13px,2cqi,18px)}
@@ -357,7 +357,7 @@
 @container (max-width:580px) {
   .move-scale {margin-left:0}
   .move-prices span {position:static;grid-column:1/-1;text-align:left;margin-bottom:6px;font-size:12px}
-  .move-es span {order:1;margin:6px 0 0}
+  .move-prices.move-es span {order:1;margin:6px 0 0}
   .move-prices {font-size:clamp(10px,3.75cqi,15px)}
   .move-horizon + .move-horizon::before {display:none}
   .move-horizon {padding:15px 0}
@@ -365,4 +365,72 @@
   .move-key time {width:100%}
   .move-values th,.move-values td {padding:7px 4px;font-size:11px}
   .move-values td:nth-child(2),.move-values td:last-child {white-space:normal;overflow-wrap:normal}
+}
+
+/* Comparison figures stay in the Overview column while their detail tables scroll. */
+:is(.wall-chart,.basis-chart) h3 {margin:10px 0 16px;font-size:clamp(21px,3.7cqi,34px);line-height:1.15}
+.comparison-line {
+  display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap;
+  font-size:clamp(13px,2.1cqi,19px);color:#b4c8db;margin:12px 0;
+}
+.comparison-line strong:not([class]) {color:#f3f7fc}
+.comparison-line:last-child {margin:18px 0 0;padding-top:16px;border-top:1px solid #36516a}
+.wall-chart h3 {border-bottom:1px solid #36516a;padding-bottom:16px}
+.wall-chart .comparison-line:not(:last-child) {display:grid;grid-template-columns:1fr 42%;gap:0;margin-bottom:0}
+.wall-row {
+  display:grid;grid-template-columns:25% 1fr 42%;align-items:center;
+  font-size:clamp(13px,2.3cqi,21px);font-weight:bold;line-height:1.3;
+}
+.wall-row + .wall-row {border-top:1px dashed #36516a}
+.wall-row svg {width:100%;height:100%;min-height:0;align-self:stretch;stroke:#94d4ca;stroke-width:4;fill:none}
+.wall-original,.wall-branches>div {position:relative;padding:12px 0}
+.wall-row strong,.wall-row span {display:block}
+.wall-original strong {font-size:clamp(21px,5cqi,46px);color:var(--spx)}
+.wall-branches {display:grid;grid-auto-rows:1fr}
+.wall-branches>div {display:flex;flex-direction:column;justify-content:center}
+.wall-branches strong {font-size:clamp(19px,4cqi,38px);color:var(--es)}
+.wall-original::after,.wall-branches>div::before {
+  content:"";position:absolute;top:50%;width:clamp(8px,1.3cqi,14px);aspect-ratio:1;
+  background:#0b1c2a;border:3px solid var(--spx);border-radius:50%;transform:translate(-50%,-50%);
+}
+.wall-original {padding-right:clamp(10px,2.5cqi,24px)}
+.wall-branches>div,.wall-chart .comparison-line:not(:last-child) span:last-child {padding-left:clamp(10px,2.5cqi,24px)}
+.wall-original::after {left:100%}
+.wall-branches>div::before {left:0;border-color:var(--es)}
+.basis-times {
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;
+  font-size:clamp(12px,1.7cqi,16px);line-height:1.4;color:#b4c8db;
+}
+.basis-levels svg {display:block;width:100%;stroke-width:2}
+.basis-levels circle {fill:#0b1c2a;stroke-width:3.5}
+.basis-link {stroke:#39566f}
+.shelf-link {stroke:#98dad1;stroke-width:5}
+.basis-prices {position:relative;height:1.5em;font-size:clamp(11px,2.2cqi,20px);font-weight:600}
+.basis-prices span {position:absolute;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.basis-prices span:not(:nth-child(2)) {color:#f3f7fc}
+.basis-prices span:nth-child(2) {font-size:1.18em;font-weight:bold}
+/* Stack decimal prices in paired columns when six horizontal slots would collide. */
+.basis-levels.long-prices .basis-prices {font-size:clamp(12px,1.85cqi,18px)}
+.basis-levels.long-prices span:nth-child(2) {font-size:1.05em}
+.basis-chart:has(.extra-long) {--pair-display:grid;--rail-display:none;--pair-position:static;--pair-transform:none}
+@container (max-width:560px) {
+  .basis-chart:has(.long-prices) {--pair-display:grid;--rail-display:none;--pair-position:static;--pair-transform:none}
+}
+.basis-levels.long-prices {
+  display:var(--pair-display,block);grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:8px;
+}
+.long-prices .basis-prices {
+  display:var(--pair-display,block);grid-row:1/-1;grid-template-rows:subgrid;text-align:center;min-height:1.5em;height:auto;
+}
+.long-prices .basis-prices::before {content:attr(data-label);display:var(--pair-display,none)}
+.long-prices .basis-prices span {position:var(--pair-position,absolute);transform:var(--pair-transform,translate(-50%,-50%));white-space:normal}
+.basis-levels.long-prices svg,.basis-compressed,.basis-chart .comparison-line:not(:last-child) strong {
+  display:var(--rail-display,block)
+}
+@container (max-width:500px) {
+  .wall-row {grid-template-columns:33% 1fr 50%}
+  .wall-chart .comparison-line:not(:last-child) {grid-template-columns:1fr 50%}
+  .wall-row svg {stroke-width:3}
+  .basis-prices {font-size:clamp(10px,3.35cqi,14px)}
+  .basis-prices span:nth-child(2) {font-size:1.08em}
 }

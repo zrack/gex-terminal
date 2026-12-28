@@ -72,7 +72,10 @@ detect changes relative to a trusted original. They cannot prove provenance.
 Choose **Compare three positioning models** on Overview. At synthetic Lab
 checkpoint 33 each model selects 6,000. Only raw volume has positive net
 exposure. Removing the nearest expiration leaves the OI wall 100 points
-below the two volume walls. Save the comparison to keep both states.
+below the two volume walls. The chart connects each original wall to the
+wall each model selects after removal. The underlying price stays fixed.
+If the contracts differ or a wall is unavailable, check the status rows
+in the table. Save the comparison to reopen both states and the chart.
 
 ```sh
 gex-terminal wind-tunnel research agreement --output models.json
@@ -83,10 +86,16 @@ gex-terminal wind-tunnel research verify-confluence --input group.json
 ```
 
 Open `group.json` under **Overview → Confluence**. Its synthetic fixture
-declares ESU26 for Lab 33 and a single-session calendar. To use a saved
-checkpoint, pass a Wind Tunnel calculation request with its portable
-`terminal_checkpoint` to `agreement --input`. Supply that receipt and the
-verified map as `agreement` and `map`. Bind the actual contract to the
+declares ESU26 for Lab 33 and a single-session calendar. The chart pairs
+each SPX level with its ES projection for the selected horizon. The
+September 3 cash close anchors the SPX levels. The September 4 prices
+set the basis. Follow the highlighted lower shelf from SPX 5,970 to
+ESU26 6,000. If the comparison is unavailable, the chart keeps any
+valid native SPX levels.
+
+To use a saved checkpoint, pass a Wind Tunnel calculation request with
+its portable `terminal_checkpoint` to `agreement --input`. Supply that
+receipt and the verified map as `agreement` and `map`. Bind the contract to the
 checkpoint digest in `contract_checkpoint` from your own source records.
 The checkpoint format alone cannot verify the delivery month. Never infer it
 from an option expiry. Keep your original files private.
