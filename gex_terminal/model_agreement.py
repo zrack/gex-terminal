@@ -86,6 +86,7 @@ async def build(data):
             continue
         nearest.append(min(rows, key=lambda r: r["remaining_dte"])["expiry_timestamp"])
     mismatch = any(values != populations[0] for values in populations)
+    result["population_mismatch"] = mismatch
     if mismatch:
         result["unavailable"] = "Different contributing contracts or pricing inputs. Compare standalone columns only."
     elif len(nearest) == 3 and len(set(nearest)) == 1:
