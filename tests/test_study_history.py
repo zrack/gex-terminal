@@ -63,7 +63,7 @@ class HistoryAudit(unittest.TestCase):
         del raw["projection"]
         row["map"] = expected_move.build(raw)
         d["plan"] = calibration.register(cfg)
-        self.assertIn("missing projection", audit.build(d)["result"]["cases"]["daily"]["issues"])
+        self.assertIn("missing synchronized prices or contract", audit.build(d)["result"]["cases"]["daily"]["issues"])
 
     def test_no_label_objects_in_clocks(self):
         d = audit.example()
