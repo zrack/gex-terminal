@@ -72,3 +72,16 @@ class ConfluenceTests(unittest.IsolatedAsyncioTestCase):
         r = (await confluence.build(d))["result"]
         self.assertEqual(r["unavailable"], "incompatible source populations")
         self.assertFalse(r["clusters"])
+
+    async def test_model_population_mismatch_cannot_generate_clusters(self):
+        from gex_terminal import model_agreement
+        d = await confluence.example()
+        d["agreement"] = await model_agreement.build({**model_agreement.example(), "checkpoint": 31})
+        r = d["agreement"]["result"]
+        d["contract_checkpoint"] = r["source"]["checkpoint_sha256"]
+        projection = expected_move.projection_input("ESU26", r["source"]["as_of"], r["spot"], r["spot"] - 30)
+        d["map"] = expected_move.build({**d["map"]["inputs"], "projection": projection})
+        output = (await confluence.build(d))["result"]
+        self.assertIn("Different", output["unavailable"])
+        self.assertFalse(output["clusters"])
+        self.assertFalse(any(row["status"] == "aligned" for row in output["levels"]))

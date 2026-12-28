@@ -62,6 +62,8 @@ async def build(data):
         reason = "incompatible source populations"
     elif stamp(projection["as_of"]) != cutoff or receipt["inputs"]["projection"]["es"] != spot:
         reason = "cutoff or underlying mismatch"
+    elif agreement["population_mismatch"]:
+        reason = agreement["unavailable"]
     elif src.get("session") == "wind-tunnel-lab" and data["contract"] != "ESU26":
         reason = "synthetic contract mismatch"
     levels = []
