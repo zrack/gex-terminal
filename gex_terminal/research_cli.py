@@ -3,7 +3,7 @@
 from inspect import isawaitable
 from pathlib import Path
 
-from . import (calibration, confluence, expected_move, incremental, model_agreement,
+from . import (calibration, confluence, expected_move, history_audit, incremental, model_agreement,
                paired_review, pilot_kit, pilot_record, reactions, study_allocation, study_feasibility, study_operations, study_presets, study_scoring, study_series)
 from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
@@ -18,7 +18,8 @@ SERIES = {"pilot-prepare": pilot_kit.prepare, "verify-pilot-prepare": pilot_kit.
           "series-example": study_series.example, "series-register": study_series.register,
           "verify-series-register": study_series.registered}
 
-TOOLS = {"pilot-kit": pilot_kit, "pilot-record": pilot_record,
+TOOLS = {"history-audit": history_audit,
+         "pilot-kit": pilot_kit, "pilot-record": pilot_record,
          "study-operations": study_operations,
          "study-feasibility": study_feasibility, "preset": study_presets, "map": expected_move, "agreement": model_agreement,
          "confluence": confluence, "calibration": calibration, "reaction": reactions,

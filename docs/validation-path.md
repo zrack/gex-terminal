@@ -72,3 +72,34 @@ contact and incentive terms, consent, deletion plan, eligible population,
 private seed and externally anchored build and study identities. Keep
 participant and operator materials separate. This packet generated no
 recruitment, acceptance, observation or outcome evidence.
+
+## 12E.1 Historical input inventory
+
+Use `history-audit --template` to inspect the synthetic input. Run
+`history-audit --input inventory.json --output audit.json` and
+`verify-history-audit --input audit.json`. This operation reads local
+metadata and original 12E maps. It does not fetch a provider feed, score
+prices or open a holdout outcome file.
+
+Supply the registered calibration plan, a split for every case, and source
+and terms digests for SPX, volatility, ES, the session calendar and contract
+identity. Record historical use, retention, non-display calculation, derived
+display, external distribution, support access and termination terms separately
+as `allowed`, `denied` or `unknown`. Missing evidence can be `null`.
+Any unconfirmed required use blocks qualification. Distribution and support
+are separate permissions. Never infer them from local research rights.
+
+Record when the anchor, volatility value, basis prices, calendar and contract
+were actually available. Use ISO timestamps with offsets or null for unknown.
+An input published after the preceding close cannot count as timely. Record
+only timestamp indexes and contract identifiers for later cash sessions,
+including both endpoints. Keep later prices out of this file. Missing
+endpoints, gaps above five minutes, rolls and stale projections count against
+completeness. Daily and weekly cases retain separate denominators. Shared
+dates count once in the inventory and cannot cross split boundaries.
+
+Coverage describes technical completeness. A source digest and a declared
+permission cannot establish lawful use, authenticity, calendar completeness,
+independence or an untouched test population. Follow [research governance](research-governance.md)
+and externally anchor authorized inputs, split assignments and the plan
+before any later evaluation. This inventory cannot qualify 12F gamma inputs.
