@@ -81,20 +81,44 @@ async def locked(root):
     return state
 
 
-async def view(root, reviewer, *, second):
+async def reviewer_batches(root, *, second):
     if second:
         registration, _, first, record = await locked(root)
         assignment = record["result"]["assignment"]
     else:
         registration, _ = await series.registered(root)
         first = assignment = None
-    views = {}
     for _, cases in series.population(root, registration):
+        by_reviewer = defaultdict(dict)
         for key, case in cases.items():
-            if case["user"] == reviewer:
-                views[key] = await chart(case, registration["inputs"], key, first, assignment)
+            by_reviewer[case["user"]][key] = await chart(case, registration["inputs"], key, first, assignment)
+        yield by_reviewer
+
+
+async def view(root, reviewer, *, second):
+    views = {}
+    async for batch in reviewer_batches(root, second=second):
+        views.update(batch.get(reviewer, {}))
+        require(len(views) <= 1000, "Use the bounded directory export for this reviewer.")
     require(views, "Select one eligible reviewer with --reviewer.")
     return views
+
+
+async def export(root, target, *, second):
+    """One verification pass per round. Keep files private and batch bounded."""
+    counts = defaultdict(int)
+    started = False
+    async for batch in reviewer_batches(root, second=second):
+        if not started:
+            target.mkdir(mode=0o700)
+            started = True
+        for user, charts in batch.items():
+            folder = target / user
+            if not counts[user]:
+                folder.mkdir(mode=0o700)
+            counts[user] += 1
+            series.save(folder / f"{counts[user]:06d}.json", charts)
+    require(counts, "No eligible reviewer views.")
 
 
 async def closing(root):

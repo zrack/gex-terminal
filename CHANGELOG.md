@@ -9,6 +9,8 @@ Release is claimed.
 
 ## Unreleased
 
+- [12F.1–12F.5](docs/work-packets/GEX-12F-SCALE.md) add precision planning, one registration across multiple private files, balanced reviewer views, global scoring and offline replay.
+
 - [0.12 work](docs/work-packets/GEX-12-VALIDATION.md) adds saved ES presets, paired and reaction reports, original-map calibration and separate three-arm offline studies.
 
 - [0.11 work](docs/work-packets/GEX-11-CONFLUENCE.md) compares three models and the same expiry removal, then groups aligned ES levels by distance.

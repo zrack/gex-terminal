@@ -185,6 +185,7 @@ offline live-population contract that supports that later external gate.
 - [Code of Conduct](../CODE_OF_CONDUCT.md) — community participation rules.
 - [Good First Issues](good-first-issues.md) — bounded starter work.
 - [SAED Adoption Profile](SAED_ADOPTION_PROFILE.md) — routing and evidence rules.
+- [ADR 008](decisions/ADR-008-multi-batch-study.md) — 12F registration, randomized blocks and global scoring.
 - [ADR-001](decisions/ADR-001-offline-research-authority.md) — append-only,
   contract-driven research identity decision.
 - [GEX-ORC-001](work-packets/GEX-ORC-001.md) — closed `0.3.0` work-packet record;

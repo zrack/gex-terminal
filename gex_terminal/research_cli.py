@@ -9,6 +9,7 @@ from .offline_receipts import require
 from .wind_tunnel_server import MAX_JSON_BYTES, canonical_bytes, digest
 from .wind_tunnel_cli import emit_artifact, read_artifact
 
+EXPORTS = ("series-export-first", "series-export-second")
 VIEWS = ("series-view", "series-reveal")
 SERIES = {"series-score": study_scoring.score, "verify-series-score": study_scoring.verify,
           "series-lock": study_allocation.lock, "series-final": study_allocation.final,
@@ -28,13 +29,13 @@ STAGES = {"study-first": (incremental.first, "plan", "choices"),
 
 def register(commands):
     cmd = commands.add_parser("research", help="Create or reopen offline research receipts.")
-    cmd.add_argument("operation", choices=[*VIEWS, *SERIES, *TOOLS, *("verify-" + k for k in TOOLS),
+    cmd.add_argument("operation", choices=[*EXPORTS, *VIEWS, *SERIES, *TOOLS, *("verify-" + k for k in TOOLS),
                      *(k + "-plan" for k in PLANS), *sorted(set(STAGES).difference(TOOLS)), "study-view", "study-commitment"])
     cmd.add_argument("--input", type=Path, help="Local JSON, or a private directory for series operations.")
     cmd.add_argument("--reviewer", help="One registered pseudonym for study-view.")
     cmd.add_argument("--prior", type=Path, help="Previous locked incremental study stage.")
     cmd.add_argument("--template", action="store_true", help="Emit example inputs only.")
-    cmd.add_argument("--output", type=Path, help="New private file. Defaults to stdout.")
+    cmd.add_argument("--output", type=Path, help="New private file, or a new directory for a series export.")
 
 
 async def resolve(result):
@@ -45,10 +46,14 @@ async def run(args):
     op = args.operation
     require(args.reviewer is None or op in ("study-view", *VIEWS), "Only reviewer views accept --reviewer.")
     require(not args.prior or op in STAGES, "Only incremental study stages accept --prior.")
-    if op in SERIES or op in VIEWS:
+    if op in SERIES or op in VIEWS or op in EXPORTS:
         require(args.input and args.input.is_dir() and not args.input.is_symlink()
-                and not args.template and (op in VIEWS or not args.output),
+                and not args.template and (op in VIEWS or op in EXPORTS or not args.output),
                 "Supply a private study directory via --input. Series files have fixed names.")
+        if op in EXPORTS:
+            require(args.output, "Choose a new private export directory via --output.")
+            await study_allocation.export(args.input, args.output, second=op == "series-export-second")
+            return 0
         if op in VIEWS:
             require(args.reviewer and args.output, "Specify --reviewer and a new --output file.")
             shown = await study_allocation.view(args.input, args.reviewer, second=op == "series-reveal")

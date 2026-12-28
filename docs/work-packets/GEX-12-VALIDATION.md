@@ -40,7 +40,7 @@ For 12E, one tick short must leave both edge and reaction untouched. Confirm
 that a malformed clock preserves the denominator and contradictory complete
 paths stop the comparison. For 12F, export both views for two reviewers.
 Check for disjoint IDs, the final first lock across the batch and overlapping
-review times. Keep future personal markers out of preset files. The current
+review times. Keep future personal markers out of preset files. The v1
 registration cap cannot deliver the default contrast precision even with
 independent cases. The examples leave that gate closed.
 
@@ -49,3 +49,6 @@ replayed each stage from separate files. In a second synthetic run the
 operator assigned one case to a second reviewer. The two reviewers saw
 one and eleven cases respectively at both stages, with no shared case IDs.
 The command rejected a missing or unknown reviewer.
+
+[12F.1–12F.5](GEX-12F-SCALE.md) add separately registered v2 studies
+spanning bounded files. Existing registrations and calibration keep their rules.

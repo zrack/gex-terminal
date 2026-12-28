@@ -183,6 +183,9 @@ independent sessions. Overlapping daily and weekly samples remain separate.
 
 ## Three-arm incremental study
 
+This section covers v1. For a new study spanning multiple files, use
+[the v2 procedure](#register-one-multi-batch-12f-study). Never pool v1 results.
+
 Run `gex-terminal wind-tunnel research incremental --output example.json`
 to inspect a complete synthetic replay. Use `--template` to inspect its input
 chain. The private files contain the registration, assignment and decisions.
@@ -224,7 +227,7 @@ group observations linked by reviewer or session into connected components.
 The conservative Hoeffding half-width uses the sum of squared component
 weights and a 5% error budget divided across arms. Contrasts add the two
 half-widths. A single personal ledger cannot establish independent replication.
-The example thresholds and private seed are for practice. At the 1,000-case
+The example thresholds and private seed are for practice. At the v1 1,000-case
 limit even an optimistic split of 500 independent cases per compared arm
 gives a contrast half-width of about 0.277. The default 0.10 precision gate
 therefore cannot clear in this design. A single personal ledger always
@@ -370,3 +373,32 @@ digest alongside the protocol. The original scorer sums floating-point
 weights in the runtime's evaluation order. Different Python versions can
 round a very close boundary differently. Verify with the registered runtime
 and preserve the original result on any mismatch.
+
+### Rehearse and export at scale
+
+Use the same installed wheel for the Python interpreter and the
+`gex-terminal` command. From outside the checkout, run the script from the
+matching source revision. It creates and cleans up its own synthetic
+directory. Start with two blocks. The second command writes tens of thousands
+of temporary files and exercises the equal-block precision boundary.
+
+```sh
+python /path/to/scripts/verify_study_series.py --blocks 2 --batch-size 5
+python /path/to/scripts/verify_study_series.py --blocks 3830 --batch-size 1000
+```
+
+For a registered study with many reviewers, export a whole round in one
+pass. Use `series-export-first --input practice --output first-private`
+before the first lock and `series-export-second --input practice --output
+second-private` after it. Both are operations of `gex-terminal wind-tunnel
+research`. Each command needs a fresh private destination. Each reviewer
+gets a separate folder with numbered JSON files. After a successful export, give each
+reviewer only their own folder for the current round. Never share the parent directory.
+A single-file reviewer view is limited to 1,000 cases.
+
+If interrupted, preserve partial output for inspection. Rehearse recovery
+in a fresh private directory from the last externally anchored chain and
+identical inputs. Verify the digests before proceeding. Never replace a
+prior decision or treat a second run as independent replication. Keep
+unrelated studies, opening and EMA populations, practice and authorized
+history separate. See [ADR 008](decisions/ADR-008-multi-batch-study.md).
