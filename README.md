@@ -38,6 +38,8 @@ you’re done with the workspace.
 
 [Installation guide](docs/first-run.md) · [Use saved ES or NQ sessions](docs/workspace.md#review-saved-sessions)
 
+[Plan your own comparison](https://github.com/zrack/zrack/blob/main/playbooks/README.md#4-run-an-experiment-and-decide-next) with the field manual. Write down what you expect to move before removing the expiry.
+
 ## Which expiry holds up the gamma wall?
 
 Look at **6,050** in the [full-size heatmap](assets/workspace/expiry-removal.png). Its exposure barely changes when you
